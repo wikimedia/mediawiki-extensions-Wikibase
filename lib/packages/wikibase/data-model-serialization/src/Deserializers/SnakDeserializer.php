@@ -163,9 +163,18 @@ class SnakDeserializer implements DispatchableDeserializer {
 	}
 
 	/**
+	 * @param mixed $serialization
 	 * @throws InvalidAttributeException
 	 */
-	private function deserializePropertyId( string $serialization ): PropertyId {
+	private function deserializePropertyId( $serialization ): PropertyId {
+		if ( !is_string( $serialization ) ) {
+			throw new InvalidAttributeException(
+				'property',
+				$serialization,
+				'property ID must be a string'
+			);
+		}
+
 		try {
 			$id = $this->propertyIdParser->parse( $serialization );
 		} catch ( EntityIdParsingException $ex ) {
