@@ -64,7 +64,7 @@ class BabelUserLanguageLookup implements UserLanguageLookup {
 
 		// All languages in MediaWiki are lower-cased, while Babel doesn't enforce
 		// that for regions.
-		$languages = array_map( 'strtolower', $languages );
+		$languages = array_map( strtolower( ... ), $languages );
 
 		return $languages;
 	}

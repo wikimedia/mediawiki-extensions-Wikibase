@@ -48,7 +48,7 @@ class UserPreferredContentLanguagesLookup {
 				[ $uiLanguage ],
 				$this->userLanguageLookup->getAllUserLanguages( $user )
 			) ),
-			[ $this->contentLanguages, 'hasLanguage' ]
+			$this->contentLanguages->hasLanguage( ... )
 		);
 		return count( $validLanguages ) === 0 ?
 			[ $this->wikiDefaultContentLanguage ] :

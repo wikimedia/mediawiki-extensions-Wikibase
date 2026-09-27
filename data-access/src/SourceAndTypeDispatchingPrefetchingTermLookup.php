@@ -78,7 +78,7 @@ class SourceAndTypeDispatchingPrefetchingTermLookup extends EntityTermLookupBase
 			$terms[$lang] = $this->getPrefetchedTerm( $entityId, $termType, $lang );
 		}
 
-		return array_filter( $terms, 'is_string' );
+		return array_filter( $terms, is_string( ... ) );
 	}
 
 	/** @inheritDoc */

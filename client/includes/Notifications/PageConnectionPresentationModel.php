@@ -20,7 +20,7 @@ class PageConnectionPresentationModel extends EchoEventPresentationModel {
 	 *
 	 * @return string|null
 	 */
-	public function callbackForBundleCount( Event $event ) {
+	private function callbackForBundleCount( Event $event ) {
 		$title = $event->getTitle();
 		if ( $title !== null ) {
 			return $title->getPrefixedText();
@@ -49,7 +49,7 @@ class PageConnectionPresentationModel extends EchoEventPresentationModel {
 	public function getHeaderMessage() {
 		$count = $this->getNotificationCountForOutput(
 			false, // we need only other pages count
-			[ $this, 'callbackForBundleCount' ]
+			$this->callbackForBundleCount( ... )
 		);
 
 		$msgKey = $count > 0 ? "notification-bundle-header-{$this->type}" : "notification-header-{$this->type}";
@@ -91,7 +91,7 @@ class PageConnectionPresentationModel extends EchoEventPresentationModel {
 	public function getSecondaryLinks() {
 		$ret = [];
 
-		if ( $this->getBundleCount( true, [ $this, 'callbackForBundleCount' ] ) === 1 ) {
+		if ( $this->getBundleCount( true, $this->callbackForBundleCount( ... ) ) === 1 ) {
 			$ret[] = $this->getAgentLink();
 			$ret[] = [
 				'url' => $this->event->getExtraParam( 'url' ),

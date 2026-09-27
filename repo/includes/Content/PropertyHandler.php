@@ -159,19 +159,19 @@ class PropertyHandler extends EntityHandler {
 		$property = $content->getProperty();
 
 		$updates[] = new DataUpdateAdapter(
-			[ $this->infoStore, 'setPropertyInfo' ],
+			$this->infoStore->setPropertyInfo( ... ),
 			$id,
 			$this->propertyInfoBuilder->buildPropertyInfo( $property )
 		);
 
 		if ( $content->isRedirect() ) {
 			$updates[] = new DataUpdateAdapter(
-				[ $this->entityTermStoreWriter, 'deleteTermsOfEntity' ],
+				$this->entityTermStoreWriter->deleteTermsOfEntity( ... ),
 				$id
 			);
 		} else {
 			$updates[] = new DataUpdateAdapter(
-				[ $this->entityTermStoreWriter, 'saveTermsOfEntity' ],
+				$this->entityTermStoreWriter->saveTermsOfEntity( ... ),
 				$property
 			);
 		}
@@ -186,13 +186,13 @@ class PropertyHandler extends EntityHandler {
 		$id = $this->getIdForTitle( $title );
 
 		$updates[] = new DataUpdateAdapter(
-			[ $this->infoStore, 'removePropertyInfo' ],
+			$this->infoStore->removePropertyInfo( ... ),
 			$id
 		);
 
 		// Unregister the entity from the term store.
 		$updates[] = new DataUpdateAdapter(
-			[ $this->entityTermStoreWriter, 'deleteTermsOfEntity' ],
+			$this->entityTermStoreWriter->deleteTermsOfEntity( ... ),
 			$id
 		);
 

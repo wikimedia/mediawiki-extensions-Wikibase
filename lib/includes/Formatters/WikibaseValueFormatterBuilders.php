@@ -215,7 +215,7 @@ class WikibaseValueFormatterBuilders {
 					return htmlspecialchars( $string, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5 );
 				} );
 			case SnakFormatter::FORMAT_WIKI:
-				return new EscapingValueFormatter( $formatter, 'wfEscapeWikiText' );
+				return new EscapingValueFormatter( $formatter, wfEscapeWikiText( ... ) );
 			default:
 				return $formatter;
 		}

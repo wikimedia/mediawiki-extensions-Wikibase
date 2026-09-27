@@ -93,7 +93,7 @@ class ActionWikibaseGraphQL extends ApiBase {
 					$item[ApiResult::META_PRESERVE_KEYS] = array_keys( $item );
 
 					// preserve boolean fields
-					$booleanKeys = array_keys( array_filter( $item, 'is_bool' ) );
+					$booleanKeys = array_keys( array_filter( $item, is_bool( ... ) ) );
 					if ( $booleanKeys ) {
 						$item[ApiResult::META_BC_BOOLS] = $booleanKeys;
 					}

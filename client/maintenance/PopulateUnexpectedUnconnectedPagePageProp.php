@@ -53,7 +53,7 @@ class PopulateUnexpectedUnconnectedPagePageProp extends Maintenance {
 			exit;
 		}
 
-		$reporter = new CallbackMessageReporter( [ $this, 'report' ] );
+		$reporter = new CallbackMessageReporter( $this->report( ... ) );
 
 		$batchSize = (int)$this->getOption( 'batch-size', 1000 );
 		$primer = new UnexpectedUnconnectedPagePrimer(
@@ -80,7 +80,7 @@ class PopulateUnexpectedUnconnectedPagePageProp extends Maintenance {
 	/**
 	 * Outputs a message via the output() method.
 	 */
-	public function report( string $msg ): void {
+	private function report( string $msg ): void {
 		$this->output( "$msg\n" );
 	}
 

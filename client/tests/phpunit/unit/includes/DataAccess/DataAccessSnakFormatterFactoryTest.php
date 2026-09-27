@@ -60,7 +60,7 @@ class DataAccessSnakFormatterFactoryTest extends \PHPUnit\Framework\TestCase {
 		$factory->expects( $this->once() )
 			->method( 'newFromLanguage' )
 			->with( $this->isInstanceOf( Language::class ) )
-			->willReturnCallback( [ $realFactory, 'newFromLanguage' ] );
+			->willReturnCallback( $realFactory->newFromLanguage( ... ) );
 
 		return $factory;
 	}

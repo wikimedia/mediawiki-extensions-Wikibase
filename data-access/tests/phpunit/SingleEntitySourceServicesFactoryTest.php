@@ -34,7 +34,7 @@ class SingleEntitySourceServicesFactoryTest extends TestCase {
 			''
 		);
 
-		$dependencies = array_map( [ $this, 'createMock' ],
+		$dependencies = array_map( $this->createMock( ... ),
 			[
 				EntityIdParser::class,
 				EntityIdComposer::class,

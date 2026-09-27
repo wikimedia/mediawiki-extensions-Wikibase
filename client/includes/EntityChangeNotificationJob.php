@@ -57,7 +57,7 @@ class EntityChangeNotificationJob extends Job {
 		$this->logger = $logger;
 		$this->changes = [];
 		if ( $params && array_key_exists( 'changes', $params ) ) {
-			$this->changes = array_map( [ $this, 'reconstructChangeFromFields' ], $params['changes'] );
+			$this->changes = array_map( $this->reconstructChangeFromFields( ... ), $params['changes'] );
 		}
 	}
 

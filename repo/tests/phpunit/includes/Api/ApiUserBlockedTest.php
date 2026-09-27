@@ -36,9 +36,9 @@ class ApiUserBlockedTest extends WikibaseApiTestCase {
 		yield [
 			'wbcreateclaim',
 			[
-				'entity' => [ [ EntityTestHelper::class, 'getId' ], 'Berlin' ],
+				'entity' => [ EntityTestHelper::getId( ... ), 'Berlin' ],
 				'snaktype' => 'value',
-				'property' => [ [ EntityTestHelper::class, 'getId' ], 'StringProp' ],
+				'property' => [ EntityTestHelper::getId( ... ), 'StringProp' ],
 				'value' => '"abc"',
 			],
 			[ 'failed-save', 'blocked' ],
@@ -47,7 +47,7 @@ class ApiUserBlockedTest extends WikibaseApiTestCase {
 		yield [
 			'wbcreateredirect',
 			[
-				'to' => [ [ EntityTestHelper::class, 'getId' ], 'Berlin' ],
+				'to' => [ EntityTestHelper::getId( ... ), 'Berlin' ],
 				'from' => 'Q123456',
 			],
 			[ 'permissiondenied' ],
@@ -65,7 +65,7 @@ class ApiUserBlockedTest extends WikibaseApiTestCase {
 		yield [
 			'wbeditentity',
 			[
-				'id' => [ [ EntityTestHelper::class, 'getId' ], 'Berlin' ],
+				'id' => [ EntityTestHelper::getId( ... ), 'Berlin' ],
 				'data' => json_encode( [] ),
 			],
 			[ 'failed-save', 'blocked' ],
@@ -85,8 +85,8 @@ class ApiUserBlockedTest extends WikibaseApiTestCase {
 		yield [
 			'wbmergeitems',
 			[
-				'fromid' => [ [ EntityTestHelper::class, 'getId' ], 'Berlin' ],
-				'toid' => [ [ EntityTestHelper::class, 'getId' ], 'Oslo' ],
+				'fromid' => [ EntityTestHelper::getId( ... ), 'Berlin' ],
+				'toid' => [ EntityTestHelper::getId( ... ), 'Oslo' ],
 			],
 			[ 'permissiondenied' ],
 		];
@@ -94,7 +94,7 @@ class ApiUserBlockedTest extends WikibaseApiTestCase {
 		yield [
 			'wbremoveclaims',
 			[
-				'claim' => [ [ $this, 'getEntityClaimGUID' ], 'Berlin' ],
+				'claim' => [ $this->getEntityClaimGUID( ... ), 'Berlin' ],
 			],
 			[ 'failed-save', 'blocked' ],
 		];
@@ -102,8 +102,8 @@ class ApiUserBlockedTest extends WikibaseApiTestCase {
 		yield [
 			'wbremovequalifiers',
 			[
-				'claim' => [ [ $this, 'getEntityClaimGUID' ], 'Berlin' ],
-				'qualifiers' => [ [ $this, 'getEntityClaimQualifierHash' ], 'Berlin' ],
+				'claim' => [ $this->getEntityClaimGUID( ... ), 'Berlin' ],
+				'qualifiers' => [ $this->getEntityClaimQualifierHash( ... ), 'Berlin' ],
 			],
 			[ 'failed-save', 'blocked' ],
 		];
@@ -111,8 +111,8 @@ class ApiUserBlockedTest extends WikibaseApiTestCase {
 		yield [
 			'wbremovereferences',
 			[
-				'statement' => [ [ $this, 'getEntityClaimGUID' ], 'Berlin' ],
-				'references' => [ [ $this, 'getEntityClaimReferenceHash' ], 'Berlin' ],
+				'statement' => [ $this->getEntityClaimGUID( ... ), 'Berlin' ],
+				'references' => [ $this->getEntityClaimReferenceHash( ... ), 'Berlin' ],
 			],
 			[ 'failed-save', 'blocked' ],
 		];
@@ -120,7 +120,7 @@ class ApiUserBlockedTest extends WikibaseApiTestCase {
 		yield [
 			'wbsetaliases',
 			[
-				'id' => [ [ EntityTestHelper::class, 'getId' ], 'Berlin' ],
+				'id' => [ EntityTestHelper::getId( ... ), 'Berlin' ],
 				'add' => 'foo',
 				'language' => 'en',
 			],
@@ -140,7 +140,7 @@ class ApiUserBlockedTest extends WikibaseApiTestCase {
 		yield [
 			'wbsetclaim',
 			[
-				'claim' => [ [ $this, 'buildTestClaimJSON' ], 'Oslo' ],
+				'claim' => [ $this->buildTestClaimJSON( ... ), 'Oslo' ],
 			],
 			[ 'failed-save', 'blocked' ],
 		];
@@ -148,7 +148,7 @@ class ApiUserBlockedTest extends WikibaseApiTestCase {
 		yield [
 			'wbsetclaimvalue',
 			[
-				'claim' => [ [ $this, 'getEntityClaimGUID' ], 'Berlin' ],
+				'claim' => [ $this->getEntityClaimGUID( ... ), 'Berlin' ],
 				'value' => '"foobar"',
 				'snaktype' => 'value',
 			],
@@ -158,7 +158,7 @@ class ApiUserBlockedTest extends WikibaseApiTestCase {
 		yield [
 			'wbsetdescription',
 			[
-				'id' => [ [ EntityTestHelper::class, 'getId' ], 'Berlin' ],
+				'id' => [ EntityTestHelper::getId( ... ), 'Berlin' ],
 				'language' => 'de',
 				'value' => 'FizzBuzz',
 			],
@@ -168,7 +168,7 @@ class ApiUserBlockedTest extends WikibaseApiTestCase {
 		yield [
 			'wbsetlabel',
 			[
-				'id' => [ [ EntityTestHelper::class, 'getId' ], 'Berlin' ],
+				'id' => [ EntityTestHelper::getId( ... ), 'Berlin' ],
 				'language' => 'de',
 				'value' => 'Bärlin',
 			],
@@ -178,8 +178,8 @@ class ApiUserBlockedTest extends WikibaseApiTestCase {
 		yield [
 			'wbsetqualifier',
 			[
-				'claim' => [ [ $this, 'getEntityClaimGUID' ], 'Berlin' ],
-				'property' => [ [ EntityTestHelper::class, 'getId' ], 'StringProp' ],
+				'claim' => [ $this->getEntityClaimGUID( ... ), 'Berlin' ],
+				'property' => [ EntityTestHelper::getId( ... ), 'StringProp' ],
 				'snaktype' => 'value',
 				'value' => '"baz"',
 			],
@@ -189,8 +189,8 @@ class ApiUserBlockedTest extends WikibaseApiTestCase {
 		yield [
 			'wbsetreference',
 			[
-				'statement' => [ [ $this, 'getEntityClaimGUID' ], 'Berlin' ],
-				'snaks' => [ [ $this, 'buildTestReferenceSnakJSON' ] ],
+				'statement' => [ $this->getEntityClaimGUID( ... ), 'Berlin' ],
+				'snaks' => [ $this->buildTestReferenceSnakJSON( ... ) ],
 			],
 			[ 'failed-save', 'blocked' ],
 		];
@@ -198,7 +198,7 @@ class ApiUserBlockedTest extends WikibaseApiTestCase {
 		yield [
 			'wbsetsitelink',
 			[
-				'id' => [ [ EntityTestHelper::class, 'getId' ], 'Berlin' ],
+				'id' => [ EntityTestHelper::getId( ... ), 'Berlin' ],
 				'linksite' => 'enwiki',
 				'linktitle' => 'Berlin',
 			],
@@ -244,11 +244,11 @@ class ApiUserBlockedTest extends WikibaseApiTestCase {
 		return reset( $testEntity[ 'claims' ] )[ 0 ];
 	}
 
-	public function getEntityClaimGUID( $handle ) {
+	private function getEntityClaimGUID( $handle ) {
 		return $this->getEntityClaim( $handle )[ 'id' ];
 	}
 
-	public function getEntityClaimQualifierHash( $handle ) {
+	private function getEntityClaimQualifierHash( $handle ) {
 		$testClaim = $this->getEntityClaim( $handle );
 		if ( empty( $testClaim[ 'qualifiers' ] ) ) {
 			throw new \InvalidArgumentException( "Associated entity '$handle' first claim has no qualifier!" );
@@ -256,7 +256,7 @@ class ApiUserBlockedTest extends WikibaseApiTestCase {
 		return reset( $testClaim[ 'qualifiers' ] )[ 0 ][ 'hash' ];
 	}
 
-	public function getEntityClaimReferenceHash( $handle ) {
+	private function getEntityClaimReferenceHash( $handle ) {
 		$testClaim = $this->getEntityClaim( $handle );
 		if ( empty( $testClaim[ 'references' ] ) ) {
 			throw new \InvalidArgumentException( "Associated entity '$handle' first claim has no references!" );
@@ -264,7 +264,7 @@ class ApiUserBlockedTest extends WikibaseApiTestCase {
 		return $testClaim[ 'references' ][ 0 ][ 'hash' ];
 	}
 
-	public function buildTestClaimJSON( $handle ) {
+	private function buildTestClaimJSON( $handle ) {
 		$itemId = EntityTestHelper::getId( $handle );
 		$guidGenerator = new GuidGenerator();
 		$guid = $guidGenerator->newGuid( new ItemId( $itemId ) );
@@ -284,7 +284,7 @@ class ApiUserBlockedTest extends WikibaseApiTestCase {
 		return json_encode( $claim );
 	}
 
-	public function buildTestReferenceSnakJSON() {
+	private function buildTestReferenceSnakJSON() {
 		$stringProperty = EntityTestHelper::getId( 'StringProp' );
 		$referneceSnak = [
 			$stringProperty => [

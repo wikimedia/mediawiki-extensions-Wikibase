@@ -268,7 +268,7 @@ class DatabaseMatchingTermsLookupTest extends MediaWikiIntegrationTestCase {
 
 		$this->assertIsArray( $actual );
 
-		$actualTermKeys = array_map( [ $this, 'getTermKey' ], $actual );
+		$actualTermKeys = array_map( $this->getTermKey( ... ), $actual );
 		$this->assertEquals( $expectedTermKeys, $actualTermKeys );
 	}
 

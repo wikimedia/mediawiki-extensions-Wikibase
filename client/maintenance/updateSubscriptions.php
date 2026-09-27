@@ -65,7 +65,7 @@ class UpdateSubscriptions extends Maintenance {
 
 		$startItem = $startItemOption === null ? null : $idParser->parse( $startItemOption );
 
-		$reporter = new CallbackMessageReporter( [ $this, 'report' ] );
+		$reporter = new CallbackMessageReporter( $this->report( ... ) );
 
 		$clientDb = WikibaseClient::getClientDomainDbFactory()->newLocalDb();
 		$repoDb = WikibaseClient::getRepoDomainDbFactory()->newRepoDb();
@@ -91,7 +91,7 @@ class UpdateSubscriptions extends Maintenance {
 	/**
 	 * Outputs a message vis the output() method.
 	 */
-	public function report( string $msg ) {
+	private function report( string $msg ) {
 		$this->output( "$msg\n" );
 	}
 

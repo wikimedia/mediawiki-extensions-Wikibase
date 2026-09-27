@@ -58,7 +58,7 @@ class ParserFunctionRegistrant implements ParserFirstCallInitHook, GetDoubleUnde
 	private function registerNoLangLinkHandler( Parser $parser ) {
 		$parser->setFunctionHook(
 			'noexternallanglinks',
-			[ NoLangLinkHandler::class, 'handle' ],
+			NoLangLinkHandler::handle( ... ),
 			Parser::SFH_NO_HASH
 		);
 	}
@@ -67,7 +67,7 @@ class ParserFunctionRegistrant implements ParserFirstCallInitHook, GetDoubleUnde
 		if ( $this->allowLocalShortDesc ) {
 			$parser->setFunctionHook(
 				'shortdesc',
-				[ ShortDescHandler::class, 'handle' ],
+				ShortDescHandler::handle( ... ),
 				Parser::SFH_NO_HASH
 			);
 		}
@@ -96,7 +96,7 @@ class ParserFunctionRegistrant implements ParserFirstCallInitHook, GetDoubleUnde
 
 		$parser->setFunctionHook(
 			CommaSeparatedList::NAME,
-			[ CommaSeparatedList::class, 'handle' ]
+			CommaSeparatedList::handle( ... )
 		);
 	}
 

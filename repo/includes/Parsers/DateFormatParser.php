@@ -329,7 +329,7 @@ class DateFormatParser extends StringValueParser {
 
 		foreach ( $this->getMonthNames() as $i => $monthNames ) {
 			$pattern .= '|(?P<month' . $i . '>'
-				. implode( '|', array_map( 'preg_quote', (array)$monthNames ) )
+				. implode( '|', array_map( preg_quote( ... ), (array)$monthNames ) )
 				. ')';
 		}
 

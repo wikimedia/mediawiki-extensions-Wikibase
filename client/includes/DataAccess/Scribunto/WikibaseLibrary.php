@@ -346,30 +346,30 @@ class WikibaseLibrary extends LibraryBase implements ParserOutputProvider {
 		// They are member functions on a Lua table which is private to the module, thus
 		// these can't be called from user code, unless explicitly exposed in Lua.
 		$lib = [
-			'getLabel' => [ $this, 'getLabel' ],
-			'getLabelByLanguage' => [ $this, 'getLabelByLanguage' ],
-			'getDescriptionByLanguage' => [ $this, 'getDescriptionByLanguage' ],
-			'getEntity' => [ $this, 'getEntity' ],
-			'entityExists' => [ $this, 'entityExists' ],
-			'getBadges' => [ $this, 'getBadges' ],
-			'getEntityStatements' => [ $this, 'getEntityStatements' ],
-			'addStatementWithQualOrRefUsage' => [ $this, 'addStatementWithQualOrRefUsage' ],
-			'getEntityUrl' => [ $this, 'getEntityUrl' ],
-			'renderSnak' => [ $this, 'renderSnak' ],
-			'formatValue' => [ $this, 'formatValue' ],
-			'renderSnaks' => [ $this, 'renderSnaks' ],
-			'formatValues' => [ $this, 'formatValues' ],
-			'getEntityId' => [ $this, 'getEntityId' ],
-			'getReferencedEntityId' => [ $this, 'getReferencedEntityId' ],
-			'getDescription' => [ $this, 'getDescription' ],
-			'resolvePropertyId' => [ $this, 'resolvePropertyId' ],
-			'getSiteLinkPageName' => [ $this, 'getSiteLinkPageName' ],
-			'incrementExpensiveFunctionCount' => [ $this, 'incrementExpensiveFunctionCount' ],
-			'isValidEntityId' => [ $this, 'isValidEntityId' ],
-			'getPropertyOrder' => [ $this, 'getPropertyOrder' ],
-			'orderProperties' => [ $this, 'orderProperties' ],
-			'incrementStatsKey' => [ $this, 'incrementStatsKey' ],
-			'getEntityModuleName' => [ $this, 'getEntityModuleName' ],
+			'getLabel' => $this->getLabel( ... ),
+			'getLabelByLanguage' => $this->getLabelByLanguage( ... ),
+			'getDescriptionByLanguage' => $this->getDescriptionByLanguage( ... ),
+			'getEntity' => $this->getEntity( ... ),
+			'entityExists' => $this->entityExists( ... ),
+			'getBadges' => $this->getBadges( ... ),
+			'getEntityStatements' => $this->getEntityStatements( ... ),
+			'addStatementWithQualOrRefUsage' => $this->addStatementWithQualOrRefUsage( ... ),
+			'getEntityUrl' => $this->getEntityUrl( ... ),
+			'renderSnak' => $this->renderSnak( ... ),
+			'formatValue' => $this->formatValue( ... ),
+			'renderSnaks' => $this->renderSnaks( ... ),
+			'formatValues' => $this->formatValues( ... ),
+			'getEntityId' => $this->getEntityId( ... ),
+			'getReferencedEntityId' => $this->getReferencedEntityId( ... ),
+			'getDescription' => $this->getDescription( ... ),
+			'resolvePropertyId' => $this->resolvePropertyId( ... ),
+			'getSiteLinkPageName' => $this->getSiteLinkPageName( ... ),
+			'incrementExpensiveFunctionCount' => $this->incrementExpensiveFunctionCount( ... ),
+			'isValidEntityId' => $this->isValidEntityId( ... ),
+			'getPropertyOrder' => $this->getPropertyOrder( ... ),
+			'orderProperties' => $this->orderProperties( ... ),
+			'incrementStatsKey' => $this->incrementStatsKey( ... ),
+			'getEntityModuleName' => $this->getEntityModuleName( ... ),
 		];
 
 		$settings = WikibaseClient::getSettings();
@@ -436,7 +436,7 @@ class WikibaseLibrary extends LibraryBase implements ParserOutputProvider {
 		$fromId = $this->parseUserGivenEntityId( $prefixedFromEntityId );
 		$propertyId = $this->parseUserGivenEntityId( $prefixedPropertyId );
 		$toIds = array_map(
-			[ $this, 'parseUserGivenEntityId' ],
+			$this->parseUserGivenEntityId( ... ),
 			$prefixedToIds
 		);
 

@@ -119,7 +119,7 @@ abstract class DumpEntities extends Maintenance {
 	 *
 	 * @param string $message
 	 */
-	public function logMessage( $message ) {
+	private function logMessage( $message ) {
 		if ( $this->logFileHandle ) {
 			fwrite( $this->logFileHandle, "$message\n" );
 			fflush( $this->logFileHandle );
@@ -216,7 +216,7 @@ abstract class DumpEntities extends Maintenance {
 		$dumper->setLimit( $limit );
 
 		$progressReporter = new ObservableMessageReporter();
-		$progressReporter->registerReporterCallback( [ $this, 'logMessage' ] );
+		$progressReporter->registerReporterCallback( $this->logMessage( ... ) );
 		$dumper->setProgressReporter( $progressReporter );
 
 		$ignored = $this->hasOption( 'ignore-missing' ) ?

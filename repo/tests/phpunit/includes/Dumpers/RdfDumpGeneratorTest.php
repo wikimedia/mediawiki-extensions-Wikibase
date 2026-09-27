@@ -362,7 +362,7 @@ class RdfDumpGeneratorTest extends DumpGeneratorTestBase {
 			->getMock();
 		$callbackChecker->expects( $this->atLeastOnce() )
 			->method( 'callback' );
-		$dumper->setBatchCallback( [ $callbackChecker, 'callback' ] );
+		$dumper->setBatchCallback( $callbackChecker->callback( ... ) );
 		$pager = $this->makeIdPager( $ids );
 
 		ob_start();

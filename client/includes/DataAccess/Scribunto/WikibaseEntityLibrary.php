@@ -239,16 +239,16 @@ class WikibaseEntityLibrary extends LibraryBase implements ParserOutputProvider 
 		// They are member functions on a Lua table which is private to the module, thus
 		// these can't be called from user code, unless explicitly exposed in Lua.
 		$lib = [
-			'formatStatements' => [ $this, 'formatStatements' ],
-			'formatPropertyValues' => [ $this, 'formatPropertyValues' ],
-			'addStatementUsage' => [ $this, 'addStatementUsage' ],
-			'addStatementWithQualOrRefUsage' => [ $this, 'addStatementWithQualOrRefUsage' ],
-			'addLabelUsage' => [ $this, 'addLabelUsage' ],
-			'addDescriptionUsage' => [ $this, 'addDescriptionUsage' ],
-			'addTitleOrSiteLinksUsage' => [ $this, 'addTitleOrSiteLinksUsage' ],
-			'addAliasUsage' => [ $this, 'addAliasUsage' ],
-			'addOtherUsage' => [ $this, 'addOtherUsage' ],
-			'incrementStatsKey' => [ $this, 'incrementStatsKey' ],
+			'formatStatements' => $this->formatStatements( ... ),
+			'formatPropertyValues' => $this->formatPropertyValues( ... ),
+			'addStatementUsage' => $this->addStatementUsage( ... ),
+			'addStatementWithQualOrRefUsage' => $this->addStatementWithQualOrRefUsage( ... ),
+			'addLabelUsage' => $this->addLabelUsage( ... ),
+			'addDescriptionUsage' => $this->addDescriptionUsage( ... ),
+			'addTitleOrSiteLinksUsage' => $this->addTitleOrSiteLinksUsage( ... ),
+			'addAliasUsage' => $this->addAliasUsage( ... ),
+			'addOtherUsage' => $this->addOtherUsage( ... ),
+			'incrementStatsKey' => $this->incrementStatsKey( ... ),
 		];
 
 		$settings = WikibaseClient::getSettings();

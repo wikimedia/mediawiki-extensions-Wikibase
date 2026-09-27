@@ -165,7 +165,7 @@ class JsonDumpGeneratorTest extends DumpGeneratorTestBase {
 	 *
 	 * @return PropertyDataTypeLookup
 	 */
-	public function getMockPropertyDataTypeLookup() {
+	private function getMockPropertyDataTypeLookup() {
 		$mock = $this->createMock( PropertyDataTypeLookup::class );
 		$mock->method( 'getDataTypeIdForProperty' )
 			->willReturn( 'string' );
@@ -503,7 +503,7 @@ class JsonDumpGeneratorTest extends DumpGeneratorTestBase {
 			->method( 'callback' );
 
 		$dumper->setBatchSize( 10 );
-		$dumper->setBatchCallback( [ $callbackChecker, 'callback' ] );
+		$dumper->setBatchCallback( $callbackChecker->callback( ... ) );
 
 		ob_start();
 		$dumper->generateDump( $pager );

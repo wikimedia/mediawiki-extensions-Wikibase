@@ -54,7 +54,7 @@ class StatementReadModelConverter {
 	private function convertQualifiers( SnakList $qualifiers ): Qualifiers {
 		return new Qualifiers(
 			...array_map(
-				[ $this, 'convertSnakToPropertyValuePair' ],
+				$this->convertSnakToPropertyValuePair( ... ),
 				iterator_to_array( $qualifiers )
 			)
 		);
@@ -66,7 +66,7 @@ class StatementReadModelConverter {
 				fn( ReferenceWriteModel $ref ) => new Reference(
 					$ref->getHash(),
 					array_map(
-						[ $this, 'convertSnakToPropertyValuePair' ],
+						$this->convertSnakToPropertyValuePair( ... ),
 						iterator_to_array( $ref->getSnaks() )
 					)
 				),

@@ -139,7 +139,7 @@ class ChangeOpTestMockProvider {
 	 *
 	 * @return PropertyDataTypeLookup
 	 */
-	public function getMockPropertyDataTypeLookup() {
+	private function getMockPropertyDataTypeLookup() {
 		$mock = $this->createMock( PropertyDataTypeLookup::class );
 		$mock->method( 'getDataTypeIdForProperty' )
 			->willReturn( 'string' );
@@ -153,7 +153,7 @@ class ChangeOpTestMockProvider {
 	 *
 	 * @return DataTypeFactory
 	 */
-	public function getMockDataTypeFactory() {
+	private function getMockDataTypeFactory() {
 		$stringType = new DataType( 'string', 'string' );
 
 		$types = [
@@ -179,7 +179,7 @@ class ChangeOpTestMockProvider {
 	 *
 	 * @return DataTypeValidatorFactory
 	 */
-	public function getMockDataTypeValidatorFactory() {
+	private function getMockDataTypeValidatorFactory() {
 		// consider "INVALID" to be invalid
 		$topValidator = new DataValueValidator(
 			new CompositeValidator( [
@@ -205,7 +205,7 @@ class ChangeOpTestMockProvider {
 	 *
 	 * @return ValueValidator
 	 */
-	public function getMockTermValidator() {
+	private function getMockTermValidator() {
 		$mock = $this->createMock( ValueValidator::class );
 		$mock->method( 'validate' )
 			->willReturnCallback( function( $text ) {
@@ -276,7 +276,7 @@ class ChangeOpTestMockProvider {
 	/**
 	 * @return LabelDescriptionNotEqualValidator
 	 */
-	public function getLabelDescriptionNotEqualValidator() {
+	private function getLabelDescriptionNotEqualValidator() {
 		return new LabelDescriptionNotEqualValidator();
 	}
 
@@ -294,37 +294,37 @@ class ChangeOpTestMockProvider {
 
 		$mock->method( 'getLabelDescriptionNotEqualValidator' )
 			->willReturnCallback(
-				[ $this, 'getLabelDescriptionNotEqualValidator' ]
+				$this->getLabelDescriptionNotEqualValidator( ... )
 			);
 
 		$mock->method( 'getLabelLanguageValidator' )
 			->willReturnCallback(
-				[ $this, 'getMockTermValidator' ]
+				$this->getMockTermValidator( ... )
 			);
 
 		$mock->method( 'getDescriptionLanguageValidator' )
 			->willReturnCallback(
-				[ $this, 'getMockTermValidator' ]
+				$this->getMockTermValidator( ... )
 			);
 
 		$mock->method( 'getAliasLanguageValidator' )
 			->willReturnCallback(
-				[ $this, 'getMockTermValidator' ]
+				$this->getMockTermValidator( ... )
 			);
 
 		$mock->method( 'getLabelValidator' )
 			->willReturnCallback(
-				[ $this, 'getMockTermValidator' ]
+				$this->getMockTermValidator( ... )
 			);
 
 		$mock->method( 'getDescriptionValidator' )
 			->willReturnCallback(
-				[ $this, 'getMockTermValidator' ]
+				$this->getMockTermValidator( ... )
 			);
 
 		$mock->method( 'getAliasValidator' )
 			->willReturnCallback(
-				[ $this, 'getMockTermValidator' ]
+				$this->getMockTermValidator( ... )
 			);
 
 		return $mock;

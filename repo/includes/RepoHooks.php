@@ -1276,7 +1276,7 @@ final class RepoHooks implements
 	public function onParserFirstCallInit( $parser ) {
 		$parser->setFunctionHook(
 			CommaSeparatedList::NAME,
-			[ CommaSeparatedList::class, 'handle' ]
+			CommaSeparatedList::handle( ... )
 		);
 	}
 

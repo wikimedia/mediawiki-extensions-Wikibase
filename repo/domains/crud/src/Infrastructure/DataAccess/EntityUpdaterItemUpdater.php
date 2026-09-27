@@ -76,7 +76,7 @@ class EntityUpdaterItemUpdater implements ItemUpdater, ItemCreator {
 			$this->sitelinksReadModelConverter->convert( $item->getSiteLinkList() ),
 			new StatementList(
 				...array_map(
-					[ $this->statementReadModelConverter, 'convert' ],
+					$this->statementReadModelConverter->convert( ... ),
 					iterator_to_array( $item->getStatements() )
 				)
 			)

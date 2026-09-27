@@ -548,18 +548,18 @@ class ValidatorBuildersTest extends \PHPUnit\Framework\TestCase {
 		$builders = $this->newValidatorBuilders();
 
 		$validatorMap = [
-			'commonsMedia'      => [ $builders, 'buildMediaValidators' ],
-			'geo-shape'         => [ $builders, 'buildGeoShapeValidators' ],
-			'globe-coordinate'  => [ $builders, 'buildCoordinateValidators' ],
-			'monolingualtext'   => [ $builders, 'buildMonolingualTextValidators' ],
-			'quantity'          => [ $builders, 'buildQuantityValidators' ],
-			'string'            => [ $builders, 'buildStringValidators' ],
-			'tabular-data'      => [ $builders, 'buildTabularDataValidators' ],
-			'time'              => [ $builders, 'buildTimeValidators' ],
-			'url'               => [ $builders, 'buildUrlValidators' ],
-			'wikibase-entity'   => [ $builders, 'buildEntityValidators' ],
-			'wikibase-item'     => [ $builders, 'buildItemValidators' ],
-			'wikibase-property' => [ $builders, 'buildPropertyValidators' ],
+			'commonsMedia'      => $builders->buildMediaValidators( ... ),
+			'geo-shape'         => $builders->buildGeoShapeValidators( ... ),
+			'globe-coordinate'  => $builders->buildCoordinateValidators( ... ),
+			'monolingualtext'   => $builders->buildMonolingualTextValidators( ... ),
+			'quantity'          => $builders->buildQuantityValidators( ... ),
+			'string'            => $builders->buildStringValidators( ... ),
+			'tabular-data'      => $builders->buildTabularDataValidators( ... ),
+			'time'              => $builders->buildTimeValidators( ... ),
+			'url'               => $builders->buildUrlValidators( ... ),
+			'wikibase-entity'   => $builders->buildEntityValidators( ... ),
+			'wikibase-item'     => $builders->buildItemValidators( ... ),
+			'wikibase-property' => $builders->buildPropertyValidators( ... ),
 		];
 
 		$validators = $validatorMap[$typeId]();

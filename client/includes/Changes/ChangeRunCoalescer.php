@@ -83,7 +83,7 @@ class ChangeRunCoalescer {
 			$coalesced = array_merge( $coalesced, $entityChanges );
 		}
 
-		usort( $coalesced, [ $this, 'compareChangesByTimestamp' ] );
+		usort( $coalesced, $this->compareChangesByTimestamp( ... ) );
 		$this->logger->debug(
 			'{method}: coalesced {changeCount} into {changeCoalescedCount} changes',
 			[
@@ -325,7 +325,7 @@ class ChangeRunCoalescer {
 	 *
 	 * @return int
 	 */
-	public function compareChangesByTimestamp( Change $a, Change $b ) {
+	private function compareChangesByTimestamp( Change $a, Change $b ) {
 		//NOTE: beware https://bugs.php.net/bug.php?id=50688 !
 
 		if ( $a->getTime() > $b->getTime() ) {

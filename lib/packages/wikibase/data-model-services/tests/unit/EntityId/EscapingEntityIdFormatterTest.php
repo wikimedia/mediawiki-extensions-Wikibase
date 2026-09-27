@@ -21,7 +21,7 @@ class EscapingEntityIdFormatterTest extends TestCase {
 			->method( 'formatEntityId' )
 			->willReturn( 'Q1 is &%$;§ > Q2' );
 
-		$formatter = new EscapingEntityIdFormatter( $entityIdFormatter, 'htmlspecialchars' );
+		$formatter = new EscapingEntityIdFormatter( $entityIdFormatter, htmlspecialchars( ... ) );
 		$value = new ItemId( 'Q1' );
 
 		$this->assertEquals( 'Q1 is &amp;%$;§ &gt; Q2', $formatter->formatEntityId( $value ) );

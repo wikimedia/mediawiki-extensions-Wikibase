@@ -442,7 +442,7 @@ class EntityUsageTable {
 			->where( $where )
 			->caller( $method )->fetchFieldValues();
 
-		return array_map( 'intval', $rowIds ?: [] );
+		return array_map( intval( ... ), $rowIds ?: [] );
 	}
 
 	/**

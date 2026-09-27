@@ -164,7 +164,7 @@ class SiteLinksViewTest extends \PHPUnit\Framework\TestCase {
 	private function newNumberLocalizer() {
 		$numberLocalizer = $this->createMock( NumberLocalizer::class );
 		$numberLocalizer->method( 'localizeNumber' )
-			->willReturnCallback( 'strval' );
+			->willReturnCallback( strval( ... ) );
 		return $numberLocalizer;
 	}
 

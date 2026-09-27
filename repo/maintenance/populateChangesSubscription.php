@@ -59,7 +59,7 @@ class PopulateChangesSubscription extends LoggedUpdateMaintenance {
 
 		$reporter = new ObservableMessageReporter();
 		$reporter->registerReporterCallback(
-			[ $this, 'report' ]
+			$this->report( ... )
 		);
 
 		$builder = new ChangesSubscriptionTableBuilder(
@@ -90,7 +90,7 @@ class PopulateChangesSubscription extends LoggedUpdateMaintenance {
 	 *
 	 * @param string $msg
 	 */
-	public function report( $msg ) {
+	private function report( $msg ) {
 		$this->output( date( 'H:i:s' ) . ": $msg\n" );
 	}
 

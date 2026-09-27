@@ -419,7 +419,7 @@ final class CachingPrefetchingTermLookup implements PrefetchingTermLookup {
 	}
 
 	private function filterValidTermLanguages( array $languageCodes ): array {
-		return array_filter( $languageCodes, [ $this->termLanguages, 'hasLanguage' ] );
+		return array_filter( $languageCodes, $this->termLanguages->hasLanguage( ... ) );
 	}
 
 }

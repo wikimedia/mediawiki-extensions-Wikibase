@@ -89,7 +89,7 @@ class WikiPageItemOrderProvider implements ItemOrderProvider {
 			$orderedItems,
 			PREG_PATTERN_ORDER
 		);
-		$orderedItems = array_map( 'strtoupper', $orderedItems[1] );
+		$orderedItems = array_map( strtoupper( ... ), $orderedItems[1] );
 
 		return $orderedItems;
 	}

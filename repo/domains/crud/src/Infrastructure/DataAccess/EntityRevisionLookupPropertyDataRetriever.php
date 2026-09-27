@@ -86,7 +86,7 @@ class EntityRevisionLookupPropertyDataRetriever
 			$propertyParts->setStatements(
 				new StatementList(
 					...array_map(
-						[ $this->statementReadModelConverter, 'convert' ],
+						$this->statementReadModelConverter->convert( ... ),
 						iterator_to_array( $property->getStatements() )
 					)
 				)
@@ -109,7 +109,7 @@ class EntityRevisionLookupPropertyDataRetriever
 
 	private function convertStatementListWriteModelToReadModel( StatementListWriteModel $list ): StatementList {
 		return new StatementList( ...array_map(
-			[ $this->statementReadModelConverter, 'convert' ],
+			$this->statementReadModelConverter->convert( ... ),
 			iterator_to_array( $list )
 		) );
 	}

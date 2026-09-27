@@ -49,7 +49,7 @@ class DumpActualEntityUsage extends Maintenance {
 
 		$pageIds = explode( ',', $this->getOption( 'page' ) );
 
-		$result = array_map( [ $this, 'getPageData' ], $pageIds );
+		$result = array_map( $this->getPageData( ... ), $pageIds );
 
 		$this->output( json_encode( $result, JSON_PRETTY_PRINT ) );
 

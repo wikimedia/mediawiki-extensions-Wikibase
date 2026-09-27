@@ -30,7 +30,7 @@ class TermsEditSummaryToFormattableSummaryConverterTest extends TestCase {
 	}
 
 	public static function labelsEditSummaryProvider(): Generator {
-		return self::termsEditSummaryProvider( 'label', [ LabelsEditSummary::class, 'newPatchSummary' ] );
+		return self::termsEditSummaryProvider( 'label', LabelsEditSummary::newPatchSummary( ... ) );
 	}
 
 	/**
@@ -42,7 +42,7 @@ class TermsEditSummaryToFormattableSummaryConverterTest extends TestCase {
 	}
 
 	public static function descriptionsEditSummaryProvider(): Generator {
-		return self::termsEditSummaryProvider( 'description', [ DescriptionsEditSummary::class, 'newPatchSummary' ] );
+		return self::termsEditSummaryProvider( 'description', DescriptionsEditSummary::newPatchSummary( ... ) );
 	}
 
 	private static function termsEditSummaryProvider( string $term, callable $newSummaryMethod ): Generator {

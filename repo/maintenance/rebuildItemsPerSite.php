@@ -83,7 +83,7 @@ class RebuildItemsPerSite extends Maintenance {
 
 		$reporter = new ObservableMessageReporter();
 		$reporter->registerReporterCallback(
-			[ $this, 'report' ]
+			$this->report( ... )
 		);
 
 		$mwServices = MediaWikiServices::getInstance();
@@ -139,7 +139,7 @@ class RebuildItemsPerSite extends Maintenance {
 	/**
 	 * Outputs a message vis the output() method.
 	 */
-	public function report( string $msg ): void {
+	private function report( string $msg ): void {
 		$this->output( "$msg\n" );
 	}
 

@@ -31,11 +31,11 @@ class StatementNormalizer {
 		$normalized = new Statement(
 			$this->snakNormalizer->normalize( $statement->getMainSnak() ),
 			new SnakList( array_map(
-				[ $this->snakNormalizer, 'normalize' ],
+				$this->snakNormalizer->normalize( ... ),
 				$statement->getQualifiers()->getArrayCopy()
 			) ),
 			new ReferenceList( array_map(
-				[ $this->referenceNormalizer, 'normalize' ],
+				$this->referenceNormalizer->normalize( ... ),
 				iterator_to_array( $statement->getReferences() )
 			) ),
 			$statement->getGuid()

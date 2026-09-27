@@ -20,7 +20,7 @@ class ReferenceNormalizer {
 
 	public function normalize( Reference $reference ): Reference {
 		return new Reference( array_map(
-			[ $this->snakNormalizer, 'normalize' ],
+			$this->snakNormalizer->normalize( ... ),
 			$reference->getSnaks()->getArrayCopy()
 		) );
 	}

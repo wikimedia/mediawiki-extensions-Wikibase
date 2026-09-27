@@ -130,7 +130,7 @@ class RdfBuilderTestData {
 			}
 
 			$lines = file( $filename );
-			$lines = array_map( 'trim', $lines );
+			$lines = array_map( trim( ... ), $lines );
 			$triples = array_merge( $triples, $lines );
 		}
 

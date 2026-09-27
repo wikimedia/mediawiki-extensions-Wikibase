@@ -41,7 +41,7 @@ class EscapingSnakFormatterTest extends \PHPUnit\Framework\TestCase {
 		$formatter = new EscapingSnakFormatter(
 			SnakFormatter::FORMAT_HTML,
 			$this->getSnakFormatter( '<foo>' ),
-			'htmlspecialchars'
+			htmlspecialchars( ... )
 		);
 
 		$p1 = new NumericPropertyId( 'P77' );
@@ -53,7 +53,7 @@ class EscapingSnakFormatterTest extends \PHPUnit\Framework\TestCase {
 		$formatter = new EscapingSnakFormatter(
 			'text/whatever',
 			$this->getSnakFormatter( '<foo>' ),
-			'htmlspecialchars'
+			htmlspecialchars( ... )
 		);
 
 		$this->assertSame( 'text/whatever', $formatter->getFormat() );

@@ -119,7 +119,7 @@ class InMemoryItemRepository implements
 			Aliases::fromAliasGroupList( $item->getAliasGroups() ),
 			$this->newSitelinksReadModelConverter()->convert( $item->getSiteLinkList() ),
 			new StatementList( ...array_map(
-				[ $this->newStatementReadModelConverter(), 'convert' ],
+				$this->newStatementReadModelConverter()->convert( ... ),
 				iterator_to_array( $item->getStatements() )
 			) )
 		);
@@ -127,7 +127,7 @@ class InMemoryItemRepository implements
 
 	private function newSitelinksReadModelConverter(): SitelinksReadModelConverter {
 		return new SitelinksReadModelConverter( new HashSiteStore( array_map(
-			[ $this, 'newSiteForSiteId' ],
+			$this->newSiteForSiteId( ... ),
 			TestValidatingRequestDeserializer::ALLOWED_SITE_IDS
 		) ) );
 	}

@@ -47,7 +47,7 @@ class EntityIdTitleFormatterTest extends \PHPUnit\Framework\TestCase {
 		$this->assertSame( $expected, $actual );
 	}
 
-	public function getTitleForId( EntityId $entityId ) {
+	private function getTitleForId( EntityId $entityId ) {
 		switch ( $entityId->getEntityType() ) {
 			case Item::ENTITY_TYPE:
 				return Title::makeTitle( NS_MAIN, 'ITEM-TEST--' . $entityId->getSerialization() );
@@ -61,7 +61,7 @@ class EntityIdTitleFormatterTest extends \PHPUnit\Framework\TestCase {
 	protected function newEntityIdTitleFormatter() {
 		$titleLookup = $this->createMock( EntityTitleLookup::class );
 		$titleLookup->method( 'getTitleForId' )
-			->willReturnCallback( [ $this, 'getTitleForId' ] );
+			->willReturnCallback( $this->getTitleForId( ... ) );
 
 		$formatter = new EntityIdTitleFormatter( $titleLookup );
 		return $formatter;

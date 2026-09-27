@@ -119,7 +119,7 @@ abstract class SpecialWikibaseRepoPageTestBase extends SpecialPageTestBase {
 		$formatter = $this->createMock( ValueFormatter::class );
 
 		$formatter->method( 'format' )
-			->willReturnCallback( [ $this, 'formatValueAsText' ] );
+			->willReturnCallback( $this->formatValueAsText( ... ) );
 
 		return $formatter;
 	}
@@ -131,7 +131,7 @@ abstract class SpecialWikibaseRepoPageTestBase extends SpecialPageTestBase {
 		$formatter = $this->createMock( SnakFormatter::class );
 
 		$formatter->method( 'formatSnak' )
-			->willReturnCallback( [ $this, 'formatSnakAsText' ] );
+			->willReturnCallback( $this->formatSnakAsText( ... ) );
 
 		$formatter->method( 'getFormat' )
 			->willReturn( 'text/plain' );
@@ -139,7 +139,7 @@ abstract class SpecialWikibaseRepoPageTestBase extends SpecialPageTestBase {
 		return $formatter;
 	}
 
-	public function formatSnakAsText( Snak $snak ) {
+	private function formatSnakAsText( Snak $snak ) {
 		if ( $snak instanceof PropertyValueSnak ) {
 			return $this->formatValueAsText( $snak->getDataValue() );
 		} else {
@@ -147,7 +147,7 @@ abstract class SpecialWikibaseRepoPageTestBase extends SpecialPageTestBase {
 		}
 	}
 
-	public function formatValueAsText( DataValue $value ) {
+	private function formatValueAsText( DataValue $value ) {
 		return print_r( $value->getValue(), true );
 	}
 

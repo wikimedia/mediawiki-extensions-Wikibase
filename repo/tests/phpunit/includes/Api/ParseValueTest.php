@@ -58,15 +58,15 @@ class ParseValueTest extends \PHPUnit\Framework\TestCase {
 		] );
 
 		$valueParserFactory = new ValueParserFactory( [
-			'null' => [ $this, 'newNullParser' ],
-			'string' => [ $this, 'newNullParser' ],
-			'url' => [ $this, 'newNullParser' ],
-			'globe-coordinate' => [ $this, 'newGlobeCoordinateParser' ],
+			'null' => $this->newNullParser( ... ),
+			'string' => $this->newNullParser( ... ),
+			'url' => $this->newNullParser( ... ),
+			'globe-coordinate' => $this->newGlobeCoordinateParser( ... ),
 		] );
 
 		$validatorFactory = new BuilderBasedDataTypeValidatorFactory( [
-			'string' => [ $this, 'newArrayWithStringValidator' ],
-			'url' => [ $this, 'newArrayWithStringValidator' ],
+			'string' => $this->newArrayWithStringValidator( ... ),
+			'url' => $this->newArrayWithStringValidator( ... ),
 		] );
 
 		$propertyDataTypeLookup = new InMemoryDataTypeLookup();
@@ -87,18 +87,18 @@ class ParseValueTest extends \PHPUnit\Framework\TestCase {
 		);
 	}
 
-	public function newArrayWithStringValidator() {
+	private function newArrayWithStringValidator() {
 		return [
 			new DataValueValidator(
 				new RegexValidator( '/INVALID/', true, 'no-kittens' )
 			) ];
 	}
 
-	public function newNullParser() {
+	private function newNullParser() {
 		return new NullParser();
 	}
 
-	public function newGlobeCoordinateParser() {
+	private function newGlobeCoordinateParser() {
 		return new GlobeCoordinateParser();
 	}
 

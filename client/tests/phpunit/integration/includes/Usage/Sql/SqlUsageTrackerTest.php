@@ -60,17 +60,17 @@ class SqlUsageTrackerTest extends MediaWikiIntegrationTestCase {
 			100
 		);
 
-		$this->trackerTester = new UsageTrackerContractTester( $this->sqlUsageTracker, [ $this, 'getUsages' ] );
-		$this->lookupTester = new UsageLookupContractTester( $this->sqlUsageTracker, [ $this, 'putUsages' ] );
+		$this->trackerTester = new UsageTrackerContractTester( $this->sqlUsageTracker, $this->getUsages( ... ) );
+		$this->lookupTester = new UsageLookupContractTester( $this->sqlUsageTracker, $this->putUsages( ... ) );
 	}
 
-	public function getUsages( int $pageId ): array {
+	private function getUsages( int $pageId ): array {
 		$updater = new EntityUsageTable( new ItemIdParser(), WikibaseClient::getEntityUsageDomainDb(),
 			$this->getDb() );
 		return $updater->queryUsages( $pageId );
 	}
 
-	public function putUsages( int $pageId, array $usages ): int {
+	private function putUsages( int $pageId, array $usages ): int {
 		$updater = new EntityUsageTable( new ItemIdParser(), WikibaseClient::getEntityUsageDomainDb(),
 			$this->getDb() );
 		return $updater->addUsages( $pageId, $usages );
