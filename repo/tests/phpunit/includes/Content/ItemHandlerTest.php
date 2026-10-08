@@ -62,20 +62,22 @@ class ItemHandlerTest extends EntityHandlerTestCase {
 	 * @inheritDoc
 	 */
 	public static function contentProvider(): array {
-		/** @var ItemContent $content */
-		$content = self::newEntityContent();
-		$content->getItem()->setAliases( 'en', [ 'foo' ] );
-		$content->getItem()->setDescription( 'de', 'foobar' );
-		$content->getItem()->setDescription( 'en', 'baz' );
-		$content->getItem()->setLabel( 'nl', 'o_O' );
+		$makeItemContent = static function(): ItemContent {
+			/** @var ItemContent $content */
+			$content = self::newEntityContent();
+			$content->getItem()->setAliases( 'en', [ 'foo' ] );
+			$content->getItem()->setDescription( 'de', 'foobar' );
+			$content->getItem()->setDescription( 'en', 'baz' );
+			$content->getItem()->setLabel( 'nl', 'o_O' );
+			return $content;
+		};
 
-		/** @var ItemContent $withSiteLink */
-		$withSiteLink = $content->copy();
+		$withSiteLink = $makeItemContent();
 		$withSiteLink->getItem()->getSiteLinkList()->addNewSiteLink( 'enwiki', 'Foobar' );
 
 		return [
 			[ self::newEntityContent() ],
-			[ $content ],
+			[ $makeItemContent() ],
 			[ $withSiteLink ],
 		];
 	}
