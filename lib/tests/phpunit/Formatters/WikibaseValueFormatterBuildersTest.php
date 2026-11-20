@@ -55,13 +55,25 @@ use Wikibase\Lib\Tests\FakeCache;
  */
 class WikibaseValueFormatterBuildersTest extends MediaWikiIntegrationTestCase {
 
-	private const GEO_SHAPE_STORAGE_FRONTEND_URL = '//commons.wikimedia.org/wiki/';
+	private const array NEW_FORMATTER_METHODS = [
+		'bad' => 'newUnDeserializableValueFormatter',
+		'commonsMedia' => 'newCommonsMediaFormatter',
+		'geo-shape' => 'newGeoShapeFormatter',
+		'globecoordinate' => 'newGlobeCoordinateFormatter',
+		'monolingualtext' => 'newMonolingualFormatter',
+		'quantity' => 'newQuantityFormatter',
+		'string' => 'newStringFormatter',
+		'tabular-data' => 'newTabularDataFormatter',
+		'time' => 'newTimeFormatter',
+		'url' => 'newUrlFormatter',
+		'wikibase-entityid' => 'newEntityIdFormatter',
+	];
 
+	private const GEO_SHAPE_STORAGE_FRONTEND_URL = '//commons.wikimedia.org/wiki/';
 	private const TABULAR_DATA_STORAGE_FRONTEND_URL = '//commons2.wikimedia.org/wiki/';
 
 	protected function setUp(): void {
 		parent::setUp();
-
 		$this->overrideConfigValues( [
 			MainConfigNames::ArticlePath => '/wiki/$1',
 			MainConfigNames::UseInstantCommons => false,
@@ -70,30 +82,20 @@ class WikibaseValueFormatterBuildersTest extends MediaWikiIntegrationTestCase {
 	}
 
 	/**
-	 * @param EntityTitleLookup $entityTitleLookup
-	 *
 	 * @return WikibaseValueFormatterBuilders
 	 */
-	private function newWikibaseValueFormatterBuilders( EntityTitleLookup $entityTitleLookup ) {
+	private function newWikibaseValueFormatterBuilders() {
 		$termLookup = $this->createMock( TermLookup::class );
-
 		$termLookup->method( 'getLabel' )
-			->willReturnCallback( function ( EntityId $id, $language ) {
-				switch ( $language ) {
-					case 'de':
-						return 'Name für ' . $id->getSerialization();
-					default:
-						return 'Label for ' . $id->getSerialization();
-				}
+			->willReturnCallback( static fn ( EntityId $id, $lang ) => match ( $lang ) {
+				'de' => "Name für $id",
+				default => "Label for $id",
 			} );
-
 		$termLookup->method( 'getLabels' )
-			->willReturnCallback( function( EntityId $id ) {
-				return [
-					'de' => 'Name für ' . $id->getSerialization(),
-					'en' => 'Label for ' . $id->getSerialization(),
-				];
-			} );
+			->willReturnCallback( static fn ( EntityId $id ) => [
+				'de' => "Name für $id",
+				'en' => "Label for $id",
+			] );
 
 		$languageNameLookup = $this->createMock( LanguageNameLookup::class );
 		$languageNameLookup->method( 'getName' )
@@ -104,18 +106,20 @@ class WikibaseValueFormatterBuildersTest extends MediaWikiIntegrationTestCase {
 
 		$urlLookup = $this->createMock( EntityUrlLookup::class );
 		$urlLookup->method( 'getLinkUrl' )
-			->willReturnCallback( function ( EntityId $id ) {
-				return '/wiki/' . $id->getSerialization();
-			} );
+			->willReturnCallback( static fn ( EntityId $id ) => "/wiki/$id" );
 
 		$redirectResolvingLatestRevisionLookup = $this->createStub( RedirectResolvingLatestRevisionLookup::class );
 		$redirectResolvingLatestRevisionLookup->method( 'lookupLatestRevisionResolvingRedirect' )
-			->willReturnCallback( function ( EntityId $id ) {
-				return [
-					123, // some non-null revision id
-					$id,
-				];
-			} );
+			->willReturnCallback( static fn ( EntityId $id ) => [
+				123, // some non-null revision id
+				$id,
+			] );
+
+		$entityTitleLookup = $this->createMock( EntityTitleLookup::class );
+		$entityTitleLookup->method( 'getTitleForId' )
+			->willReturnCallback(
+				static fn ( EntityId $id ) => Title::makeTitle( NS_MAIN, $id->getSerialization() )
+			);
 
 		return new WikibaseValueFormatterBuilders(
 			new FormatterLabelDescriptionLookupFactory(
@@ -162,48 +166,22 @@ class WikibaseValueFormatterBuildersTest extends MediaWikiIntegrationTestCase {
 		return $handler;
 	}
 
-	private static function newFormatterOptions( $lang = 'en', $otherOptions = [] ) {
+	private static function newFormatterOptions( string $lang = 'en', array $otherOptions = [] ) {
 		$fallbackChainFactory = new LanguageFallbackChainFactory();
 		$fallbackChain = $fallbackChainFactory->newFromLanguageCode( $lang );
 
-		return new FormatterOptions( array_merge( $otherOptions, [
+		return new FormatterOptions( [
+			...$otherOptions,
 			ValueFormatter::OPT_LANG => $lang,
 			FormatterLabelDescriptionLookupFactory::OPT_LANGUAGE_FALLBACK_CHAIN => $fallbackChain,
-		] ) );
+		] );
 	}
 
-	/**
-	 * @return EntityTitleLookup
-	 */
-	private function getTitleLookup() {
-		$titleLookup = $this->createMock( EntityTitleLookup::class );
+	private function callFactoryFunction( string $valueType, string $format, FormatterOptions $options ): ValueFormatter {
+		$builders = $this->newWikibaseValueFormatterBuilders();
 
-		$titleLookup->method( 'getTitleForId' )
-			->willReturnCallback(
-				function ( EntityId $id ) {
-					return Title::makeTitle( NS_MAIN, $id->getSerialization() );
-				}
-			);
-
-		return $titleLookup;
-	}
-
-	/**
-	 * @param string $functionName The factory function to call
-	 * @param string $format
-	 * @param FormatterOptions $options
-	 *
-	 * @return mixed
-	 */
-	private function callFactoryFunction( $functionName, $format, FormatterOptions $options ) {
-		$builders = $this->newWikibaseValueFormatterBuilders(
-			$this->getTitleLookup()
-		);
-
-		$formatter = $builders->$functionName( $format, $options );
-
-		$this->assertInstanceOf( ValueFormatter::class, $formatter );
-		return $formatter;
+		$newFormatterMethod = self::NEW_FORMATTER_METHODS[$valueType];
+		return $builders->$newFormatterMethod( $format, $options );
 	}
 
 	public function testNewFormatter_formats() {
@@ -214,26 +192,13 @@ class WikibaseValueFormatterBuildersTest extends MediaWikiIntegrationTestCase {
 			SnakFormatter::FORMAT_HTML_DIFF,
 		];
 
-		$functionNames = [
-			'newStringFormatter',
-			'newUrlFormatter',
-			'newCommonsMediaFormatter',
-			'newGeoShapeFormatter',
-			'newTabularDataFormatter',
-			'newEntityIdFormatter',
-			'newMonolingualFormatter',
-			'newTimeFormatter',
-			'newGlobeCoordinateFormatter',
-			'newQuantityFormatter',
-		];
-
 		$options = ( new FormatterOptions() )
 			->withDefaultOption( ValueFormatter::OPT_LANG, 'en' );
 
 		foreach ( $formats as $format ) {
-			foreach ( $functionNames as $function ) {
-				// callFactoryFunction asserts that a valid formatter is returned
-				$this->callFactoryFunction( $function, $format, $options );
+			foreach ( self::NEW_FORMATTER_METHODS as $valueType => $_ ) {
+				$this->callFactoryFunction( $valueType, $format, $options );
+				$this->addToAssertionCount( 1 );
 			}
 		}
 	}
@@ -242,14 +207,13 @@ class WikibaseValueFormatterBuildersTest extends MediaWikiIntegrationTestCase {
 	 * @dataProvider provideNewFormatter
 	 */
 	public function testNewFormatter(
-		$formatterName,
+		string $valueType,
 		$format,
 		FormatterOptions $options,
 		DataValue $value,
 		$expected
 	) {
-		$functionName = 'new' . ucfirst( $formatterName ) . 'Formatter';
-		$formatter = $this->callFactoryFunction( $functionName, $format, $options );
+		$formatter = $this->callFactoryFunction( $valueType, $format, $options );
 
 		$text = $formatter->format( $value );
 		$this->assertMatchesRegularExpression( $expected, $text );
@@ -259,28 +223,28 @@ class WikibaseValueFormatterBuildersTest extends MediaWikiIntegrationTestCase {
 		return [
 			// String
 			'plain string' => [
-				'String',
+				'string',
 				SnakFormatter::FORMAT_PLAIN,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new StringValue( 'foo bar' ),
 				'@^foo bar$@',
 			],
 			'wikitext string' => [
-				'String',
+				'string',
 				SnakFormatter::FORMAT_WIKI,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new StringValue( 'foo[bar]' ),
 				'@^foo&#91;bar&#93;$@',
 			],
 			'html string' => [
-				'String',
+				'string',
 				SnakFormatter::FORMAT_HTML,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new StringValue( 'foo<bar>' ),
 				'@^foo&lt;bar&gt;$@',
 			],
 			'Single-byte control characters in string' => [
-				'String',
+				'string',
 				SnakFormatter::FORMAT_HTML,
 				self::newFormatterOptions(),
 				new StringValue( "\x00|\x08|\x1A|\x7F" ),
@@ -289,100 +253,107 @@ class WikibaseValueFormatterBuildersTest extends MediaWikiIntegrationTestCase {
 
 			// UnDeserializableValue
 			'plain bad value' => [
-				'UnDeserializableValue',
+				'bad',
 				SnakFormatter::FORMAT_PLAIN,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new UnDeserializableValue( 'foo bar', 'xyzzy', 'broken' ),
 				'@invalid@',
 			],
 
 			// Url
 			'plain url' => [
-				'Url',
+				'url',
 				SnakFormatter::FORMAT_PLAIN,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new StringValue( 'http://acme.com/' ),
 				'@^http://acme\.com/$@',
 			],
 			'wikitext url' => [
-				'Url',
+				'url',
 				SnakFormatter::FORMAT_WIKI,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new StringValue( 'http://acme.com/' ),
 				'@^http://acme\.com/$@',
 			],
 			'html url' => [
-				'Url',
+				'url',
 				SnakFormatter::FORMAT_HTML,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new StringValue( 'http://acme.com/' ),
 				'@^.*href="http://acme.com/".*$@',
 			],
 
 			// EntityId
+			'plain item label' => [
+				'wikibase-entityid',
+				SnakFormatter::FORMAT_PLAIN,
+				self::newFormatterOptions(),
+				new EntityIdValue( new ItemId( 'Q5' ) ),
+				'@^Label for Q5$@',
+			],
 			'plain item label (with language fallback)' => [
-				'EntityId',
+				'wikibase-entityid',
 				SnakFormatter::FORMAT_PLAIN,
 				self::newFormatterOptions( 'de-ch' ), // should fall back to 'de'
 				new EntityIdValue( new ItemId( 'Q5' ) ),
 				'@^Name für Q5$@', // compare mock object created in newBuilders()
 			],
 			'item link (with entity lookup)' => [
-				'EntityId',
+				'wikibase-entityid',
 				SnakFormatter::FORMAT_HTML,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new EntityIdValue( new ItemId( 'Q5' ) ),
 				'/^<a\b[^>]* href="[^"]*\bQ5">Label for Q5<\/a>.*$/', // compare mock object created in newBuilders()
 			],
 			'property link (with entity lookup)' => [
-				'EntityId',
+				'wikibase-entityid',
 				SnakFormatter::FORMAT_HTML,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new EntityIdValue( new NumericPropertyId( 'P5' ) ),
 				'/^<a\b[^>]* href="[^"]*\bP5">Label for P5<\/a>.*$/',
 			],
 
 			// CommonsMedia
 			'plain commons media' => [
-				'CommonsMedia',
+				'commonsMedia',
 				SnakFormatter::FORMAT_PLAIN,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new StringValue( 'Example.jpg' ),
 				'@^Example.jpg$@',
 			],
 			'html commons link' => [
-				'CommonsMedia',
+				'commonsMedia',
 				SnakFormatter::FORMAT_HTML,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new StringValue( 'Example.jpg' ),
 				'@^<a class="extiw" href="//commons\.wikimedia\.org/wiki/File:Example\.jpg">Example\.jpg</a>$@',
 			],
 			'html commons inline image' => [
-				'CommonsMedia',
+				'commonsMedia',
 				SnakFormatter::FORMAT_HTML_VERBOSE,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new StringValue( 'DOES-NOT-EXIST-dfsdf.jpg' ),
 				'@^<div.*>.*<a.*href="https://commons\.wikimedia\.org/.*DOES-NOT-EXIST.*>.*</div>$@s',
 			],
 			// geo-shape
 			'plain geo-shape' => [
-				'GeoShape',
+				'geo-shape',
 				SnakFormatter::FORMAT_PLAIN,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new StringValue( 'Data:GeoShape.map' ),
 				'@^Data:GeoShape.map$@',
 			],
 			'html geo-shape' => [
-				'GeoShape',
+				'geo-shape',
 				SnakFormatter::FORMAT_HTML,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new StringValue( 'Data:GeoShape.map' ),
 				'@^<a class="extiw" href="//commons\.wikimedia\.org/wiki/Data:GeoShape\.map">Data:GeoShape\.map</a>$@',
 			],
 			'wikitext geo-shape' => [
-				'GeoShape',
+				'geo-shape',
 				SnakFormatter::FORMAT_WIKI,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new StringValue( 'Data:GeoShape.map' ),
 				'@' .
 				preg_quote(
@@ -392,23 +363,23 @@ class WikibaseValueFormatterBuildersTest extends MediaWikiIntegrationTestCase {
 			],
 			// tabular-data
 			'plain tabular-data' => [
-				'TabularData',
+				'tabular-data',
 				SnakFormatter::FORMAT_PLAIN,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new StringValue( 'Data:TabularData.tab' ),
 				'@^Data:TabularData.tab$@',
 			],
 			'html tabular-data' => [
-				'TabularData',
+				'tabular-data',
 				SnakFormatter::FORMAT_HTML,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new StringValue( 'Data:TabularData.tab' ),
 				'@^<a class="extiw" href="//commons2\.wikimedia\.org/wiki/Data:TabularData\.tab">Data:TabularData\.tab</a>$@',
 			],
 			'wikitext tabular-data' => [
-				'TabularData',
+				'tabular-data',
 				SnakFormatter::FORMAT_WIKI,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new StringValue( 'Data:TabularData.tab' ),
 				'@' . preg_quote(
 					'[//commons2.wikimedia.org/wiki/Data:TabularData.tab Data:TabularData.tab]',
@@ -417,35 +388,35 @@ class WikibaseValueFormatterBuildersTest extends MediaWikiIntegrationTestCase {
 			],
 			// GlobeCoordinate
 			'plain coordinate' => [
-				'GlobeCoordinate',
+				'globecoordinate',
 				SnakFormatter::FORMAT_PLAIN,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new GlobeCoordinateValue( new LatLongValue( -55.755786, 37.25633 ), 0.25 ),
 				'@^55°45\'S, 37°15\'E$@',
 			],
 			'wikitext coordinate' => [
-				'GlobeCoordinate',
+				'globecoordinate',
 				SnakFormatter::FORMAT_WIKI,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new GlobeCoordinateValue( new LatLongValue( 1, 2 ), 1 ),
 				'@^<maplink latitude="1" longitude="2">{"type":"Feature","geometry":{"type":"Point","coordinates":\[2,1\]}}</maplink>$@',
 			],
 			'coordinate details' => [
-				'GlobeCoordinate',
+				'globecoordinate',
 				SnakFormatter::FORMAT_HTML_DIFF,
 				self::newFormatterOptions( 'de' ),
 				new GlobeCoordinateValue( new LatLongValue( -55.755786, 37.25633 ), 0.25 ),
 				'@^.*55° 45\', 37° 15\'.*$@',
 			],
 			'coordinate kartographer html' => [
-				'GlobeCoordinate',
+				'globecoordinate',
 				SnakFormatter::FORMAT_HTML_VERBOSE,
 				self::newFormatterOptions( 'de' ),
 				new GlobeCoordinateValue( new LatLongValue( -55.755786, 37.25633 ), 0.25 ),
 				'@^<div><kartographer-html/><div class="wikibase-kartographer-caption">55°45&apos;S, 37°15&apos;E</div></div>$@',
 			],
 			'coordinate kartographer preview html' => [
-				'GlobeCoordinate',
+				'globecoordinate',
 				SnakFormatter::FORMAT_HTML_VERBOSE_PREVIEW,
 				self::newFormatterOptions( 'de' ),
 				new GlobeCoordinateValue( new LatLongValue( -55.755786, 37.25633 ), 0.25 ),
@@ -454,14 +425,14 @@ class WikibaseValueFormatterBuildersTest extends MediaWikiIntegrationTestCase {
 
 			// Quantity
 			'localized quantity' => [
-				'Quantity',
+				'quantity',
 				SnakFormatter::FORMAT_PLAIN,
 				self::newFormatterOptions( 'de' ),
 				UnboundedQuantityValue::newFromNumber( '+123456.789' ),
 				'@^123\.456,789$@',
 			],
 			'quantity details' => [
-				'Quantity',
+				'quantity',
 				SnakFormatter::FORMAT_HTML_DIFF,
 				self::newFormatterOptions( 'de' ),
 				QuantityValue::newFromNumber( '+123456.789' ),
@@ -470,9 +441,9 @@ class WikibaseValueFormatterBuildersTest extends MediaWikiIntegrationTestCase {
 
 			// Time
 			'a month in 1980' => [
-				'Time',
+				'time',
 				SnakFormatter::FORMAT_PLAIN,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new TimeValue(
 					'+1980-05-01T00:00:00Z',
 					0, 0, 0,
@@ -482,9 +453,9 @@ class WikibaseValueFormatterBuildersTest extends MediaWikiIntegrationTestCase {
 				'/^May 1980$/',
 			],
 			'a gregorian day in 1520' => [
-				'Time',
+				'time',
 				SnakFormatter::FORMAT_HTML,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new TimeValue(
 					'+1520-05-01T00:00:00Z',
 					0, 0, 0,
@@ -494,7 +465,7 @@ class WikibaseValueFormatterBuildersTest extends MediaWikiIntegrationTestCase {
 				'/^1 May 1520<sup class="wb-calendar-name">Gregorian<\/sup>$/',
 			],
 			'a gregorian day in 1520 (plain, showcalendar=auto)' => [
-				'Time',
+				'time',
 				SnakFormatter::FORMAT_PLAIN,
 				self::newFormatterOptions( 'en',
 					[ ShowCalendarModelDecider::OPT_SHOW_CALENDAR => 'auto' ] ),
@@ -507,9 +478,9 @@ class WikibaseValueFormatterBuildersTest extends MediaWikiIntegrationTestCase {
 				'/^1 May 1520 \(Gregorian\)$/',
 			],
 			'a julian day in 1980' => [
-				'Time',
+				'time',
 				SnakFormatter::FORMAT_HTML_DIFF,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new TimeValue(
 					'+1980-05-01T00:00:00Z',
 					0, 0, 0,
@@ -519,7 +490,7 @@ class WikibaseValueFormatterBuildersTest extends MediaWikiIntegrationTestCase {
 				'/^.*>1 May 1980<sup class="wb-calendar-name">Julian<\/sup>.*$/',
 			],
 			'a julian day in 1980 (showcalendar=false)' => [
-				'Time',
+				'time',
 				SnakFormatter::FORMAT_HTML,
 				self::newFormatterOptions( 'en',
 					[ ShowCalendarModelDecider::OPT_SHOW_CALENDAR => false ] ),
@@ -534,70 +505,32 @@ class WikibaseValueFormatterBuildersTest extends MediaWikiIntegrationTestCase {
 
 			// Monolingual
 			'text in english' => [
-				'Monolingual',
+				'monolingualtext',
 				SnakFormatter::FORMAT_PLAIN,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new MonolingualTextValue( 'en', 'Hello World' ),
 				'/^Hello World$/',
 			],
 			'text in german' => [
-				'Monolingual',
+				'monolingualtext',
 				SnakFormatter::FORMAT_HTML,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new MonolingualTextValue( 'de', 'Hallo Welt' ),
 				'/ lang="de".*>Hallo Welt<.*Deutsch/',
 			],
 			'wikitext monolingual text' => [
-				'Monolingual',
+				'monolingualtext',
 				SnakFormatter::FORMAT_WIKI,
-				self::newFormatterOptions( 'en' ),
+				self::newFormatterOptions(),
 				new MonolingualTextValue( 'de', 'Hallo Welt' ),
 				'/ lang="de".*>Hallo Welt</',
 			],
 			'Single-byte control characters in monolingual' => [
-				'Monolingual',
+				'monolingualtext',
 				SnakFormatter::FORMAT_HTML,
 				self::newFormatterOptions(),
 				new MonolingualTextValue( 'en', "\x00|\x08|\x1A|\x7F" ),
 				'/>\x{FFFD}\|\x{FFFD}\|\x{FFFD}\|\x{FFFD}</u',
-			],
-		];
-	}
-
-	/**
-	 * In case WikibaseValueFormatterBuilders doesn't have a EntityTitleLookup it returns
-	 * a formatter which doesn't link the entity id.
-	 *
-	 * @dataProvider provideNewFormatter_noTitleLookup
-	 */
-	public function testNewFormatter_noTitleLookup(
-		$functionName,
-		$format,
-		FormatterOptions $options,
-		DataValue $value,
-		$expected
-	) {
-		$formatter = $this->callFactoryFunction( $functionName, $format, $options );
-
-		$text = $formatter->format( $value );
-		$this->assertMatchesRegularExpression( $expected, $text );
-	}
-
-	public static function provideNewFormatter_noTitleLookup() {
-		return [
-			'plain item label' => [
-				'newEntityIdFormatter',
-				SnakFormatter::FORMAT_PLAIN,
-				self::newFormatterOptions( 'en' ),
-				new EntityIdValue( new ItemId( 'Q5' ) ),
-				'@^Label for Q5$@',
-			],
-			'item link' => [
-				'newEntityIdFormatter',
-				SnakFormatter::FORMAT_HTML,
-				self::newFormatterOptions( 'en' ),
-				new EntityIdValue( new ItemId( 'Q5' ) ),
-				'/^.*Label for Q5.*$/',
 			],
 		];
 	}
