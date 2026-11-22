@@ -15,10 +15,9 @@ use Wikibase\View\Termbox\TermboxModule;
 class TermboxModuleTest extends TestCase {
 
 	public function testGetMessagesFromJsonFile() {
-		$module = new TermboxModule(
-			[],
-			__DIR__ . '/data'
-		);
+		$module = new TermboxModule( [
+			'localBasePath' => __DIR__ . '/data',
+		] );
 		$this->assertSame(
 			[ 'foo', 'bar' ],
 			$module->getMessages()
@@ -26,12 +25,10 @@ class TermboxModuleTest extends TestCase {
 	}
 
 	public function testMergeMessagesWithParent() {
-		$module = new TermboxModule(
-			[
-				'messages' => [ 'baz', 'quux' ],
-			],
-			__DIR__ . '/data'
-		);
+		$module = new TermboxModule( [
+			'localBasePath' => __DIR__ . '/data',
+			'messages' => [ 'baz', 'quux' ],
+		] );
 		$this->assertSame(
 			[ 'baz', 'quux', 'foo', 'bar' ],
 			$module->getMessages()
