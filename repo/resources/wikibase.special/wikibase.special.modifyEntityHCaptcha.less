@@ -1,0 +1,16 @@
+@import 'mediawiki.skin.variables.less';
+
+form.mw-htmlform {
+	.mw-confirmedit-captcha-fail:not( [ data-size='invisible' ] ) {
+		display: inline-block;
+		border: @border-width-thick @border-style-base @border-color-error;
+		border-radius: @border-radius-base;
+		line-height: 0;
+	}
+
+	.h-captcha-privacy-policy {
+		margin-top: @spacing-50;
+		font-size: @font-size-small;
+		color: @color-subtle;
+	}
+}
