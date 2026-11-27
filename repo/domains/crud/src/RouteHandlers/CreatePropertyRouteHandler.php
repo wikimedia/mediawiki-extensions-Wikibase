@@ -73,6 +73,7 @@ class CreatePropertyRouteHandler extends SimpleHandler {
 				WbCrud::getUnexpectedErrorHandlerMiddleware(),
 				new CaptchaMiddleware(),
 				new UserAgentCheckMiddleware(),
+				WbCrud::getMaxLagMiddleware(),
 				new AuthenticationMiddleware( MediaWikiServices::getInstance()->getUserIdentityUtils() ),
 				new TempUserCreationResponseHeaderMiddleware( new HookRunner( MediaWikiServices::getInstance()->getHookContainer() ) ),
 			] )
