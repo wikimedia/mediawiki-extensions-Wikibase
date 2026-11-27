@@ -25,6 +25,7 @@ use Wikibase\Repo\ChangeOp\ChangeOpValidationException;
 use Wikibase\Repo\EditEntity\EditEntityStatus;
 use Wikibase\Repo\EditEntity\MediaWikiEditEntityFactory;
 use Wikibase\Repo\SummaryFormatter;
+use Wikimedia\Message\MessageSpecifier;
 
 /**
  * Abstract special page for modifying Wikibase entity.
@@ -256,11 +257,15 @@ abstract class SpecialModifyEntity extends SpecialWikibaseRepoPage {
 			$this->redirectToEntityPage( $status );
 		} else {
 			$captcha = $this->captchaFactory?->getGlobalInstance( CaptchaTriggers::EDIT );
-			$errors = $captcha?->getError() === 'forceshowcaptcha' ? [] : $status->getMessages();
-			if ( $errors !== [] ) {
-				$this->showErrorHTML( $this->msg( $errors[0] )->parse() );
+			$error = $status->getMessages()[0] ?? null;
+			if ( $captcha?->getError() === 'forceshowcaptcha' ) {
+				$error = null;
+			} elseif ( $status->hasMessage( 'captcha-edit-fail' ) ) {
+				$error = $captcha?->getError() === 'missing-token'
+					? 'wikibase-newentity-hcaptcha-fail'
+					: 'wikibase-captcha-fail';
 			}
-			$this->setForm( $entity );
+			$this->setForm( $entity, $error );
 		}
 	}
 
@@ -297,8 +302,9 @@ abstract class SpecialModifyEntity extends SpecialWikibaseRepoPage {
 	 * Building the HTML form for modifying an entity.
 	 *
 	 * @param EntityDocument|null $entity
+	 * @param MessageSpecifier|string|null $error
 	 */
-	private function setForm( ?EntityDocument $entity ) {
+	private function setForm( ?EntityDocument $entity, $error = null ) {
 		$submitKey = $this->getSubmitKey( $entity );
 		if ( $this->showCopyrightNotice( $entity ) ) {
 			$this->getOutput()->addHTML( $this->getCopyrightHTML( $submitKey ) );
@@ -312,6 +318,10 @@ abstract class SpecialModifyEntity extends SpecialWikibaseRepoPage {
 		}
 
 		$form = $this->getForm( $entity );
+		if ( $error !== null ) {
+			$this->getOutput()->addModuleStyles( 'mediawiki.codex.messagebox.styles' );
+			$form->addHeaderHtml( Html::errorBox( $this->msg( $error )->parse() ) );
+		}
 		$this->addCaptcha( $form );
 		$form
 			->setId( 'wb-' . strtolower( $this->getName() ) . '-form1' )

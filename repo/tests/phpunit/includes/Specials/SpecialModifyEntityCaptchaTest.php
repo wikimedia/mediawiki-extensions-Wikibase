@@ -238,7 +238,12 @@ class SpecialModifyEntityCaptchaTest extends SpecialPageTestBase {
 
 		if ( !$success || $rejectEdit ) {
 			$this->assertNull( $response->getHeader( 'Location' ) );
-			$this->assertStringContainsString( $rejectEdit ? 'test-rejected-edit' : 'captcha-edit-fail', $html );
+			$expectedError = $rejectEdit ? 'test-rejected-edit' : 'wikibase-captcha-fail';
+			if ( $token === '' ) {
+				$expectedError = 'wikibase-newentity-hcaptcha-fail';
+			}
+			$this->assertStringContainsString( "($expectedError)",
+				$this->assertSelectorMatchesOneElement( $html, 'form .cdx-message--error' ) );
 			$this->assertSelectorMatchesOneElement( $html, 'form #h-captcha' );
 			$this->assertEquals( $this->item, $actual );
 			return;
