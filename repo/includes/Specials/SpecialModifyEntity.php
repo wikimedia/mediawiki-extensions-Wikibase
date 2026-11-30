@@ -255,8 +255,11 @@ abstract class SpecialModifyEntity extends SpecialWikibaseRepoPage {
 		if ( $status->isOK() ) {
 			$this->redirectToEntityPage( $status );
 		} else {
-			$errors = $status->getMessages();
-			$this->showErrorHTML( $this->msg( $errors[0] )->parse() );
+			$captcha = $this->captchaFactory?->getGlobalInstance( CaptchaTriggers::EDIT );
+			$errors = $captcha?->getError() === 'forceshowcaptcha' ? [] : $status->getMessages();
+			if ( $errors !== [] ) {
+				$this->showErrorHTML( $this->msg( $errors[0] )->parse() );
+			}
 			$this->setForm( $entity );
 		}
 	}
@@ -336,21 +339,20 @@ abstract class SpecialModifyEntity extends SpecialWikibaseRepoPage {
 			return;
 		}
 
-		$captcha->setAction( CaptchaTriggers::EDIT );
-		$captcha->setTrigger( strtolower( $this->getName() ) );
-		$formInformation = $captcha->getFormInformation( 1, $this->getOutput() );
-		$html = $formInformation['html'];
-		unset( $formInformation['html'] );
-		$captcha->addFormInformationToOutput( $this->getOutput(), $formInformation );
-		$html .= $this->getCaptchaPrivacyNoticeHtml( $captcha );
-		// rawrow keeps the captcha out of the info field's <label>, as captchas bring their own labels and inputs.
+		$this->getOutput()->addModuleStyles( 'wikibase.special.modifyEntityHCaptcha.styles' );
+		$form->addFooterHtml( $this->getCaptchaPrivacyNoticeHtml( $captcha, true ) );
 		$form->addFields( [ 'captcha' => [
 			'type' => 'info',
 			'rawrow' => true,
 			'default' => new FieldLayout( new Widget( [
-				'content' => new HtmlSnippet( Html::rawElement( 'div', [ 'class' => 'captcha' ], $html ) ),
-			] ) ),
-		] ] );
+				'content' => new HtmlSnippet(
+					preg_replace(
+						'~<div class="h-captcha-privacy-policy">.*?</div>~s',
+						'',
+						$this->renderCaptcha( $captcha, CaptchaTriggers::EDIT, strtolower( $this->getName() ) )
+					)
+				),
+			] ) ) ] ] );
 	}
 
 	/**

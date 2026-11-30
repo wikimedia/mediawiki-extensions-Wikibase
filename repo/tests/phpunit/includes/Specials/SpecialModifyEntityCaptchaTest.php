@@ -48,7 +48,12 @@ use Wikimedia\Parsoid\Utils\DOMCompat;
  * @license GPL-2.0-or-later
  */
 class SpecialModifyEntityCaptchaTest extends SpecialPageTestBase {
+
+	use CaptchaTestHelperProxyTrait;
 	use TempUserTestTrait;
+
+	private const PRIVACY_POLICY_NOTICE =
+		'<div class="h-captcha-privacy-policy">(hcaptcha-privacy-policy)</div>';
 
 	private string $pageName = 'SetLabel';
 	private Item $item;
@@ -60,29 +65,11 @@ class SpecialModifyEntityCaptchaTest extends SpecialPageTestBase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->markTestSkippedIfExtensionNotLoaded( 'ConfirmEdit' );
-		$this->getServiceContainer()->get( 'ConfirmEditCaptchaFactory' )->unsetGlobalInstancesForTests();
-		$this->overrideConfigValues( [
-			'GroupPermissions' => [ '*' => [ 'read' => true, 'edit' => true, 'item-term' => true ] ],
-			'CaptchaClass' => SimpleCaptcha::class,
-			'CaptchaTriggers' => [
-				'edit' => [
-					'trigger' => true,
-					'class' => 'HCaptcha',
-					'config' => [ 'HCaptchaSiteKey' => 'edit-site-key' ],
-				],
-				'create' => false,
-				'addurl' => false,
-			],
-			'CaptchaTriggersOnNamespace' => [],
-			'CaptchaBypassIPs' => [],
-			'HCaptchaSiteKey' => 'default-site-key',
-			'HCaptchaSecretKey' => 'test-secret',
-			'HCaptchaInvisibleMode' => false,
-			'HCaptchaEnterprise' => false,
-			'HCaptchaSecureEnclave' => false,
-			'HCaptchaVerifyUrl' => 'https://hcaptcha.test/siteverify',
-		] );
+		$this->configureHCaptcha( [ 'edit' => [
+			'trigger' => true,
+			'class' => 'HCaptcha',
+			'config' => [ 'HCaptchaSiteKey' => 'edit-site-key' ],
+		] ] );
 
 		$settings = clone WikibaseRepo::getSettings( $this->getServiceContainer() );
 		$settings->setSetting( 'siteLinkGroups', [ 'wikipedia' ] );
@@ -136,7 +123,7 @@ class SpecialModifyEntityCaptchaTest extends SpecialPageTestBase {
 	}
 
 	/** @dataProvider provideRendering */
-	public function testCaptchaWidgetAndPrivacyNotice( string $page, bool $invisible ): void {
+	public function testCaptchaWidgetShownAndPrivacyNoticeBelowSubmitButton( string $page, bool $invisible ): void {
 		$this->pageName = $page;
 		$this->overrideConfigValue( 'HCaptchaInvisibleMode', $invisible );
 		[ $html ] = $this->executeSpecialPage( '', $this->newRequest() );
@@ -145,6 +132,10 @@ class SpecialModifyEntityCaptchaTest extends SpecialPageTestBase {
 		$this->assertSelectorMatchesOneElement( $html, 'form .h-captcha-privacy-policy' );
 		$this->assertSame( $invisible, str_contains( $html, 'data-size="invisible"' ) );
 		$this->assertLessThan( strpos( $html, 'mw-htmlform-submit-buttons' ), strpos( $html, 'class="captcha"' ) );
+		$this->assertGreaterThan(
+			strpos( $html, 'mw-htmlform-submit-buttons' ),
+			strpos( $html, self::PRIVACY_POLICY_NOTICE )
+		);
 		$this->assertCount( 0, DOMCompat::querySelectorAll( DOMUtils::parseHTML( $html ), 'label .captcha' ) );
 	}
 
@@ -222,7 +213,7 @@ class SpecialModifyEntityCaptchaTest extends SpecialPageTestBase {
 			$response->method( 'getContent' )->willReturn( json_encode( [ 'success' => $success ] ) );
 			$http->expects( $this->once() )->method( 'create' )->willReturnCallback(
 				function ( $url, $options ) use ( $response, $token ) {
-					$this->assertSame( 'https://hcaptcha.test/siteverify', $url );
+					$this->assertSame( 'https://api.hcaptcha.com/siteverify', $url );
 					$this->assertSame( $token, $options['postData']['response'] );
 					$this->assertSame( 'edit-site-key', $options['postData']['sitekey'] );
 					return $response;
@@ -308,12 +299,13 @@ class SpecialModifyEntityCaptchaTest extends SpecialPageTestBase {
 	public function testAnonymousSimpleCaptchaRoundTrip(): void {
 		$this->pageName = 'SetLabel';
 		$this->disableAutoCreateTempUser();
-		$this->overrideConfigValue( 'CaptchaStorageClass', CaptchaSessionStore::class );
-		CaptchaStore::unsetInstanceForTests();
-		$this->overrideConfigValue( 'CaptchaTriggers', [
+		$this->configureHCaptcha( [
 			'edit' => [ 'trigger' => true, 'class' => SimpleCaptcha::class ],
 			'create' => false,
 			'addurl' => false,
+		], [
+			'CaptchaClass' => SimpleCaptcha::class,
+			'CaptchaStorageClass' => CaptchaSessionStore::class,
 		] );
 		$user = $this->getServiceContainer()->getUserFactory()->newAnonymous( '1.2.3.4' );
 		$getRequest = $this->newRequest();
@@ -347,6 +339,22 @@ class SpecialModifyEntityCaptchaTest extends SpecialPageTestBase {
 		$expected->setLabel( 'en', 'New value' );
 		$actual = WikibaseRepo::getEntityRevisionLookup()->getEntityRevision( $this->item->getId() )->getEntity();
 		$this->assertEquals( $expected, $actual );
+	}
+
+	public function testSubmitWithForceShowCaptcha_DoesNotShowResubmitError(): void {
+		$this->configureHCaptcha( [ 'edit' => [
+			'trigger' => true,
+			'config' => [ 'HCaptchaAlwaysChallengeSiteKey' => 'challenge-key' ],
+		] ] );
+		// As set by AbuseFilter's "showcaptcha".
+		$this->getServiceContainer()->getService( 'ConfirmEditCaptchaFactory' )
+			->getGlobalInstance( 'edit' )
+			->setForceShowCaptcha( true );
+		$getRequest = $this->newRequest( [ 'value' => 'New value' ], true );
+		$this->setRequest( $getRequest );
+		[ $html, $response ] = $this->executeSpecialPage( '', $getRequest, 'qqx', $this->getTestUser()->getUser() );
+		$this->assertNull( $response->getHeader( 'location' ) );
+		$this->assertStringNotContainsString( '(hcaptcha-force-show-captcha-edit)', $html );
 	}
 
 	public function testFeatureFlagDisabledKeepsDefaultCaptchaConfiguration(): void {
