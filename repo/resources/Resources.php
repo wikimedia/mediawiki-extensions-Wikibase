@@ -305,6 +305,12 @@ return call_user_func( function() {
 			],
 		],
 
+		'wikibase.special.mergeItems.styles' => $moduleTemplate + [
+			'styles' => [
+				'wikibase.special/wikibase.special.mergeItems.less',
+			],
+		],
+
 		'wikibase.special.modifyEntityHCaptcha.styles' => $moduleTemplate + [
 			'styles' => [
 				'wikibase.special/wikibase.special.modifyEntityHCaptcha.less',

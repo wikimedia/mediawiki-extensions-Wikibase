@@ -85,7 +85,12 @@ class ItemMergeInteractor {
 		if ( !$status->isOK() ) {
 			// XXX: This is silly, we really want to pass the Status object to the API error handler.
 			// Perhaps we should get rid of ItemMergeException and use Status throughout.
-			throw new ItemMergeException( (string)$status, 'permissiondenied' );
+			throw new ItemMergeException(
+				(string)$status,
+				'permissiondenied',
+				null,
+				$status->getMessages( 'error' )
+			);
 		}
 	}
 
@@ -307,7 +312,12 @@ class ItemMergeInteractor {
 		);
 		if ( !$status->isOK() ) {
 			// as in checkPermissions() above, it would be better to just pass the Status to the API
-			throw new ItemMergeException( Status::cast( $status )->getWikiText(), 'failed-save' );
+			throw new ItemMergeException(
+				Status::cast( $status )->getWikiText(),
+				'failed-save',
+				null,
+				$status->getMessages( 'error' )
+			);
 		}
 
 		return $status;

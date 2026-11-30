@@ -26,7 +26,14 @@ class ConfirmEditGetGlobalInstanceFromContextHookHandler {
 		if ( !$this->repoSettings->getSetting( 'tmpEnableHCaptchaIntegration' ) ) {
 			return;
 		}
-		foreach ( [ 'SetLabel', 'SetDescription', 'SetAliases', 'SetLabelDescriptionAliases', 'SetSiteLink' ] as $name ) {
+		foreach ( [
+			'SetLabel',
+			'SetDescription',
+			'SetAliases',
+			'SetLabelDescriptionAliases',
+			'SetSiteLink',
+			'MergeItems',
+		] as $name ) {
 			if ( $context->getTitle()->isSpecial( $name ) ) {
 				$action = CaptchaTriggers::EDIT;
 				return;
