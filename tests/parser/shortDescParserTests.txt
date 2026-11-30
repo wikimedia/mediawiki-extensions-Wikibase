@@ -1,0 +1,89 @@
+!! options
+version=2
+parsoid-compatible=wt2html,wt2wt,html2wt
+!! end
+
+!! functionhooks
+shortdesc
+!! endfunctionhooks
+
+!! test
+SHORTDESC removes HTML, decodes entities and handles special chars
+!! options
+property=wikibase-shortdesc
+!! wikitext
+{{SHORTDESC: <span> &lt;div&gt; & < " '}}
+!! metadata
+property[wikibase-shortdesc]=<div> & < " '
+!! html
+!! html/parsoid
+<meta content='{"description":"&lt;div> &amp; &lt; \" &apos;","noreplace":false}' data-mw='{"parts":[{"template":{"target":{"wt":"SHORTDESC: &lt;span> &amp;lt;div&amp;gt; &amp; &lt; \" &apos;","function":"shortdesc"},"params":{},"i":0}}]}' property="mw:PageProp/wikibase-shortdesc" typeof="mw:Transclusion"/>
+!! end
+
+!! test
+SHORTDESC replaces an earlier value, unless noreplace is set
+!! options
+property=wikibase-shortdesc
+!! wikitext
+{{SHORTDESC:foo}}
+{{SHORTDESC:bar}}
+{{SHORTDESC:baz|noreplace}}
+!! metadata
+property[wikibase-shortdesc]=bar
+!! html
+<p><br />
+</p>
+!! html/parsoid
+<meta content='{"description":"foo","noreplace":false}' data-mw='{"parts":[{"template":{"target":{"wt":"SHORTDESC:foo","function":"shortdesc"},"params":{},"i":0}}]}' property="mw:PageProp/wikibase-shortdesc" typeof="mw:Transclusion"/>
+<meta content='{"description":"bar","noreplace":false}' data-mw='{"parts":[{"template":{"target":{"wt":"SHORTDESC:bar","function":"shortdesc"},"params":{},"i":0}}]}' property="mw:PageProp/wikibase-shortdesc" typeof="mw:Transclusion"/>
+<meta content='{"description":"baz","noreplace":true}' data-mw='{"parts":[{"template":{"target":{"wt":"SHORTDESC:baz","function":"shortdesc"},"params":{"1":{"wt":"noreplace"}},"i":0}}]}' property="mw:PageProp/wikibase-shortdesc" typeof="mw:Transclusion"/>
+!! end
+
+!! test
+SHORTDESC ignores invalid values
+!! options
+property=wikibase-shortdesc
+!! wikitext
+{{SHORTDESC:foo}}
+{{SHORTDESC:<b></b>}}
+{{SHORTDESC:.}}
+!! metadata
+property[wikibase-shortdesc]=foo
+!! html
+<p><br />
+</p>
+!! html/parsoid
+<meta content='{"description":"foo","noreplace":false}' data-mw='{"parts":[{"template":{"target":{"wt":"SHORTDESC:foo","function":"shortdesc"},"params":{},"i":0}}]}' property="mw:PageProp/wikibase-shortdesc" typeof="mw:Transclusion"/>
+<span data-mw='{"parts":[{"template":{"target":{"wt":"SHORTDESC:&lt;b>&lt;/b>","function":"shortdesc"},"params":{},"i":0}}]}' typeof="mw:Transclusion"></span>
+<span data-mw='{"parts":[{"template":{"target":{"wt":"SHORTDESC:.","function":"shortdesc"},"params":{},"i":0}}]}' typeof="mw:Transclusion"></span>
+!! end
+
+!! test
+SHORTDESC with noreplace sets the description if there is no earlier one
+!! options
+property=wikibase-shortdesc
+!! wikitext
+{{SHORTDESC:foo|noreplace}}
+!! metadata
+property[wikibase-shortdesc]=foo
+!! html
+!! html/parsoid
+<meta content='{"description":"foo","noreplace":true}' data-mw='{"parts":[{"template":{"target":{"wt":"SHORTDESC:foo","function":"shortdesc"},"params":{"1":{"wt":"noreplace"}},"i":0}}]}' property="mw:PageProp/wikibase-shortdesc" typeof="mw:Transclusion"/>
+!! end
+
+!! test
+SHORTDESC with empty value replaces an earlier value
+!! options
+property=wikibase-shortdesc
+!! wikitext
+{{SHORTDESC:foo}}
+{{SHORTDESC:}}
+!! metadata
+property[wikibase-shortdesc]=
+!! html
+<p><br />
+</p>
+!! html/parsoid
+<meta content='{"description":"foo","noreplace":false}' data-mw='{"parts":[{"template":{"target":{"wt":"SHORTDESC:foo","function":"shortdesc"},"params":{},"i":0}}]}' property="mw:PageProp/wikibase-shortdesc" typeof="mw:Transclusion"/>
+<meta content='{"description":"","noreplace":false}' data-mw='{"parts":[{"template":{"target":{"wt":"SHORTDESC:","function":"shortdesc"},"params":{},"i":0}}]}' property="mw:PageProp/wikibase-shortdesc" typeof="mw:Transclusion"/>
+!! end
