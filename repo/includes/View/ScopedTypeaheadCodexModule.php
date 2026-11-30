@@ -27,12 +27,10 @@ class ScopedTypeaheadCodexModule extends FileModule {
 	 *  - codexFullLibrary: whether to load the entire Codex library
 	 *  - codexStyleOnly: whether to include only style files
 	 *  - codexScriptOnly: whether to include only script files
-	 * @param string|null $localBasePath [optional]
-	 * @param string|null $remoteBasePath [optional]
 	 */
-	public function __construct( array $options = [], $localBasePath = null, $remoteBasePath = null ) {
+	public function __construct( array $options = [] ) {
 		$this->options = $options;
-		parent::__construct( $options, $localBasePath, $remoteBasePath );
+		parent::__construct( $options );
 	}
 
 	private function getCodexModule(): CodexModule {
@@ -51,7 +49,7 @@ class ScopedTypeaheadCodexModule extends FileModule {
 				array_values( $messagesFromHook )
 			);
 			$this->options['messages'] = $messages;
-			$this->codexModule = new CodexModule( $this->options, $this->localBasePath, $this->remoteBasePath );
+			$this->codexModule = new CodexModule( $this->options );
 			$this->codexModule->setName( $this->getName() );
 			$this->codexModule->setLogger( $this->getLogger() );
 			$this->codexModule->setHookContainer( $this->hookContainer );
