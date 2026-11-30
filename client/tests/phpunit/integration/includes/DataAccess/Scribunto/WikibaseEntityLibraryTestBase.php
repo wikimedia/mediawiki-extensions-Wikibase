@@ -289,7 +289,7 @@ abstract class WikibaseEntityLibraryTestBase extends WikibaseLibraryTestCase {
 		bool &$cacheSplit = false,
 		?Language $userLang = null
 	): WikibaseEntityLibrary {
-		/** @var $engine LuaEngine */
+		/** @var LuaEngine $engine */
 		$engine = $this->getEngine();
 		$engine->load();
 
