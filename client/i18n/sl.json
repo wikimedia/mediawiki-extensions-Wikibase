@@ -179,5 +179,8 @@
 	"wikibase-client-data-bridge-saving-error-assertuser-publish": "Objavi brez prijave",
 	"wikibase-client-data-bridge-saving-error-assertuser-save": "SHrani brez prijave",
 	"wikibase-client-data-bridge-saving-error-assertuser-login": "Prijava (odpre se na novem zavihku)",
-	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Nadaljnje urejanje"
+	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Nadaljnje urejanje",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-label": "Spremembe jezikovnih povezav iz drugih vikijev",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-description": "Urejanja, ki dodajo, odstranijo ali spremenijo povezavo strani z vikijem v drugem jeziku",
+	"wikibase-rc-hide-wikibase-othersitelinks": "$1 spremembe {{WBREPONAME}} do drugih povezav mest"
 }
