@@ -25,7 +25,7 @@ class DataTypeFactoryTest extends ServiceWiringTestCase {
 				"PT:$testDataType" => [ 'value-type' => $testDataValueType ],
 			] ) );
 
-		/** @var $dataTypeFactory DataTypeFactory */
+		/** @var DataTypeFactory $dataTypeFactory */
 		$dataTypeFactory = $this->getService( 'WikibaseRepo.DataTypeFactory' );
 
 		$this->assertInstanceOf( DataTypeFactory::class, $dataTypeFactory );

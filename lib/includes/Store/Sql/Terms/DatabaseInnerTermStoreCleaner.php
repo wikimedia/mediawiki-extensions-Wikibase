@@ -76,7 +76,7 @@ class DatabaseInnerTermStoreCleaner {
 		);
 
 		/**
-		 * @var $potentiallyUnusedTextInLangIds string[] All of the wbt_text_in_lang ids for the
+		 * @var string[] $potentiallyUnusedTextInLangIds All of the wbt_text_in_lang ids for the
 		 * wbt_term_in_lang ids that we are about to delete.
 		 * Once we delete them, those rows MIGHT be orphaned.
 		 * If they are orphaned we need to clean them up.

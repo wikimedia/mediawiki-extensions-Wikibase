@@ -45,7 +45,7 @@ class FederatedPropertiesAwareDispatchingEntityIdParserTest extends TestCase {
 
 		$this->assertInstanceOf( FederatedPropertyId::class, $entityId );
 
-		/** @var $entityId FederatedPropertyId */
+		/** @var FederatedPropertyId $entityId */
 		$this->assertSame( $remoteIdSerialization, $entityId->getRemoteIdSerialization() );
 	}
 

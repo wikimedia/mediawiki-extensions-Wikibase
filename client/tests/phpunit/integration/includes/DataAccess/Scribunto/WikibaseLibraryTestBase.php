@@ -604,7 +604,7 @@ abstract class WikibaseLibraryTestBase extends WikibaseLibraryTestCase {
 		bool &$cacheSplit = false,
 		?Language $userLang = null
 	): WikibaseLibrary {
-		/** @var $engine LuaEngine */
+		/** @var LuaEngine $engine */
 		$engine = $this->getEngine();
 		$engine->load();
 

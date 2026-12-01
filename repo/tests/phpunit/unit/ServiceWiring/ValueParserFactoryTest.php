@@ -25,7 +25,7 @@ class ValueParserFactoryTest extends ServiceWiringTestCase {
 			],
 		] );
 
-		/** @var $valueParserFactory ValueParserFactory */
+		/** @var ValueParserFactory $valueParserFactory */
 		$valueParserFactory = $this->getService( 'WikibaseRepo.ValueParserFactory' );
 
 		$this->assertInstanceOf( ValueParserFactory::class, $valueParserFactory );
@@ -35,7 +35,7 @@ class ValueParserFactoryTest extends ServiceWiringTestCase {
 	public function testRegistersNullParser() {
 		$this->installMockDataTypeDefinitions( [] );
 
-		/** @var $valueParserFactory ValueParserFactory */
+		/** @var ValueParserFactory $valueParserFactory */
 		$valueParserFactory = $this->getService( 'WikibaseRepo.ValueParserFactory' );
 
 		$this->assertSame( [ 'null' ], $valueParserFactory->getParserIds() );
@@ -52,7 +52,7 @@ class ValueParserFactoryTest extends ServiceWiringTestCase {
 			],
 		] );
 
-		/** @var $valueParserFactory ValueParserFactory */
+		/** @var ValueParserFactory $valueParserFactory */
 		$valueParserFactory = $this->getService( 'WikibaseRepo.ValueParserFactory' );
 
 		$parserIds = $valueParserFactory->getParserIds();
@@ -71,7 +71,7 @@ class ValueParserFactoryTest extends ServiceWiringTestCase {
 			],
 		] );
 
-		/** @var $valueParserFactory ValueParserFactory */
+		/** @var ValueParserFactory $valueParserFactory */
 		$valueParserFactory = $this->getService( 'WikibaseRepo.ValueParserFactory' );
 
 		$parserIds = $valueParserFactory->getParserIds();

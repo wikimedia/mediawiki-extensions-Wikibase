@@ -173,7 +173,7 @@ class EntityDiffChangedAspectsFactory {
 				$statement = $diffOp->getOldValue();
 			} elseif ( $diffOp instanceof DiffOpChange ) {
 				$statement = $diffOp->getOldValue();
-				/** @var $newStatement Statement */
+				/** @var Statement $newStatement */
 				$newStatement = $diffOp->getNewValue();
 				$isQualOrRefOnlyStatementChange = $statement->getMainSnak()->equals( $newStatement->getMainSnak() );
 				if ( !$isQualOrRefOnlyStatementChange ) {
@@ -206,7 +206,7 @@ class EntityDiffChangedAspectsFactory {
 			/** @var Statement $statement */
 			if ( $diffOp instanceof DiffOpChange ) {
 				$statement = $diffOp->getOldValue();
-				/** @var $newStatement Statement */
+				/** @var Statement $newStatement */
 				$newStatement = $diffOp->getNewValue();
 				$newStatementId = $newStatement->getPropertyId()->getSerialization();
 				$isQualOrRefOnlyStatementChange = $statement->getMainSnak()->equals( $newStatement->getMainSnak() );
