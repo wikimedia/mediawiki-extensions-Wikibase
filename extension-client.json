@@ -524,7 +524,9 @@
 				"lib/resources/packages/wikibase-api/src/namespace.js",
 				"lib/resources/packages/wikibase-api/src/RepoApi.js",
 				"lib/resources/packages/wikibase-api/src/getLocationAgnosticMwApi.js",
-				"lib/resources/packages/wikibase-api/src/RepoApiError.js"
+				"lib/resources/packages/wikibase-api/src/RepoApiError.js",
+				"lib/resources/captcha/postCaptcha.js",
+				"lib/resources/captcha/resolveCaptcha.js"
 			],
 			"styles": [
 				"client/resources/jquery.wikibase/jquery.wikibase.linkitem.css",

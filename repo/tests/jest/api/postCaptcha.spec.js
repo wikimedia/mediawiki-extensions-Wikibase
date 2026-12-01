@@ -89,6 +89,29 @@ describe( 'classic CAPTCHA save handling', () => {
 			expect( params ).not.toHaveProperty( 'captchaword' );
 		} );
 
+		it( 'passes the interface name and element to the up-front CAPTCHA', async () => {
+			const parent = document.body.appendChild( document.createElement( 'div' ) );
+			try {
+				let renderedIn = null;
+				mw.libs.confirmEdit.CaptchaWidget.mockImplementation( ( config ) => {
+					renderedIn = config.container.parentNode;
+					return widget;
+				} );
+				api.postWithToken.mockReturnValue( success( { success: 1 } ) );
+
+				await captcha.withCaptcha( api, { interfaceName: 'test-interface', captchaParent: parent } )
+					.postWithToken( 'csrf', params );
+
+				expect( mw.libs.confirmEdit.CaptchaWidget ).toHaveBeenCalledWith(
+					expect.objectContaining( { interfaceName: 'test-interface' } )
+				);
+				expect( renderedIn ).toBe( parent );
+				expect( api.postWithToken ).toHaveBeenCalledWith( 'csrf', Object.assign( {}, params, submission ) );
+			} finally {
+				parent.remove();
+			}
+		} );
+
 		it( 'preserves both rejection arguments when the retry fails', async () => {
 			const response = {
 				errors: [ { code: 'assertanonfailed' } ]
@@ -112,6 +135,75 @@ describe( 'classic CAPTCHA save handling', () => {
 				code: 'assertanonfailed',
 				details: response
 			} );
+		} );
+	} );
+
+	describe( 'when the API is another wiki\'s (checkUpFront: false)', () => {
+		beforeEach( () => {
+			// This wiki's config says edits need a CAPTCHA; the other wiki decides on its own
+			mw.config.get.mockReturnValue( 'hcaptcha' );
+		} );
+
+		it( 'sends no CAPTCHA up front and saves when the other wiki does not ask for one', async () => {
+			const saved = { success: 1 };
+			api.postWithToken.mockReturnValue( success( saved ) );
+
+			const result = await captcha.withCaptcha( api, { checkUpFront: false } )
+				.postWithToken( 'csrf', params );
+
+			expect( api.postWithToken ).toHaveBeenCalledWith( 'csrf', params );
+			expect( mw.libs.confirmEdit.CaptchaWidget ).not.toHaveBeenCalled();
+			expect( result ).toBe( saved );
+		} );
+
+		it( 'shows the CAPTCHA and resubmits through the same API when the other wiki asks', async () => {
+			const saved = { success: 1 };
+			api.postWithToken.mockReturnValue( failure( 'captcha-required', blockedResponse ) );
+			api.postWithEditToken.mockReturnValue( success( saved ) );
+
+			const result = await captcha.withCaptcha( api, { checkUpFront: false } )
+				.postWithToken( 'csrf', params );
+
+			expect( api.postWithToken ).toHaveBeenCalledWith( 'csrf', params );
+			expect( mw.libs.confirmEdit.CaptchaWidget ).toHaveBeenCalledTimes( 1 );
+			expect( widget.updateForFailure ).toHaveBeenCalledWith( descriptor );
+			expect( api.postWithEditToken ).toHaveBeenCalledWith( Object.assign( {}, params, submission ) );
+			// postWithEditToken is shared by every mw.Api mock, so check that it ran on this one
+			expect( api.postWithEditToken.mock.contexts[ 0 ] ).toBe( api );
+			expect( result ).toBe( saved );
+		} );
+
+		it( 'renders the CAPTCHA in the given element and removes it afterwards', async () => {
+			const parent = document.body.appendChild( document.createElement( 'div' ) );
+			try {
+				let renderedIn = null;
+				mw.libs.confirmEdit.CaptchaWidget.mockImplementation( ( config ) => {
+					renderedIn = config.container.parentNode;
+					return widget;
+				} );
+				api.postWithToken.mockReturnValue( failure( 'captcha-required', blockedResponse ) );
+				api.postWithEditToken.mockReturnValue( success( { success: 1 } ) );
+
+				await captcha.withCaptcha( api, { checkUpFront: false, captchaParent: parent } )
+					.postWithToken( 'csrf', params );
+
+				expect( renderedIn ).toBe( parent );
+				expect( parent.children ).toHaveLength( 0 );
+			} finally {
+				parent.remove();
+			}
+		} );
+
+		it( 'passes the interface name to the CAPTCHA widget', async () => {
+			api.postWithToken.mockReturnValue( failure( 'captcha-required', blockedResponse ) );
+			api.postWithEditToken.mockReturnValue( success( { success: 1 } ) );
+
+			await captcha.withCaptcha( api, { checkUpFront: false, interfaceName: 'wikibase-linkitem' } )
+				.postWithToken( 'csrf', params );
+
+			expect( mw.libs.confirmEdit.CaptchaWidget ).toHaveBeenCalledWith(
+				expect.objectContaining( { interfaceName: 'wikibase-linkitem' } )
+			);
 		} );
 	} );
 

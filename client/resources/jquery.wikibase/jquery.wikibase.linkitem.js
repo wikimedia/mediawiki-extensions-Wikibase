@@ -17,6 +17,8 @@
 	require( '../../../lib/resources/packages/wikibase-api/src/getLocationAgnosticMwApi.js' );
 	require( '../../../lib/resources/packages/wikibase-api/src/RepoApiError.js' );
 
+	const { withCaptcha } = require( '../../../lib/resources/captcha/postCaptcha.js' );
+
 	/**
 	 * This widget allows linking articles with Wikibase items or creating new wikibase items directly
 	 * in client wikis.
@@ -373,7 +375,13 @@
 
 			this._pageConnector = new PageConnector(
 				new wb.api.RepoApi(
-					this.mwApiForRepo,
+					withCaptcha( this.mwApiForRepo, {
+						// The repository decides whether a CAPTCHA is needed, not this wiki
+						checkUpFront: false,
+						interfaceName: 'wikibase-linkitem',
+						// Inside the modal dialog, so that its overlay does not hide the CAPTCHA
+						captchaParent: this.$dialog[ 0 ]
+					} ),
 					mw.config.get( 'wgUserLanguage' ),
 					this.options.tags
 				),
