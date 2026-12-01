@@ -36,6 +36,9 @@ class RepoNoBadUsageTest extends NoBadUsageTestBase {
 				'tests/phpunit/includes/Store/Sql/WikiPageEntityMetaDataLookupTest.php' => true, // mock
 				'tests/phpunit/unit/ServiceWiringTestCase.php' => true, // mock
 				'maintenance/DumpEntities.php' => 1, // To set the dump db group
+				// TODO: remove once LagInfoProvider is replaced by a core service
+				'rest-api/src/Middleware/LagInfoProvider.php' => 2, // ILoadBalancer::getMaxLag() for the maxlag check
+				'domains/crud/src/WbCrud.ServiceWiring.php' => 1, // LagInfoProvider service wiring
 			],
 		];
 	}
