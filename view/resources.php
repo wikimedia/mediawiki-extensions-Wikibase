@@ -61,11 +61,14 @@ return call_user_func( function() {
 			],
 		],
 
-		'wikibase.captcha' => $moduleTemplate + [
+		// The files are in lib, so that the client can bundle them too
+		'wikibase.captcha' => [
+			'localBasePath' => __DIR__ . '/../lib/resources/captcha',
+			'remoteExtPath' => 'Wikibase/lib/resources/captcha',
 			'packageFiles' => [
-				'wikibase/captcha/lib.js',
-				'wikibase/captcha/postCaptcha.js',
-				'wikibase/captcha/resolveCaptcha.js',
+				'lib.js',
+				'postCaptcha.js',
+				'resolveCaptcha.js',
 			],
 		],
 
