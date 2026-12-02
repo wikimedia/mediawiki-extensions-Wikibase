@@ -6,7 +6,7 @@ module.exports = {
 	],
 	moduleNameMapper: {
 		// Resolve the wikibase.captcha ResourceLoader alias to its source file.
-		'^wikibase\\.captcha$': '<rootDir>/../../../view/resources/wikibase/captcha/resolveCaptcha.js'
+		'^wikibase\\.captcha$': '<rootDir>/../../../lib/resources/captcha/resolveCaptcha.js'
 	},
 	setupFiles: [
 		'./jest.setup.js'

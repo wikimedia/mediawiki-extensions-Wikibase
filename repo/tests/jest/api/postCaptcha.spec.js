@@ -1,5 +1,5 @@
 const $ = require( '../../../../lib/resources/packages/wikibase-api/node_modules/jquery/dist/jquery.js' );
-const captcha = require( '../../../../view/resources/wikibase/captcha/lib.js' );
+const captcha = require( '../../../../lib/resources/captcha/lib.js' );
 
 describe( 'classic CAPTCHA save handling', () => {
 	let api, widget;

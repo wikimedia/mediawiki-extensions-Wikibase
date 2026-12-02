@@ -165,7 +165,6 @@ return call_user_func( function() {
 				'repo/resources/parsers/getStore.js',
 				'repo/resources/parsers/getApiBasedValueParserConstructor.js',
 				'repo/resources/formatters/ApiValueFormatterFactory.js',
-				'view/resources/wikibase/captcha/postCaptcha.js',
 				'view/resources/wikibase/view/ViewFactoryFactory.js',
 				'view/resources/wikibase/wikibase.RevisionStore.js',
 				'view/resources/wikibase/view/StructureEditorFactory.js',
