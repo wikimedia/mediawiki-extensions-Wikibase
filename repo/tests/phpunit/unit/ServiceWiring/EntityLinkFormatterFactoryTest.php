@@ -41,6 +41,7 @@ class EntityLinkFormatterFactoryTest extends ServiceWiringTestCase {
 
 	public function testConstructionWithCallback(): void {
 		$mockLanguage = $this->createMock( Language::class );
+		$mockLanguage->method( 'getCode' )->willReturn( 'qqx' );
 		$mockFormatter = $this->createMock( EntityLinkFormatter::class );
 
 		$callback = function ( Language $language ) use ( $mockLanguage, $mockFormatter ): EntityLinkFormatter {
