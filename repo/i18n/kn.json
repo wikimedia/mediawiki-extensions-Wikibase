@@ -7,15 +7,18 @@
 			"Stryn",
 			"VASANTH S.N.",
 			"~aanzx",
-			"రహ్మానుద్దీన్"
+			"రహ్మానుద్దీన్",
+			"Srf123"
 		]
 	},
 	"wikibase-edit": "ಸಂಪಾದಿಸಿ",
 	"wikibase-save": "ಉಳಿಸಿ",
 	"wikibase-cancel": "ರದ್ಧುಮಾಡು",
 	"wikibase-add": "ಸೇರಿಸು",
+	"wikibase-entitytermsforlanguagelistview-language": "ಭಾಷೆ",
 	"wikibase-label-empty": "ಲೇಬಲ್ ಉಲ್ಲೇಖಿಸಲ್ಪಟ್ಟಿಲ್ಲ",
 	"wikibase-description-empty": "ಯಾವುದೇ ವಿವರಣೆಯನ್ನು ವಿವರಿಸಲಾಗಿಲ್ಲ",
+	"wikibase-content-language-edit-label": "ಭಾಷೆ:",
 	"wikibase-diffview-rank": "ಶ್ರೇಣಿ",
 	"wikibase-diffview-label": "ಗುರುತು ಪಟ್ಟಿ",
 	"wikibase-diffview-description": "ವಿವರ",
@@ -33,6 +36,7 @@
 	"wikibase-itemdisambiguation-lookup-language": "ಭಾಷಾ ಸಂಕೇತ:",
 	"wikibase-itemdisambiguation-lookup-label": "ಗುರುತು ಪಟ್ಟಿ:",
 	"wikibase-itemdisambiguation-submit": "ಹುಡುಕು",
+	"wikibase-newentity-language": "ಭಾಷೆ:",
 	"wikibase-newentity-label": "ಗುರುತು ಪಟ್ಟಿ:",
 	"wikibase-newentity-description": "ವಿವರ:",
 	"wikibase-newentity-submit": "ಸೃಷ್ಟಿಸು",

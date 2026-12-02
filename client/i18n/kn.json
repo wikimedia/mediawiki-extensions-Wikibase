@@ -7,7 +7,8 @@
 			"Shushruth",
 			"VASANTH S.N.",
 			"~aanzx",
-			"ಮಲ್ನಾಡಾಚ್ ಕೊಂಕ್ಣೊ"
+			"ಮಲ್ನಾಡಾಚ್ ಕೊಂಕ್ಣೊ",
+			"Srf123"
 		]
 	},
 	"tooltip-t-wikibase": "ಸಂಪರ್ಕ ಮಾಹಿತಿ ಸಂಗ್ರಹ ಐಟಂಗೆ ಲಿಂಕ್ ಮಾಡಿ",
@@ -15,6 +16,7 @@
 	"wikibase-dataitem": "{{WBREPONAME}} ವಸ್ತು",
 	"wikibase-editlinks": "ಕೊಂಡಿಗಳನ್ನು ಸಂಪಾದಿಸಿ",
 	"wikibase-editlinkstitle": "ಅಂತರ್‍ಭಾಷೀಯ ಕೊಂಡಿಗಳನ್ನು ಸಂಪಾದಿಸು",
+	"wikibase-addlinkstitle": "ಅಂತರಭಾಷಾ ಕೊಂಡಿಗಳನ್ನು ಸೇರಿಸಿ",
 	"wikibase-linkitem-addlinks": "ಕೊಂಡಿಗಳನ್ನು ಸೇರಿಸಿ",
 	"wikibase-linkitem-title": "ಪುಟದೊಂದಿಗೆ ಜೋಡಿಸಿ",
 	"wikibase-linkitem-linkpage": "ಪುಟದೊಂದಿಗೆ ಜೋಡಿಸಿ",

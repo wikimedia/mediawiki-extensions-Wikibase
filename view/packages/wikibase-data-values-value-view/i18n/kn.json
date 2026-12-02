@@ -1,11 +1,14 @@
 {
 	"@metadata": {
 		"authors": [
-			"Pavanaja"
+			"Pavanaja",
+			"Srf123",
+			"Srt123"
 		]
 	},
 	"valueview-expert-emptyvalue-empty": "ಖಾಲಿ",
 	"valueview-expert-timevalue-calendar-julian": "ಜೂಲಿಯನ್",
 	"valueview-expert-timeinput-precision": "ನಿಖರತೆ",
-	"valueview-expert-timeinput-calendar": "ಪಂಚಾಂಗ"
+	"valueview-expert-timeinput-calendar": "ಪಂಚಾಂಗ",
+	"valueview-expertextender-languageselector-label": "ಭಾಷೆ (ಕಡ್ಡಾಯ):"
 }
