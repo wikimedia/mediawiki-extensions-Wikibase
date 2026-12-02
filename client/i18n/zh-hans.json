@@ -212,5 +212,8 @@
 	"wikibase-client-data-bridge-saving-error-assertuser-publish": "不登录，直接发布",
 	"wikibase-client-data-bridge-saving-error-assertuser-save": "不登录，直接保存",
 	"wikibase-client-data-bridge-saving-error-assertuser-login": "登录（在新标签页中打开）",
-	"wikibase-client-data-bridge-saving-error-assertuser-editing": "继续编辑"
+	"wikibase-client-data-bridge-saving-error-assertuser-editing": "继续编辑",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-label": "来自其他wiki的语言链接更改",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-description": "添加、移除或更改页面与其他语言wiki间连接的编辑",
+	"wikibase-rc-hide-wikibase-othersitelinks": "$1对其他站点链接的{{WBREPONAME}}更改"
 }
