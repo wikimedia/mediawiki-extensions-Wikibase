@@ -1,7 +1,8 @@
 {
 	"@metadata": {
 		"authors": [
-			"Rdwnnr"
+			"Rdwnnr",
+			"Iripseudocorus"
 		]
 	},
 	"wikibase-editlinks": "Padécéng assumpungeng",
@@ -11,5 +12,8 @@
 	"wikibase-linkitem-linkpage": "Assumpung sibawa lempa",
 	"wikibase-linkitem-selectlink": "Lalokiq piléi makang na lempa céddi-céddi iya mélo idiq assampung ku lempaé.",
 	"wikibase-linkitem-input-site": "Basa:",
-	"wikibase-linkitem-input-page": "Lempa:"
+	"wikibase-linkitem-input-page": "Lempa:",
+	"wikibase-rc-hide-wikidata-hide": "Subbu",
+	"wikibase-rc-hide-wikidata-show": "Paita",
+	"wikibase-otherprojects": "Ri poroyek laingnge"
 }

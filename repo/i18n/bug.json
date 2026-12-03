@@ -1,8 +1,12 @@
 {
 	"@metadata": {
 		"authors": [
-			"Rdwnnr"
+			"Rdwnnr",
+			"Iripseudocorus"
 		]
 	},
-	"wikibase-add": "tambai"
+	"wikibase-edit": "padécéng",
+	"wikibase-add": "tambai",
+	"wikibase-description-empty": "Degaga atajangeng ripattentu",
+	"wikibase-sitelinks-special": "Situs laingnge"
 }

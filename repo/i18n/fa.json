@@ -80,7 +80,7 @@
 	"wikibase-description-edit-placeholder": "یک توضیح وارد کنید",
 	"wikibase-description-edit-placeholder-language-aware": "یک توصیف به $1 وارد کنید",
 	"wikibase-description-edit-mul-not-applicable-accessibility-label": "امکان تنظیم توصیف پیش‌فرض برای تمام زبان‌ها وجود ندارد",
-	"wikibase-description-not-applicable-title": "امکان تنظیم توصیف پیش‌فرض برای تمام زبان‌ها وجود ندارد",
+	"wikibase-description-not-applicable-title": "امکان تنظیم توصیف پیش‌فرض برای همهٔ زبان‌ها وجود ندارد",
 	"wikibase-aliases-edit-placeholder": "چندتا نام مستعار وارد کنید",
 	"wikibase-aliases-edit-placeholder-language-aware": "چندتا نام مستعار به $1 وارد کنید",
 	"wikibase-aliases-edit-placeholder-mul": "نام‌هایی مستعار برای تمام زبان‌ها اضافه کنید",
