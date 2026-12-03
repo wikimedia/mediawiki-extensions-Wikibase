@@ -634,7 +634,7 @@ class AffectedPagesFinderTest extends MediaWikiIntegrationTestCase {
 		return $mockParserOutputAccess;
 	}
 
-	public function provideGetAffectedUsagesByPage_withCachedParserOutput() {
+	public static function provideGetAffectedUsagesByPage_withCachedParserOutput() {
 		$q1 = new ItemId( 'Q1' );
 		$q1BundledStatementUsage = new EntityUsage( $q1, EntityUsage::STATEMENT_USAGE );
 		$q1p5StatementUsage = new EntityUsage( $q1, EntityUsage::STATEMENT_USAGE, 'P5' );
