@@ -42,5 +42,6 @@
 	"wikibase-newentity-submit": "ಸೃಷ್ಟಿಸು",
 	"wikibase-setlabel-label": "ಗುರುತು ಪಟ್ಟಿ:",
 	"wikibase-setdescription-label": "ವಿವರ:",
-	"wikibase-modifyterm-language": "ಭಾಷಾ ಸಂಕೇತ:"
+	"wikibase-modifyterm-language": "ಭಾಷಾ ಸಂಕೇತ:",
+	"wikibase-listdatatypes-time-head": "ಸಮಯ"
 }
