@@ -504,4 +504,11 @@ return [
 	 * @see https://phabricator.wikimedia.org/T329284
 	 */
 	'tmpWikiProjectsLinking' => [],
+
+	/**
+	 * @var bool Temporary, whether to enable the in-development version of federated items.
+	 *
+	 * @see https://phabricator.wikimedia.org/T421357
+	 */
+	'tmpFederatedItemsExperimentalEnabled' => false,
 ];
