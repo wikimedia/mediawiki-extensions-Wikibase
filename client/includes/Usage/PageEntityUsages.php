@@ -120,6 +120,13 @@ class PageEntityUsages {
 	}
 
 	/**
+	 * Returns true if any of the entity usages are "bundled" ie. missing a modifier.
+	 */
+	public function hasBundling(): bool {
+		return array_any( $this->usages, static fn ( EntityUsage $usage ) => $usage->isBundled() );
+	}
+
+	/**
 	 * @param self $other
 	 *
 	 * @return bool

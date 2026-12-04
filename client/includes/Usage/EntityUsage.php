@@ -109,6 +109,13 @@ class EntityUsage {
 		self::ALL_USAGE => null,
 	];
 
+	private const ASPECTS_TAKING_MODIFIER = [
+		self::DESCRIPTION_USAGE => null,
+		self::ALIAS_USAGE => null,
+		self::LABEL_USAGE => null,
+		self::STATEMENT_USAGE => null,
+	];
+
 	/**
 	 * @var EntityId
 	 */
@@ -186,6 +193,13 @@ class EntityUsage {
 			'aspect' => $this->aspect,
 			'modifier' => $this->modifier,
 		];
+	}
+
+	/**
+	 * Returns true if the entity usage aspect normally includes a modifer but it was omitted.
+	 */
+	public function isBundled(): bool {
+		return array_key_exists( $this->aspect, self::ASPECTS_TAKING_MODIFIER ) && $this->modifier === null;
 	}
 
 	/**
