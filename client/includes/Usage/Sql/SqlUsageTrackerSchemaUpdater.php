@@ -33,8 +33,6 @@ class SqlUsageTrackerSchemaUpdater implements LoadExtensionSchemaUpdatesHook {
 			true,
 		] );
 
-		// Register function for populating the table.
-		// TODO: Should this be guarded behind updateRowExists?
 		$updater->addExtensionUpdate( [
 			[ __CLASS__, 'fillUsageTable' ],
 		] );
@@ -53,6 +51,12 @@ class SqlUsageTrackerSchemaUpdater implements LoadExtensionSchemaUpdatesHook {
 	 * Static wrapper for EntityUsageTableBuilder::fillUsageTable
 	 */
 	public static function fillUsageTable( DatabaseUpdater $dbUpdater ): void {
+		$updateKey = 'entity_usage-fillUsageTable';
+		if ( $dbUpdater->updateRowExists( $updateKey ) ) {
+			$dbUpdater->outputApplied( "...entity usage already filled.\n" );
+			return;
+		}
+
 		$idParser = WikibaseClient::getEntityIdParser();
 
 		$primer = new EntityUsageTableBuilder(
@@ -71,6 +75,8 @@ class SqlUsageTrackerSchemaUpdater implements LoadExtensionSchemaUpdatesHook {
 		);
 
 		$primer->fillUsageTable();
+
+		$dbUpdater->insertUpdateRow( $updateKey );
 	}
 
 	private function getUpdateScriptPath( string $name, string $type ): string {
