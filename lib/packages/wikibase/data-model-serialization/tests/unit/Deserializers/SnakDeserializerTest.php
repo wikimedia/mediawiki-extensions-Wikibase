@@ -168,11 +168,17 @@ class SnakDeserializerTest extends DispatchableDeserializerTestCase {
 		] );
 	}
 
-	public function testDeserializeBadPropertyId(): void {
+	public static function invalidPropertyIdProvider(): iterable {
+		yield 'bad format' => [ 'xyz' ];
+		yield 'not a string' => [ null ];
+	}
+
+	/** @dataProvider invalidPropertyIdProvider */
+	public function testDeserializeBadPropertyId( $propertyId ): void {
 		$this->expectException( InvalidAttributeException::class );
 		$this->buildDeserializer()->deserialize( [
 			'snaktype' => 'somevalue',
-			'property' => 'xyz',
+			'property' => $propertyId,
 		] );
 	}
 
