@@ -75,6 +75,23 @@ class EntityUsageTest extends \PHPUnit\Framework\TestCase {
 		$this->assertSame( $expected, $usage->asArray() );
 	}
 
+	public static function bundledAspectProvider() {
+		return [
+			[ 'S', 'de', false ],
+			[ 'S', null, false ],
+			[ 'C', 'P1', false ],
+			[ 'C', null, true ],
+		];
+	}
+
+	/**
+	 * @dataProvider bundledAspectProvider
+	 */
+	public function testIsBundled( string $aspect, ?string $modifier, bool $expected ) {
+		$eu = new EntityUsage( new ItemId( 'Q1' ), $aspect, $modifier );
+		$this->assertSame( $expected, $eu->isBundled() );
+	}
+
 	public static function aspectKeyProvider() {
 		return [
 			[ 'L', [ 'L', null ] ],

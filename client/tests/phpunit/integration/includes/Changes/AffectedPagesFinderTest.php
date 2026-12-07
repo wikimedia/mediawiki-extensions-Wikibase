@@ -645,6 +645,14 @@ class AffectedPagesFinderTest extends MediaWikiIntegrationTestCase {
 				'parserEntityUsages' => null,
 				'expectedUsages' => [ new PageEntityUsages( 1, [ $q1BundledStatementUsage, $q1p5StatementUsage ] ) ],
 			],
+			'no bundling' => [
+				'databaseUsages' => [ new PageEntityUsages( 1, [ $q1p5StatementUsage ] ) ],
+				// Intentionally wrong and no intersection, to force failure if used.
+				'parserEntityUsages' => [
+					'Q1#C.P1' => true,
+				],
+				'expectedUsages' => [ new PageEntityUsages( 1, [ $q1p5StatementUsage ] ) ],
+			],
 			'ParserCache hit, no intersection' => [
 				'databaseUsages' => [ new PageEntityUsages( 1, [ $q1BundledStatementUsage ] ) ],
 				'parserEntityUsages' => [

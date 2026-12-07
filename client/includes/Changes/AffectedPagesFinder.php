@@ -207,12 +207,12 @@ class AffectedPagesFinder {
 		$entityId = $change->getEntityId();
 		$changedAspects = $this->getChangedAspects( $change );
 
-		$usagesFromDb = $this->usageLookup->getPagesUsing(
+		$usagesFromDb = iterator_to_array( $this->usageLookup->getPagesUsing(
 			// @todo: more than one entity at once!
 			[ $entityId ],
 			// Look up pages that are marked as either using one of the changed or all aspects
 			array_merge( $changedAspects, [ EntityUsage::ALL_USAGE ] )
-		);
+		) );
 
 		$filteredUsagesFromDb = $this->filterPagesByParserOutputUsages( $usagesFromDb, $entityId, $changedAspects );
 
@@ -251,12 +251,17 @@ class AffectedPagesFinder {
 	 * if the parsed page shows entity usages matching the wikibase diff's changed
 	 * aspects.
 	 *
-	 * @param iterable<PageEntityUsages> $usagesFromDb
+	 * @param array<PageEntityUsages> $usagesFromDb
 	 * @param EntityId $entityId
 	 * @param array $changedAspects
-	 * @return iterable<PageEntityUsages>
+	 * @return array<PageEntityUsages>
 	 */
-	private function filterPagesByParserOutputUsages( iterable $usagesFromDb, EntityId $entityId, array $changedAspects ): iterable {
+	private function filterPagesByParserOutputUsages( array $usagesFromDb, EntityId $entityId, array $changedAspects ): array {
+		if ( array_all( $usagesFromDb, static fn ( $pageEntityUsages ) => !$pageEntityUsages->hasBundling() ) ) {
+			// We already have the full usages, no need to filter.
+			return $usagesFromDb;
+		}
+
 		$euIdentifiers = array_map(
 			static function ( $fullAspect ) use ( $entityId ) {
 				[ $aspect, $modifier ] = EntityUsage::splitAspectKey( $fullAspect );
@@ -266,7 +271,7 @@ class AffectedPagesFinder {
 		);
 
 		return array_filter(
-			iterator_to_array( $usagesFromDb ),
+			$usagesFromDb,
 			fn ( $pageEntityUsages ) => $this->comparePageUsageFromParser(
 				$this->wikiPageFactory->newFromID( $pageEntityUsages->getPageId() ),
 				$euIdentifiers
