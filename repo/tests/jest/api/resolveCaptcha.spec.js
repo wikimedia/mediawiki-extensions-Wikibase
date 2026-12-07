@@ -10,7 +10,7 @@ const {
 	getCaptchaIfRequired,
 	resolveCaptchaAndResubmit,
 	isCaptchaRequired
-} = require( '../../../../view/resources/wikibase/captcha/resolveCaptcha.js' );
+} = require( '../../../../lib/resources/captcha/resolveCaptcha.js' );
 
 // mw.Api rejects jQuery-style with two arguments (code, response); native Promises only
 // carry one. This models the two-argument rejection so the retry logic can be exercised.
