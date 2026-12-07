@@ -64,7 +64,6 @@ class ReplacePropertyStatementRouteHandler extends SimpleHandler {
 				WbCrud::getUnexpectedErrorHandlerMiddleware(),
 				new CaptchaMiddleware(),
 				new UserAgentCheckMiddleware(),
-				WbCrud::getMaxLagMiddleware(),
 				new AuthenticationMiddleware( MediaWikiServices::getInstance()->getUserIdentityUtils() ),
 				WbCrud::getPreconditionMiddlewareFactory()->newPreconditionMiddleware(
 					fn( RequestInterface $request ): string => $request->getPathParam( self::PROPERTY_ID_PATH_PARAM )

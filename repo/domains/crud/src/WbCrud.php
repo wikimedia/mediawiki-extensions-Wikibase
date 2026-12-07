@@ -89,7 +89,6 @@ use Wikibase\Repo\Domains\Crud\Infrastructure\ValidatingRequestDeserializer;
 use Wikibase\Repo\Domains\Crud\RouteHandlers\Middleware\StatementRedirectMiddlewareFactory;
 use Wikibase\Repo\Domains\Statements\Application\Serialization\StatementDeserializer;
 use Wikibase\Repo\Domains\Statements\Application\Serialization\StatementSerializer;
-use Wikibase\Repo\RestApi\Middleware\MaxLagMiddleware;
 use Wikibase\Repo\RestApi\Middleware\PreconditionMiddlewareFactory;
 use Wikibase\Repo\RestApi\Middleware\UnexpectedErrorHandlerMiddleware;
 
@@ -342,11 +341,6 @@ class WbCrud {
 	public static function getUnexpectedErrorHandlerMiddleware( ?ContainerInterface $services = null ): UnexpectedErrorHandlerMiddleware {
 		return ( $services ?: MediaWikiServices::getInstance() )
 			->get( 'WbCrud.UnexpectedErrorHandlerMiddleware' );
-	}
-
-	public static function getMaxLagMiddleware( ?ContainerInterface $services = null ): MaxLagMiddleware {
-		return ( $services ?: MediaWikiServices::getInstance() )
-			->get( 'WbCrud.MaxLagMiddleware' );
 	}
 
 	public static function getPatchItem( ?ContainerInterface $services = null ): PatchItem {

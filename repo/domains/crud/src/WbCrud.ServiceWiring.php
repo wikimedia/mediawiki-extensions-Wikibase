@@ -2,7 +2,6 @@
 
 use MediaWiki\CommentStore\CommentStore;
 use MediaWiki\Context\RequestContext;
-use MediaWiki\MainConfigNames;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Rest\ConditionalHeaderUtil;
 use MediaWiki\Rest\Reporter\ErrorReporter;
@@ -194,8 +193,6 @@ use Wikibase\Repo\Domains\Statements\Application\Validation\StatementValidator;
 use Wikibase\Repo\Domains\Statements\Domain\Services\StatementReadModelConverter;
 use Wikibase\Repo\Domains\Statements\Infrastructure\DataTypeFactoryValueTypeLookup;
 use Wikibase\Repo\Domains\Statements\Infrastructure\DataValuesValueDeserializer;
-use Wikibase\Repo\RestApi\Middleware\LagInfoProvider;
-use Wikibase\Repo\RestApi\Middleware\MaxLagMiddleware;
 use Wikibase\Repo\RestApi\Middleware\PreconditionMiddlewareFactory;
 use Wikibase\Repo\RestApi\Middleware\UnexpectedErrorHandlerMiddleware;
 use Wikibase\Repo\WikibaseRepo;
@@ -834,17 +831,6 @@ return [
 
 	'WbCrud.LabelLanguageCodeValidator' => function( MediaWikiServices $services ): LabelLanguageCodeValidator {
 		return new ValueValidatorLanguageCodeValidator( WikibaseRepo::getTermValidatorFactory( $services )->getLabelLanguageValidator() );
-	},
-
-	'WbCrud.MaxLagMiddleware' => function( MediaWikiServices $services ): MaxLagMiddleware {
-		return new MaxLagMiddleware(
-			new LagInfoProvider(
-				$services->getDBLoadBalancer(),
-				$services->getJobQueueGroup(),
-				$services->getHookContainer(),
-				$services->getMainConfig()->get( MainConfigNames::JobQueueIncludeInMaxLagFactor ),
-			),
-		);
 	},
 
 	'WbCrud.PatchItem' => function( MediaWikiServices $services ): PatchItem {
