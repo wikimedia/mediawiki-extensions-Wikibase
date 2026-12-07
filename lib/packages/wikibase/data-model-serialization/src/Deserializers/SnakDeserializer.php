@@ -138,10 +138,13 @@ class SnakDeserializer implements DispatchableDeserializer {
 	}
 
 	/**
-	 * @param array $serialization
+	 * @param mixed $serialization
 	 */
 	private function assertValidDataValue( $serialization ): void {
-		if ( !is_array( $serialization ) || !array_key_exists( DataValueDeserializer::TYPE_KEY, $serialization ) ) {
+		if ( !is_array( $serialization ) ||
+			!array_key_exists( DataValueDeserializer::TYPE_KEY, $serialization ) ||
+			!is_string( $serialization[DataValueDeserializer::TYPE_KEY] )
+		) {
 			throw new MissingTypeException( 'Not an array or missing the key "' . DataValueDeserializer::TYPE_KEY . '"' );
 		}
 
@@ -197,7 +200,7 @@ class SnakDeserializer implements DispatchableDeserializer {
 	}
 
 	/**
-	 * @param array $serialization
+	 * @param mixed $serialization
 	 */
 	private function assertCanDeserialize( $serialization ): void {
 		if ( !is_array( $serialization ) ) {
