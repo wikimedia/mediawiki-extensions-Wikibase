@@ -20,7 +20,7 @@ class RepoSpecialPageLinker implements SpecialPageLinker {
 	 * @return string
 	 */
 	public function getLink( $pageName, array $subPageParams = [] ) {
-		$subPage = implode( '/', array_map( 'wfUrlencode', $subPageParams ) );
+		$subPage = implode( '/', array_map( wfUrlencode( ... ), $subPageParams ) );
 		$specialPageTitle = SpecialPage::getTitleFor( $pageName, $subPage );
 
 		return $specialPageTitle->getLocalURL();

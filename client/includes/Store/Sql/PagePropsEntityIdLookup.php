@@ -47,7 +47,7 @@ class PagePropsEntityIdLookup implements EntityIdLookup {
 		$pages = array_filter( $titles, function( Title $title ): bool {
 			return $title->canExist();
 		} );
-		return array_map( [ $this->idParser, 'parse' ],
+		return array_map( $this->idParser->parse( ... ),
 			$this->pageProps->getProperties( $pages, 'wikibase_item' ) );
 	}
 

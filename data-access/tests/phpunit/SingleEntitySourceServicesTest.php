@@ -71,7 +71,7 @@ class SingleEntitySourceServicesTest extends \PHPUnit\Framework\TestCase {
 			new DispatchingSerializer(),
 			new RepoDomainDb( $this->createMock( ILBFactory::class ), 'some domain' ),
 			$this->createStub( DeserializerFactory::class ),
-			[ 'strval' ],
+			[ strval( ... ) ],
 			[],
 			[]
 		);

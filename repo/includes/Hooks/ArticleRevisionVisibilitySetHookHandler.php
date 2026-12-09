@@ -56,7 +56,7 @@ class ArticleRevisionVisibilitySetHookHandler implements ArticleRevisionVisibili
 		}
 
 		$job = new DispatchChangeVisibilityNotificationJob( $title, [
-			'revisionIds' => array_map( 'intval', $ids ), // phpdoc says int[] but MediaWiki may call with a (int|string)[]
+			'revisionIds' => array_map( intval( ... ), $ids ), // phpdoc says int[] but MediaWiki may call with a (int|string)[]
 			'visibilityChangeMap' => $visibilityChangeMap,
 		] );
 		$this->jobQueueGroup->push( $job );

@@ -49,7 +49,7 @@ abstract class WikiTextPropertyOrderProvider implements PropertyOrderProvider {
 			$orderedPropertiesMatches,
 			PREG_PATTERN_ORDER
 		);
-		$orderedProperties = array_map( 'strtoupper', $orderedPropertiesMatches[1] );
+		$orderedProperties = array_map( strtoupper( ... ), $orderedPropertiesMatches[1] );
 
 		return $orderedProperties;
 	}

@@ -48,7 +48,7 @@ class PopulateEntityUsage extends LoggedUpdateMaintenance {
 
 		$startPage = (int)$this->getOption( 'start-page', 0 );
 
-		$reporter = new CallbackMessageReporter( [ $this, 'report' ] );
+		$reporter = new CallbackMessageReporter( $this->report( ... ) );
 
 		$builder = new EntityUsageTableBuilder(
 			WikibaseClient::getEntityIdParser(),
@@ -74,7 +74,7 @@ class PopulateEntityUsage extends LoggedUpdateMaintenance {
 	/**
 	 * Outputs a message via the output() method.
 	 */
-	public function report( string $msg ): void {
+	private function report( string $msg ): void {
 		$this->output( "$msg\n" );
 	}
 

@@ -25,7 +25,7 @@ class UserInputException extends MessageException {
 	 * @param Exception|null $previous
 	 */
 	public function __construct( $key, array $params, $message, ?Exception $previous = null ) {
-		parent::__construct( $key, array_map( 'wfEscapeWikiText', $params ), $message, $previous );
+		parent::__construct( $key, array_map( wfEscapeWikiText( ... ), $params ), $message, $previous );
 	}
 
 }

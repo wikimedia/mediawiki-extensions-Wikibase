@@ -176,7 +176,7 @@ class SqlEntityIdPager implements SeekableEntityIdPager {
 		}
 
 		return array_map(
-			[ $this->entityNamespaceLookup, 'getEntityNamespace' ],
+			$this->entityNamespaceLookup->getEntityNamespace( ... ),
 			$entityTypes
 		);
 	}

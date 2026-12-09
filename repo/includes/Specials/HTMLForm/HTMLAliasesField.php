@@ -67,7 +67,7 @@ class HTMLAliasesField extends HTMLTextField {
 	 */
 	public function filter( $value, $alldata ) {
 		$aliases = explode( self::DELIMITER, $value ?: '' );
-		$aliases = array_map( [ $this->stringNormalizer, 'trimToNFC' ], $aliases );
+		$aliases = array_map( $this->stringNormalizer->trimToNFC( ... ), $aliases );
 
 		return array_values( array_filter( $aliases ) );
 	}

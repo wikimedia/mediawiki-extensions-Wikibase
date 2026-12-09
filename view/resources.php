@@ -155,8 +155,8 @@ return call_user_func( function() {
 			'scripts' => [
 				[
 					'name' => 'wikibase/templates.config.js',
-					'callback' => [ TemplateModule::class, 'getScript' ],
-					'versionCallback' => [ TemplateModule::class, 'getVersion' ],
+					'callback' => TemplateModule::getScript( ... ),
+					'versionCallback' => TemplateModule::getVersion( ... ),
 				],
 				'wikibase/templates.js',
 			],

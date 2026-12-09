@@ -118,7 +118,7 @@ class EditActionHookHandlerTest extends \PHPUnit\Framework\TestCase {
 
 		$labelDescriptionLookupFactory = $this->createMock( FallbackLabelDescriptionLookupFactory::class );
 		$labelDescriptionLookupFactory->method( 'newLabelDescriptionLookup' )
-			->willReturnCallback( [ $this, 'newLabelDescriptionLookup' ] );
+			->willReturnCallback( $this->newLabelDescriptionLookup( ... ) );
 
 		return new EditActionHookHandler(
 			$repoLinker,
@@ -142,7 +142,7 @@ class EditActionHookHandlerTest extends \PHPUnit\Framework\TestCase {
 		return $context;
 	}
 
-	public function newLabelDescriptionLookup(): FallbackLabelDescriptionLookup {
+	private function newLabelDescriptionLookup(): FallbackLabelDescriptionLookup {
 		$lookup = $this->createMock( FallbackLabelDescriptionLookup::class );
 
 		$lookup->method( 'getLabel' )

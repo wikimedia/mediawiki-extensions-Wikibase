@@ -104,7 +104,7 @@ class SpecialGoToLinkedPage extends SpecialWikibasePage {
 		$request = $this->getRequest();
 		$parts = $subPage ? explode( '/', $subPage, 2 ) : [];
 		$sites = array_map(
-			[ $this->stringNormalizer, 'trimToNFC' ],
+			$this->stringNormalizer->trimToNFC( ... ),
 			explode( ',', $request->getVal( 'site', $parts[0] ?? '' ) )
 		);
 		$itemString = $this->stringNormalizer->trimToNFC(

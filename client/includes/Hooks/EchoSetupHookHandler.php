@@ -64,7 +64,7 @@ class EchoSetupHookHandler implements BeforeCreateEchoEventHook {
 
 		$notifications[EchoNotificationsHandlers::NOTIFICATION_TYPE] = [
 			AttributeManager::ATTR_LOCATORS => [
-				[ [ UserLocator::class, 'locateArticleCreator' ] ],
+				[ UserLocator::locateArticleCreator( ... ) ],
 			],
 			'category' => 'wikibase-action',
 			'group' => 'neutral',

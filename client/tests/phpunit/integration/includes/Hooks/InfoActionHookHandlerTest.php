@@ -211,7 +211,7 @@ class InfoActionHookHandlerTest extends MediaWikiIntegrationTestCase {
 
 		$labelDescriptionLookupFactory = $this->createMock( FallbackLabelDescriptionLookupFactory::class );
 		$labelDescriptionLookupFactory->method( 'newLabelDescriptionLookup' )
-			->willReturnCallback( [ $this, 'newLabelDescriptionLookup' ] );
+			->willReturnCallback( $this->newLabelDescriptionLookup( ... ) );
 
 		$descriptionLookup = $this->createMock( DescriptionLookup::class );
 
@@ -266,7 +266,7 @@ class InfoActionHookHandlerTest extends MediaWikiIntegrationTestCase {
 		return $context;
 	}
 
-	public function newLabelDescriptionLookup(): FallbackLabelDescriptionLookup {
+	private function newLabelDescriptionLookup(): FallbackLabelDescriptionLookup {
 		$lookup = $this->createMock( FallbackLabelDescriptionLookup::class );
 
 		$lookup->method( 'getLabel' )

@@ -161,11 +161,11 @@ class ItemHandler extends EntityHandler {
 
 		if ( $content->isRedirect() ) {
 			$updates[] = new DataUpdateAdapter(
-				[ $this->siteLinkStore, 'deleteLinksOfItem' ],
+				$this->siteLinkStore->deleteLinksOfItem( ... ),
 				$id
 			);
 			$updates[] = new DataUpdateAdapter(
-				[ $this->entityTermStoreWriter, 'deleteTermsOfEntity' ],
+				$this->entityTermStoreWriter->deleteTermsOfEntity( ... ),
 				$id
 			);
 		} else {
@@ -174,7 +174,7 @@ class ItemHandler extends EntityHandler {
 			$item = $content->getItem();
 
 			$updates[] = new DataUpdateAdapter(
-				[ $this->entityTermStoreWriter, 'saveTermsOfEntity' ],
+				$this->entityTermStoreWriter->saveTermsOfEntity( ... ),
 				$item
 			);
 
@@ -202,12 +202,12 @@ class ItemHandler extends EntityHandler {
 
 		// Unregister the entity from the term store.
 		$updates[] = new DataUpdateAdapter(
-			[ $this->entityTermStoreWriter, 'deleteTermsOfEntity' ],
+			$this->entityTermStoreWriter->deleteTermsOfEntity( ... ),
 			$id
 		);
 
 		$updates[] = new DataUpdateAdapter(
-			[ $this->siteLinkStore, 'deleteLinksOfItem' ],
+			$this->siteLinkStore->deleteLinksOfItem( ... ),
 			$id
 		);
 

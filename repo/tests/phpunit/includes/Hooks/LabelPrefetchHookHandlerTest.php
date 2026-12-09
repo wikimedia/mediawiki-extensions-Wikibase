@@ -37,7 +37,7 @@ class LabelPrefetchHookHandlerTest extends TestCase {
 	 *
 	 * @return EntityId[]
 	 */
-	public function titlesToIds( array $titles ) {
+	private function titlesToIds( array $titles ) {
 		$entityIds = [];
 		$idParser = new BasicEntityIdParser();
 
@@ -82,7 +82,7 @@ class LabelPrefetchHookHandlerTest extends TestCase {
 		$idLookup = $this->createMock( EntityIdLookup::class );
 		$idLookup->expects( $this->atLeastOnce() )
 			->method( 'getEntityIds' )
-			->willReturnCallback( [ $this, 'titlesToIds' ] );
+			->willReturnCallback( $this->titlesToIds( ... ) );
 
 		$titleFactory = $this->createMock( TitleFactory::class );
 		$titleFactory->expects( $this->atLeastOnce() )

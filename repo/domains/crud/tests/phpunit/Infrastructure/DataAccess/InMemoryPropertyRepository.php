@@ -106,7 +106,7 @@ class InMemoryPropertyRepository implements
 			Descriptions::fromTermList( $property->getDescriptions() ),
 			Aliases::fromAliasGroupList( $property->getAliasGroups() ),
 			new StatementList( ...array_map(
-				[ $this->newStatementReadModelConverter(), 'convert' ],
+				$this->newStatementReadModelConverter()->convert( ... ),
 				iterator_to_array( $property->getStatements() )
 			) )
 		);

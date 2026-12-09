@@ -24,7 +24,7 @@ class RedirectResolvingEntityLookupTest extends TestCase {
 	 * @return null|Item
 	 * @throws UnresolvedEntityRedirectException
 	 */
-	public function getEntity( EntityId $id ) {
+	private function getEntity( EntityId $id ) {
 		switch ( $id->getSerialization() ) {
 			case 'Q10':
 				return new Item( $id );
@@ -47,7 +47,7 @@ class RedirectResolvingEntityLookupTest extends TestCase {
 
 		$mock->expects( $this->any() )
 			->method( 'getEntity' )
-			->willReturnCallback( [ $this, 'getEntity' ] );
+			->willReturnCallback( $this->getEntity( ... ) );
 
 		$mock->expects( $this->any() )
 			->method( 'hasEntity' )

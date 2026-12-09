@@ -37,7 +37,7 @@ class SummaryFormatterTest extends MediaWikiLangTestCase {
 	 *
 	 * @return string
 	 */
-	public function formatId( $id ) {
+	private function formatId( $id ) {
 		if ( $id instanceof EntityIdValue ) {
 			$id = $id->getEntityId();
 		}
@@ -50,7 +50,7 @@ class SummaryFormatterTest extends MediaWikiLangTestCase {
 	 *
 	 * @return string
 	 */
-	public function formatValue( DataValue $value ) {
+	private function formatValue( DataValue $value ) {
 		if ( $value instanceof EntityIdValue ) {
 			return $this->formatId( $value );
 		}
@@ -69,7 +69,7 @@ class SummaryFormatterTest extends MediaWikiLangTestCase {
 	 *
 	 * @return string
 	 */
-	public function formatSnak( Snak $snak ) {
+	private function formatSnak( Snak $snak ) {
 		if ( $snak instanceof PropertyValueSnak ) {
 			return $this->formatValue( $snak->getDataValue() );
 		} else {
@@ -83,15 +83,15 @@ class SummaryFormatterTest extends MediaWikiLangTestCase {
 	private function newFormatter() {
 		$idFormatter = $this->createMock( EntityIdFormatter::class );
 		$idFormatter->method( 'formatEntityId' )
-			->willReturnCallback( [ $this, 'formatId' ] );
+			->willReturnCallback( $this->formatId( ... ) );
 
 		$valueFormatter = $this->createMock( ValueFormatter::class );
 		$valueFormatter->method( 'format' )
-			->willReturnCallback( [ $this, 'formatValue' ] );
+			->willReturnCallback( $this->formatValue( ... ) );
 
 		$snakFormatter = $this->createMock( SnakFormatter::class );
 		$snakFormatter->method( 'formatSnak' )
-			->willReturnCallback( [ $this, 'formatSnak' ] );
+			->willReturnCallback( $this->formatSnak( ... ) );
 		$snakFormatter->method( 'getFormat' )
 			->willReturn( SnakFormatter::FORMAT_PLAIN );
 

@@ -39,14 +39,14 @@ class ItemDisambiguation {
 	 */
 	public function getHTML( array $searchResults ): string {
 		return '<ul class="wikibase-disambiguation">'
-			. implode( '', array_map( [ $this, 'getResultHtml' ], $searchResults ) )
+			. implode( '', array_map( $this->getResultHtml( ... ), $searchResults ) )
 			. '</ul>';
 	}
 
 	/**
 	 * @return string HTML
 	 */
-	public function getResultHtml( TermSearchResult $searchResult ): string {
+	private function getResultHtml( TermSearchResult $searchResult ): string {
 		$idHtml = $this->getIdHtml( $searchResult->getEntityId() );
 
 		$displayLabel = $searchResult->getDisplayLabel();

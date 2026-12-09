@@ -100,7 +100,7 @@ class HTMLAliasesFieldTest extends MediaWikiIntegrationTestCase {
 		$htmlFormMock = $this->createMock( HTMLForm::class );
 		$language = $this->getServiceContainer()->getLanguageFactory()->getLanguage( 'en' );
 		$htmlFormMock->method( 'getLanguage' )->willReturn( $language );
-		$htmlFormMock->method( 'msg' )->willReturnCallback( 'wfMessage' );
+		$htmlFormMock->method( 'msg' )->willReturnCallback( wfMessage( ... ) );
 
 		$requiredByBaseClass = [
 			'fieldname' => 'some-name',

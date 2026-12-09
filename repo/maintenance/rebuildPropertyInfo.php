@@ -57,7 +57,7 @@ class RebuildPropertyInfo extends LoggedUpdateMaintenance {
 
 		$reporter = new ObservableMessageReporter();
 		$reporter->registerReporterCallback(
-			[ $this, 'report' ]
+			$this->report( ... )
 		);
 
 		$builder = new PropertyInfoTableBuilder(
@@ -96,7 +96,7 @@ class RebuildPropertyInfo extends LoggedUpdateMaintenance {
 	 *
 	 * @param string $msg
 	 */
-	public function report( $msg ) {
+	private function report( $msg ) {
 		$this->output( "$msg\n" );
 	}
 

@@ -65,7 +65,7 @@ class EntityUpdaterPropertyUpdater implements PropertyUpdater, PropertyCreator {
 			Aliases::fromAliasGroupList( $property->getAliasGroups() ),
 			new StatementList(
 				...array_map(
-					[ $this->statementReadModelConverter, 'convert' ],
+					$this->statementReadModelConverter->convert( ... ),
 					iterator_to_array( $property->getStatements() )
 				)
 			)

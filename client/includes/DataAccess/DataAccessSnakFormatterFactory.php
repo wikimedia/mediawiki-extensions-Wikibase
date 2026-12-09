@@ -166,7 +166,7 @@ class DataAccessSnakFormatterFactory {
 		$escapingSnakFormatter = new EscapingSnakFormatter(
 			SnakFormatter::FORMAT_PLAIN,
 			$plainTextSnakFormatter,
-			'wfEscapeWikiText'
+			wfEscapeWikiText( ... )
 		);
 
 		return new BinaryOptionDispatchingSnakFormatter(

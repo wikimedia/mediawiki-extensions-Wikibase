@@ -147,7 +147,7 @@ class TermValidatorFactory {
 	private function getCommonTermValidators( $errorCodePrefix ): array {
 		return [
 			new TypeValidator( 'string' ),
-			new StringLengthValidator( 1, $this->maxLength, 'mb_strlen', $errorCodePrefix ),
+			new StringLengthValidator( 1, $this->maxLength, mb_strlen( ... ), $errorCodePrefix ),
 			// no leading/trailing whitespace, no tab or vertical whitespace, no line breaks.
 			new RegexValidator( '/^\s|[\v\t]|\s$/u', true ),
 		];

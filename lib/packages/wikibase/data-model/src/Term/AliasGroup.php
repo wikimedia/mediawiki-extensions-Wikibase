@@ -43,7 +43,7 @@ class AliasGroup implements Countable {
 		$this->aliases = array_values(
 			array_unique(
 				array_map(
-					'trim',
+					trim( ... ),
 					array_filter(
 						$aliases,
 						static function( $alias ) {

@@ -306,7 +306,7 @@ class StatementsValidatorTest extends TestCase {
 
 	private function deserializeStatements( array $statements ): StatementList {
 		return new StatementList( ...array_map(
-			[ $this->newStatementDeserializer(), 'deserialize' ],
+			$this->newStatementDeserializer()->deserialize( ... ),
 			array_merge( ...array_values( $statements ) )
 		) );
 	}

@@ -27,7 +27,7 @@ trait FingerprintableEntityTermStoreTrait {
 			$termsArray['description'][$language] = $description;
 		}
 		foreach ( $fingerprint->getAliasGroups()->toTextArray() as $language => $aliases ) {
-			$aliases = array_map( [ $stringNormalizer, 'cleanupToNFC' ], $aliases );
+			$aliases = array_map( $stringNormalizer->cleanupToNFC( ... ), $aliases );
 			$termsArray['alias'][$language] = $aliases;
 		}
 		return $termsArray;
