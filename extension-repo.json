@@ -553,11 +553,16 @@
 			"services": [
 				"WikibaseRepo.AnonymousEditWarningBuilder",
 				"WikibaseRepo.EntityIdParser",
+				"WikibaseRepo.EntityNamespaceLookup",
 				"WikibaseRepo.EntityTitleLookup",
 				"WikibaseRepo.ExceptionLocalizer",
 				"WikibaseRepo.ItemMergeInteractor",
 				"WikibaseRepo.MobileSite",
+				"WikibaseRepo.Settings",
 				"WikibaseRepo.TokenCheckInteractor"
+			],
+			"optional_services": [
+				"ConfirmEditCaptchaFactory"
 			]
 		},
 		"RedirectEntity": {

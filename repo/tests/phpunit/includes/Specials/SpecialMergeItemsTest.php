@@ -154,6 +154,7 @@ class SpecialMergeItemsTest extends SpecialPageTestBase {
 		$specialPage = new SpecialMergeItems(
 			WikibaseRepo::getAnonymousEditWarningBuilder( $services ),
 			WikibaseRepo::getEntityIdParser( $services ),
+			WikibaseRepo::getEntityNamespaceLookup( $services ),
 			$titleLookup,
 			$exceptionLocalizer,
 			new ItemMergeInteractor(
@@ -176,7 +177,9 @@ class SpecialMergeItemsTest extends SpecialPageTestBase {
 				$services->getPermissionManager()
 			),
 			false,
-			WikibaseRepo::getTokenCheckInteractor( $services )
+			WikibaseRepo::getSettings( $services ),
+			WikibaseRepo::getTokenCheckInteractor( $services ),
+			null
 		);
 
 		$linkRenderer = $this->createMock( LinkRenderer::class );
@@ -439,7 +442,11 @@ class SpecialMergeItemsTest extends SpecialPageTestBase {
 		];
 
 		$html = $this->executeSpecialMergeItems( $params );
-		$this->assertStringContainsString( '<p class="error">(wikibase-itemmerge-redirect)</p>', $html );
+		$this->assertMatchesRegularExpression(
+			'/cdx-message--error[^>]*><span class="cdx-message__icon"><\/span>' .
+			'<div class="cdx-message__content">\(wikibase-itemmerge-redirect\)/',
+			$html
+		);
 	}
 
 	public function testNoSpecialPagePermission() {
