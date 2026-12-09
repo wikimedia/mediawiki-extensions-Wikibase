@@ -1,0 +1,42 @@
+{
+	"@metadata": {
+		"authors": [
+			"Vajotwo"
+		]
+	},
+	"valueview-expert-unsupportedvalue-unsupporteddatavalue": "Ła jestion dei vałori \"$1\" no ła xe ancora suportada.",
+	"valueview-expert-unsupportedvalue-unsupporteddatatype": "Ła jestion dei vałori del tipo de dati \"$1\" no ła xe ancora suportada.",
+	"valueview-expert-emptyvalue-empty": "vodo",
+	"valueview-expert-globecoordinateinput-precision": "Presizion:",
+	"valueview-expert-globecoordinateinput-nullprecision": "no specificada",
+	"valueview-expert-globecoordinateinput-customprecision": "spesiałe ($1)",
+	"valueview-expert-globecoordinateinput-precisionlabel-arcminute": "al minuto d'arco",
+	"valueview-expert-globecoordinateinput-precisionlabel-arcsecond": "al secondo d'arco",
+	"valueview-expert-globecoordinateinput-precisionlabel-tenth-of-arcsecond": "al 1/10 de secondo d'arco",
+	"valueview-expert-globecoordinateinput-precisionlabel-hundredth-of-arcsecond": "al 1/100 de secondo d'arco",
+	"valueview-expert-globecoordinateinput-precisionlabel-thousandth-of-arcsecond": "al 1/1000 de secondo d'arco",
+	"valueview-expert-timevalue-calendar-gregorian": "Gregoriano",
+	"valueview-expert-timevalue-calendar-julian": "Jułiano",
+	"valueview-expert-timeinput-precision": "Presizion:",
+	"valueview-expert-timeinput-precision-year1g": "un miliardo de ani",
+	"valueview-expert-timeinput-precision-year100m": "sento miłioni de ani",
+	"valueview-expert-timeinput-precision-year10m": "dieze miłioni de ani",
+	"valueview-expert-timeinput-precision-year1m": "un miłion de ani",
+	"valueview-expert-timeinput-precision-year100k": "100.000 ani",
+	"valueview-expert-timeinput-precision-year10k": "10.000 ani",
+	"valueview-expert-timeinput-precision-year1k": "milenio",
+	"valueview-expert-timeinput-precision-year100": "sècoło",
+	"valueview-expert-timeinput-precision-year10": "decenio",
+	"valueview-expert-timeinput-precision-year": "ano",
+	"valueview-expert-timeinput-precision-month": "meze",
+	"valueview-expert-timeinput-precision-day": "dì",
+	"valueview-expert-timeinput-precision-hour": "ora",
+	"valueview-expert-timeinput-precision-minute": "minuto",
+	"valueview-expert-timeinput-precision-second": "secondo",
+	"valueview-expert-timeinput-calendar": "Całendario:",
+	"valueview-expertextender-languageselector-label": "Łengua (obłigatoria):",
+	"valueview-expertextender-unitsuggester-label": "Unità (facołtativa):",
+	"valueview-preview-label": "el vegnarà mostrà come:",
+	"valueview-preview-novalue": "nisun vałor vàłido riconosùo",
+	"valueview-listrotator-manually": "inposta a man"
+}
