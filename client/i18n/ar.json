@@ -210,5 +210,8 @@
 	"wikibase-client-data-bridge-saving-error-assertuser-publish": "النشر دون تسجيل الدخول",
 	"wikibase-client-data-bridge-saving-error-assertuser-save": "احفظ دون تسجيل الدخول",
 	"wikibase-client-data-bridge-saving-error-assertuser-login": "تسجيل الدخول (يفتح في علامة تبويب جديدة)",
-	"wikibase-client-data-bridge-saving-error-assertuser-editing": "تابع التعديل"
+	"wikibase-client-data-bridge-saving-error-assertuser-editing": "تابع التعديل",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-label": "تغييرات في روابط اللغة من مواقع ويكي أخرى",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-description": "التعديلات التي تضيف أو تزيل أو تغير صلة صفحة ما بموقع ويكي بلغة أخرى",
+	"wikibase-rc-hide-wikibase-othersitelinks": "$1 {{WBREPONAME}} تغييرات على روابط الموقع الأخرى"
 }

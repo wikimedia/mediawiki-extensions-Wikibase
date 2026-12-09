@@ -196,5 +196,7 @@
 	"wikibase-client-data-bridge-saving-error-assertuser-publish": "Opublikuj bez logowania",
 	"wikibase-client-data-bridge-saving-error-assertuser-save": "Zapisz bez logowania",
 	"wikibase-client-data-bridge-saving-error-assertuser-login": "Zaloguj się (otwórz w nowej karcie)",
-	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Wróć do edytowania"
+	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Wróć do edytowania",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-label": "Zmiana linków do innych wersji językowych",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-description": "Edycje dodające, usuwające lub zmieniające powiązanie strony z inną wersją językową wiki"
 }

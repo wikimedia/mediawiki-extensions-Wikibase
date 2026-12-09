@@ -193,5 +193,6 @@
 	"wikibase-client-data-bridge-saving-error-assertuser-login": "Log på (åbner i en ny fane)",
 	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Fortsæt med at redigere",
 	"wikibase-rcfilters-hide-wikibase-othersitelinks-label": "Sprogforbindelse ændrer sig fra andre wikier",
-	"wikibase-rcfilters-hide-wikibase-othersitelinks-description": "Rediger, der tilføjer, fjerner eller ændrer en side's forbindelse til en anden sprog wiki"
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-description": "Rediger, der tilføjer, fjerner eller ændrer en side's forbindelse til en anden sprog wiki",
+	"wikibase-rc-hide-wikibase-othersitelinks": "$1 {{WBREPONAME}} ændringer til andre sitelinks"
 }

@@ -29,7 +29,8 @@
 			"Silverie04",
 			"Themasterriot",
 			"Vivaelcelta",
-			"Yupik"
+			"Yupik",
+			"ZebaX2010"
 		]
 	},
 	"wikibase-client-desc": "Cliente para la extensión Wikibase",
@@ -202,5 +203,6 @@
 	"wikibase-client-data-bridge-saving-error-assertuser-publish": "Publicar sin iniciar sesión",
 	"wikibase-client-data-bridge-saving-error-assertuser-save": "Guardar sin iniciar sesión",
 	"wikibase-client-data-bridge-saving-error-assertuser-login": "Iniciar sesión (se abre en una nueva pestaña)",
-	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Seguir editando"
+	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Seguir editando",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-label": "Cambios de enlace de idioma de otras wikis"
 }

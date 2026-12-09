@@ -202,5 +202,6 @@
 	"wikibase-client-data-bridge-saving-error-assertuser-publish": "Publiceren zonder aan te melden",
 	"wikibase-client-data-bridge-saving-error-assertuser-save": "Opslaan zonder aan te melden",
 	"wikibase-client-data-bridge-saving-error-assertuser-login": "Aanmelden (wordt op een nieuw tabblad geopend)",
-	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Doorgaan met bewerken"
+	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Doorgaan met bewerken",
+	"wikibase-rc-hide-wikibase-othersitelinks": "$1 {{WBREPONAME}}-veranderingen aan andere sitelinks"
 }
