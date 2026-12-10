@@ -10,12 +10,13 @@
 			"Subi",
 			"Theklan",
 			"Xabier Armendaritz",
-			"පසිඳු කාවින්ද"
+			"පසිඳු කාවින්ද",
+			"DavidLi"
 		]
 	},
 	"wikibase-desc": "Datu egituratuen biltegia",
 	"wikibase-entity": "entitatea",
-	"wikibase-entity-item": "elementua",
+	"wikibase-entity-item": "itema",
 	"wikibase-entity-property": "propietatea",
 	"wikibase-entity-query": "kontsulta",
 	"nstab-item": "Elementua",
@@ -80,7 +81,7 @@
 	"wikibase-propertypage-bad-datatype": "Datu mota ezezaguna:$1",
 	"wikibase-statementview-rank-preferred": "Adierazpen lehenetsia",
 	"wikibase-statementview-rank-normal": "Adierazpen arrunta",
-	"wikibase-statementview-rank-deprecated": "Adierazpen zaharkitua",
+	"wikibase-statementview-rank-deprecated": "Adierazpen baztertua",
 	"wikibase-statementview-references-counter": "{{PLURAL:$1|Erreferentzia bat|$1 erreferentzia}}",
 	"wikibase-snakview-property-input-placeholder": "ezaugarri",
 	"wikibase-snakview-variations-somevalue-label": "balio ezezaguna",
