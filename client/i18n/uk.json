@@ -200,5 +200,7 @@
 	"wikibase-client-data-bridge-saving-error-assertuser-publish": "Опублікувати без входу в систему",
 	"wikibase-client-data-bridge-saving-error-assertuser-save": "Зберегти без входу в систему",
 	"wikibase-client-data-bridge-saving-error-assertuser-login": "Увійти (відкривається у новій вкладці)",
-	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Продовжити редагування"
+	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Продовжити редагування",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-label": "Зміни мовних посилань з інших вікі",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-description": "Редагування, що додають, вилучають або змінюють зв'язок сторінки з вікі іншою мовою"
 }

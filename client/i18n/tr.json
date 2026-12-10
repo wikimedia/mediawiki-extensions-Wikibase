@@ -14,6 +14,7 @@
 			"KorkmazO",
 			"Mavrikant",
 			"MuratTheTurkish",
+			"Nabbegat",
 			"Rapsar",
 			"Sadrettin",
 			"SaldırganSincap",
@@ -202,5 +203,7 @@
 	"wikibase-client-data-bridge-saving-error-assertuser-publish": "Oturum açmadan yayımla",
 	"wikibase-client-data-bridge-saving-error-assertuser-save": "Oturum açmadan kaydet",
 	"wikibase-client-data-bridge-saving-error-assertuser-login": "Oturum aç (Yeni bir sekmede açılır)",
-	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Düzenlemeye devam et"
+	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Düzenlemeye devam et",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-label": "Diğer vikilerden dil bağlantısı değişiklikleri",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-description": "Bir sayfanın başka bir dildeki vikiyle bağlantısını ekleyen, kaldıran veya değiştiren değişiklikler"
 }
