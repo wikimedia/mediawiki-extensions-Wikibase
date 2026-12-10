@@ -5,16 +5,22 @@ declare( strict_types = 1 );
 namespace Wikibase\Repo\Specials;
 
 use Exception;
+use MediaWiki\Extension\ConfirmEdit\CaptchaTriggers;
+use MediaWiki\Extension\ConfirmEdit\SimpleCaptcha\SimpleCaptcha;
 use MediaWiki\Html\Html;
 use MediaWiki\HTMLForm\HTMLForm;
+use MediaWiki\Title\Title;
 use Wikibase\DataModel\Entity\EntityId;
 use Wikibase\DataModel\Entity\EntityIdParser;
 use Wikibase\DataModel\Entity\EntityIdParsingException;
+use Wikibase\DataModel\Entity\Item;
+use Wikibase\Lib\Store\EntityNamespaceLookup;
 use Wikibase\Lib\UserInputException;
 use Wikibase\Repo\AnonymousEditWarningBuilder;
 use Wikibase\Repo\Interactors\ItemRedirectCreationInteractor;
 use Wikibase\Repo\Interactors\TokenCheckInteractor;
 use Wikibase\Repo\Localizer\ExceptionLocalizer;
+use Wikibase\Repo\View\CaptchaFormFieldsService;
 
 /**
  * Special page for creating redirects between entities
@@ -25,25 +31,36 @@ use Wikibase\Repo\Localizer\ExceptionLocalizer;
 class SpecialRedirectEntity extends SpecialWikibasePage {
 
 	private AnonymousEditWarningBuilder $anonymousEditWarningBuilder;
+	private CaptchaFormFieldsService $captchaFormFieldsService;
 	private EntityIdParser $idParser;
 	private ExceptionLocalizer $exceptionLocalizer;
 	private ItemRedirectCreationInteractor $interactor;
 	private TokenCheckInteractor $tokenCheck;
 
+	private EntityNamespaceLookup $entityNamespaceLookup;
+
+	private ?SimpleCaptcha $captcha = null;
+
+	private ?string $successHtml = null;
+
 	public function __construct(
 		AnonymousEditWarningBuilder $anonymousEditWarningBuilder,
+		CaptchaFormFieldsService $captchaFormFieldsService,
 		EntityIdParser $idParser,
+		EntityNamespaceLookup $entityNamespaceLookup,
 		ExceptionLocalizer $exceptionLocalizer,
 		ItemRedirectCreationInteractor $interactor,
-		TokenCheckInteractor $tokenCheck
+		TokenCheckInteractor $tokenCheck,
 	) {
 		parent::__construct( 'RedirectEntity' );
 
 		$this->anonymousEditWarningBuilder = $anonymousEditWarningBuilder;
+		$this->captchaFormFieldsService = $captchaFormFieldsService;
 		$this->idParser = $idParser;
 		$this->exceptionLocalizer = $exceptionLocalizer;
 		$this->interactor = $interactor;
 		$this->tokenCheck = $tokenCheck;
+		$this->entityNamespaceLookup = $entityNamespaceLookup;
 	}
 
 	/**
@@ -86,6 +103,7 @@ class SpecialRedirectEntity extends SpecialWikibasePage {
 
 		$this->setHeaders();
 		$this->outputHeader();
+		$errorHtml = null;
 
 		try {
 			$fromId = $this->getEntityIdParam( 'fromid' );
@@ -101,10 +119,33 @@ class SpecialRedirectEntity extends SpecialWikibasePage {
 				}
 			}
 		} catch ( Exception $ex ) {
-			$this->showExceptionMessage( $ex );
+			$this->captcha = $this->captchaFormFieldsService->hasCaptchaFactory() ? $this->getCaptchaForPage() : null;
+			if ( $this->captcha !== null && $this->isCaptchaFailure( $this->captcha ) ) {
+				$errorHtml = $this->msg( $this->captcha->getError() === 'missing-token'
+					? 'wikibase-entityform-hcaptcha-fail'
+					: 'wikibase-captcha-fail' )->parse();
+			} else {
+				$this->showExceptionMessage( $ex );
+			}
 		}
 
-		$this->createForm();
+		$this->captcha ??= $this->getCaptchaForPage();
+		$this->createForm( $errorHtml );
+	}
+
+	private function isCaptchaFailure( SimpleCaptcha $captcha ): bool {
+		return $captcha->getError() === 'missing-token'
+			|| $captcha->isCaptchaSolved() === false;
+	}
+
+	private function getCaptchaForPage(): ?SimpleCaptcha {
+		// ConfirmEdit may not be installed, so avoid touching its classes.
+		if ( !$this->captchaFormFieldsService->hasCaptchaFactory() ) {
+			return null;
+		}
+		$namespace = $this->entityNamespaceLookup->getEntityNamespace( Item::ENTITY_TYPE );
+		$title = Title::makeTitle( $namespace, 'RedirectEntity' );
+		return $this->captchaFormFieldsService->getTriggeredCaptcha( CaptchaTriggers::EDIT, $title, $this->getUser() );
 	}
 
 	protected function showExceptionMessage( Exception $ex ): void {
@@ -145,17 +186,17 @@ class SpecialRedirectEntity extends SpecialWikibasePage {
 	}
 
 	private function showSuccess( EntityId $fromId, EntityId $toId ): void {
-		$this->getOutput()->addWikiMsg(
+		$this->successHtml = $this->msg(
 			'wikibase-redirectentity-success',
 			$fromId->getSerialization(),
 			$toId->getSerialization()
-		);
+		)->parse();
 	}
 
 	/**
 	 * Creates the HTML form for redirecting an entity
 	 */
-	protected function createForm(): void {
+	protected function createForm( ?string $errorHtml = null ): void {
 		$pre = '';
 		if ( !$this->getUser()->isRegistered() ) {
 			$this->getOutput()->addModuleStyles( 'mediawiki.codex.messagebox.styles' );
@@ -165,13 +206,39 @@ class SpecialRedirectEntity extends SpecialWikibasePage {
 			);
 		}
 
-		HTMLForm::factory( 'ooui', $this->getFormElements(), $this->getContext() )
+		$this->getOutput()->addModuleStyles( 'wikibase.special.redirectEntity.styles' );
+		if ( $errorHtml !== null || $this->successHtml !== null ) {
+			$this->getOutput()->addModuleStyles( 'mediawiki.codex.messagebox.styles' );
+		}
+
+		$formElements = $this->getFormElements();
+		$captcha = $this->captcha;
+		if ( $captcha !== null ) {
+			$formElements['captcha'] = [
+				'type' => 'info',
+				// Rendered lazily so the widget can show a failed attempt.
+				'nodata' => true,
+				// Drop ConfirmEdit's invisible-mode privacy notice; it is added below the button instead.
+				'default' => fn (): string => preg_replace( '~<div class="h-captcha-privacy-policy">.*?</div>~s', '',
+					$this->captchaFormFieldsService->renderCaptcha(
+						$captcha, CaptchaTriggers::EDIT, 'redirect entity', $this->getOutput()
+					) ),
+				'raw' => true,
+			];
+		}
+
+		HTMLForm::factory( 'ooui', $formElements, $this->getContext() )
 			->setId( 'wb-redirectentity-form1' )
 			->setPreHtml( $pre )
+			->addHeaderHtml( $errorHtml !== null ? Html::errorBox( $errorHtml ) : '' )
+			->addHeaderHtml( $this->successHtml !== null ? Html::successBox( $this->successHtml ) : '' )
 			->setSubmitID( 'wb-redirectentity-submit' )
 			->setSubmitName( 'wikibase-redirectentity-submit' )
 			->setSubmitTextMsg( 'wikibase-redirectentity-submit' )
 			->setWrapperLegendMsg( 'special-redirectentity' )
+			->addFooterHtml(
+				$this->captchaFormFieldsService->getCaptchaPrivacyNoticeHtml( $this->captcha, $this->getConfig(), $this, true )
+			)
 			->setSubmitCallback( function () {// no-op
 			} )->show();
 	}

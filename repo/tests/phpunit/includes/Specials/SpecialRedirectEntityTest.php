@@ -115,7 +115,9 @@ class SpecialRedirectEntityTest extends SpecialPageTestBase {
 
 		return new SpecialRedirectEntity(
 			WikibaseRepo::getAnonymousEditWarningBuilder(),
+			WikibaseRepo::getCaptchaFormFieldsService(),
 			WikibaseRepo::getEntityIdParser(),
+			WikibaseRepo::getEntityNamespaceLookup(),
 			$exceptionLocalizer,
 			new ItemRedirectCreationInteractor(
 				$this->mockRepository,
