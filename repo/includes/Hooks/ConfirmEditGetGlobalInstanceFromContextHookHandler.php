@@ -33,6 +33,7 @@ class ConfirmEditGetGlobalInstanceFromContextHookHandler {
 			'SetLabelDescriptionAliases',
 			'SetSiteLink',
 			'MergeItems',
+			'RedirectEntity',
 		] as $name ) {
 			if ( $context->getTitle()->isSpecial( $name ) ) {
 				$action = CaptchaTriggers::EDIT;

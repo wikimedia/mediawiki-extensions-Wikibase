@@ -310,6 +310,12 @@ return call_user_func( function() {
 			],
 		],
 
+		'wikibase.special.redirectEntity.styles' => $moduleTemplate + [
+			'styles' => [
+				'wikibase.special/wikibase.special.redirectEntity.less',
+			],
+		],
+
 		'wikibase.special.modifyEntityHCaptcha.styles' => $moduleTemplate + [
 			'styles' => [
 				'wikibase.special/wikibase.special.modifyEntityHCaptcha.less',
