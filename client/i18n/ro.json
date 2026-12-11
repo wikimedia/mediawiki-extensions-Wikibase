@@ -10,7 +10,8 @@
 			"Stelistcristi",
 			"Strainu",
 			"XXN",
-			"Vellion Eagle"
+			"Vellion Eagle",
+			"SlartibartfastT"
 		]
 	},
 	"wikibase-client-desc": "Client pentru extensia Wikibase",
@@ -50,6 +51,13 @@
 	"wikibase-rc-wikibase-edit-title": "Modificare la {{WBREPONAME}}",
 	"wikibase-rcfilters-hide-wikibase-label": "Modificări făcute la {{WBREPONAME}}",
 	"wikibase-rcfilters-hide-wikibase-description": "Modificări la {{WBREPONAME}}.",
+	"wikibase-rcfilters-hide-wikibase-conflicts-ores": "Acest filtru intră în conflict cu unul sau mai multe din filtrele de calitate a contribuțiilor și intenție a utilizatorilor. Predicțiile de calitate și intenție nu sunt disponibile pentru modificările {{WBREPONAME}}.",
+	"wikibase-rcfilters-hide-wikibase-conflicts-ores-global": "Filtrul „modificări {{WBREPONAME}}” intră în conflict cu unul sau mai multe filtre de calitate a contribuțiilor și intenția utilizatorilor. Predicțiile calității și intenției nu sunt disponibile pentru modificările {{WBREPONAME}}. Filtrele aflate în conflict sunt marcate în zona filtrelor active de mai sus.",
+	"wikibase-rcfilters-damaging-conflicts-hide-wikibase": "Predicția calității contribuțiilor nu este disponibilă pentru anumite tipuri de modificări, astfel că acest filtru intră în conflict cu {{PLURAL:$2|următorul filtru|următoarele filtre}} ale tipurilor de schimbări: $1",
+	"wikibase-rcfilters-goodfaith-conflicts-hide-wikibase": "Predicțiile intenției utilizatorilor nu sunt disponibile pentru anumite tipuri de modificări, astfel că acest filtru intră în conflict cu {{PLURAL:$2|următorul filtru|următoarele filtre}} după tipul modificărilor: $1",
+	"wikibase-rcfilters-hide-wikibase-conflicts-major-global": "Toate editările {{WBREPONAME}} sunt marcate ca „minore”, astfel că filtrul „modificări {{WBREPONAME}}” intră în conflict cu filtrul „modificări non-minore”",
+	"wikibase-rcfilters-major-conflicts-hide-wikibase": "Toate modificările {{WBREPONAME}} sunt marcate ca „minore”, astfel că filtrul „modificări {{WBREPONAME}}” intră în conflict cu filtrul „modificări non-minore”.",
+	"wikibase-rcfilters-hide-wikibase-conflicts-major": "Toate modificările {{WBREPONAME}} sunt marcate ca „minore”, astfel că filtrul „modificări {{WBREPONAME}}” intră în conflict cu filtrul „modificări non-minore”.",
 	"wikibase-replicationnote": "Rețineți că pot trece câteva minute până când modificările sunt vizibile pe toate wikiurile.",
 	"wikibase-watchlist-show-changes-pref": "Arată modificările de la {{WBREPONAME}} în lista dumneavoastră de pagini urmărite",
 	"wikibase-error-serialize-error": "Imposibil de serializat datele.",
