@@ -30,6 +30,7 @@ use Wikibase\Repo\Store\EntityPermissionChecker;
 use Wikibase\Repo\Store\TermsCollisionDetectorFactory;
 use Wikibase\Repo\Validators\TermValidatorFactory;
 use Wikibase\Repo\Validators\UniquenessViolation;
+use Wikibase\Repo\View\CaptchaFormFieldsService;
 use Wikimedia\Stats\StatsFactory;
 use WMDE\HamcrestHtml\HtmlMatcher;
 
@@ -91,6 +92,7 @@ class SpecialSetLabelDescriptionAliasesTest extends SpecialWikibaseRepoPageTestB
 				[ 'item', 'property' ]
 			),
 			$this->createStub( AnonymousEditWarningBuilder::class ),
+			new CaptchaFormFieldsService( null ),
 			$this->getFingerprintChangeOpsFactory(),
 			new StaticContentLanguages( self::$languageCodes ),
 			$this->getEntityPermissionChecker(),
@@ -413,6 +415,7 @@ class SpecialSetLabelDescriptionAliasesTest extends SpecialWikibaseRepoPageTestB
 				[ 'item', 'property' ],
 			),
 			$this->createStub( AnonymousEditWarningBuilder::class ),
+			new CaptchaFormFieldsService( null ),
 			$this->getFingerprintChangeOpsFactory(),
 			new StaticContentLanguages( self::$languageCodes ),
 			$permissionChecker,

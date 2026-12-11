@@ -18,6 +18,7 @@ use Wikibase\Repo\Specials\SpecialSetLabel;
 use Wikibase\Repo\Specials\SpecialSetLabelDescriptionAliases;
 use Wikibase\Repo\Store\EntityPermissionChecker;
 use Wikibase\Repo\SummaryFormatter;
+use Wikibase\Repo\View\CaptchaFormFieldsService;
 use Wikibase\Repo\WikibaseRepo;
 
 /**
@@ -127,6 +128,7 @@ class ParameterizedDescriptionTraitTest extends MediaWikiIntegrationTestCase {
 			$this->createMock( EntityTitleLookup::class ),
 			$this->createMock( MediaWikiEditEntityFactory::class ),
 			$this->createMock( AnonymousEditWarningBuilder::class ),
+			new CaptchaFormFieldsService( null ),
 			$this->createMock( EntityPermissionChecker::class ),
 			$this->createMock( ContentLanguages::class ),
 			$this->createMock( LanguageNameUtils::class )
@@ -142,6 +144,7 @@ class ParameterizedDescriptionTraitTest extends MediaWikiIntegrationTestCase {
 			$this->createMock( EntityTitleLookup::class ),
 			$this->createMock( MediaWikiEditEntityFactory::class ),
 			$this->createMock( AnonymousEditWarningBuilder::class ),
+			new CaptchaFormFieldsService( null ),
 			$this->createMock( EntityPermissionChecker::class ),
 			$this->createMock( ContentLanguages::class ),
 			$this->createMock( LanguageNameUtils::class )
@@ -157,6 +160,7 @@ class ParameterizedDescriptionTraitTest extends MediaWikiIntegrationTestCase {
 			$this->createMock( EntityTitleLookup::class ),
 			$this->createMock( MediaWikiEditEntityFactory::class ),
 			$this->createMock( AnonymousEditWarningBuilder::class ),
+			new CaptchaFormFieldsService( null ),
 			$this->createMock( EntityPermissionChecker::class ),
 			$this->createMock( ContentLanguages::class ),
 			$this->createMock( LanguageNameUtils::class )
@@ -171,6 +175,7 @@ class ParameterizedDescriptionTraitTest extends MediaWikiIntegrationTestCase {
 			$this->createMock( EntityTitleLookup::class ),
 			$this->createMock( MediaWikiEditEntityFactory::class ),
 			$this->createMock( AnonymousEditWarningBuilder::class ),
+			new CaptchaFormFieldsService( null ),
 			$this->createMock( FingerprintChangeOpFactory::class ),
 			$this->createMock( ContentLanguages::class ),
 			$this->createMock( EntityPermissionChecker::class ),

@@ -3,7 +3,6 @@
 namespace Wikibase\Repo\Specials;
 
 use InvalidArgumentException;
-use MediaWiki\Extension\ConfirmEdit\Services\CaptchaFactory;
 use MediaWiki\Language\LanguageNameUtils;
 use Wikibase\DataModel\Entity\EntityDocument;
 use Wikibase\DataModel\Term\DescriptionsProvider;
@@ -18,6 +17,7 @@ use Wikibase\Repo\CopyrightMessageBuilder;
 use Wikibase\Repo\EditEntity\MediaWikiEditEntityFactory;
 use Wikibase\Repo\Store\EntityPermissionChecker;
 use Wikibase\Repo\SummaryFormatter;
+use Wikibase\Repo\View\CaptchaFormFieldsService;
 
 /**
  * Special page for setting the description of a Wikibase entity.
@@ -35,10 +35,10 @@ class SpecialSetDescription extends SpecialModifyTerm {
 		EntityTitleLookup $entityTitleLookup,
 		MediaWikiEditEntityFactory $editEntityFactory,
 		AnonymousEditWarningBuilder $anonymousEditWarningBuilder,
+		CaptchaFormFieldsService $captchaFormFieldsService,
 		EntityPermissionChecker $entityPermissionChecker,
 		ContentLanguages $termsLanguages,
-		LanguageNameUtils $languageNameUtils,
-		?CaptchaFactory $captchaFactory = null
+		LanguageNameUtils $languageNameUtils
 	) {
 		parent::__construct(
 			'SetDescription',
@@ -49,24 +49,24 @@ class SpecialSetDescription extends SpecialModifyTerm {
 			$entityTitleLookup,
 			$editEntityFactory,
 			$anonymousEditWarningBuilder,
+			$captchaFormFieldsService,
 			$entityPermissionChecker,
 			$termsLanguages,
-			$languageNameUtils,
-			$captchaFactory
+			$languageNameUtils
 		);
 	}
 
 	public static function factory(
 		LanguageNameUtils $languageNameUtils,
 		AnonymousEditWarningBuilder $anonymousEditWarningBuilder,
+		CaptchaFormFieldsService $captchaFormFieldsService,
 		ChangeOpFactoryProvider $changeOpFactoryProvider,
 		MediaWikiEditEntityFactory $editEntityFactory,
 		EntityPermissionChecker $entityPermissionChecker,
 		EntityTitleLookup $entityTitleLookup,
 		SettingsArray $repoSettings,
 		SummaryFormatter $summaryFormatter,
-		ContentLanguages $termsLanguages,
-		?CaptchaFactory $captchaFactory
+		ContentLanguages $termsLanguages
 	): self {
 		$copyrightView = new SpecialPageCopyrightView(
 			new CopyrightMessageBuilder(),
@@ -82,10 +82,10 @@ class SpecialSetDescription extends SpecialModifyTerm {
 			$entityTitleLookup,
 			$editEntityFactory,
 			$anonymousEditWarningBuilder,
+			$captchaFormFieldsService,
 			$entityPermissionChecker,
 			$termsLanguages,
-			$languageNameUtils,
-			$repoSettings->getSetting( 'tmpEnableHCaptchaIntegration' ) ? $captchaFactory : null
+			$languageNameUtils
 		);
 	}
 

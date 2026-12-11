@@ -40,6 +40,7 @@ class SpecialSetAliasesTest extends SpecialModifyTermTestCase {
 			WikibaseRepo::getEntityTitleLookup(),
 			WikibaseRepo::getEditEntityFactory(),
 			WikibaseRepo::getAnonymousEditWarningBuilder(),
+			WikibaseRepo::getCaptchaFormFieldsService(),
 			WikibaseRepo::getEntityPermissionChecker(),
 			WikibaseRepo::getTermsLanguages(),
 			$this->getServiceContainer()->getLanguageNameUtils()

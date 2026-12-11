@@ -6,7 +6,6 @@ namespace Wikibase\Repo\Specials;
 
 use Exception;
 use MediaWiki\Extension\ConfirmEdit\CaptchaTriggers;
-use MediaWiki\Extension\ConfirmEdit\Services\CaptchaFactory;
 use MediaWiki\Extension\ConfirmEdit\SimpleCaptcha\SimpleCaptcha;
 use MediaWiki\Html\Html;
 use MediaWiki\HTMLForm\HTMLForm;
@@ -17,7 +16,6 @@ use Wikibase\DataModel\Entity\EntityIdParsingException;
 use Wikibase\DataModel\Entity\Item;
 use Wikibase\DataModel\Entity\ItemId;
 use Wikibase\DataModel\Services\Lookup\UnresolvedEntityRedirectException;
-use Wikibase\Lib\SettingsArray;
 use Wikibase\Lib\Store\EntityNamespaceLookup;
 use Wikibase\Lib\Store\EntityTitleLookup;
 use Wikibase\Lib\UserInputException;
@@ -26,6 +24,7 @@ use Wikibase\Repo\Interactors\ItemMergeException;
 use Wikibase\Repo\Interactors\ItemMergeInteractor;
 use Wikibase\Repo\Interactors\TokenCheckInteractor;
 use Wikibase\Repo\Localizer\ExceptionLocalizer;
+use Wikibase\Repo\View\CaptchaFormFieldsService;
 use Wikimedia\Message\MessageValue;
 
 /**
@@ -35,9 +34,10 @@ use Wikimedia\Message\MessageValue;
  * @author Bene* < benestar.wikimedia@gmail.com >
  * @author Daniel Kinzler
  */
-class SpecialMergeItems extends SpecialWikibasePageWithCaptcha {
+class SpecialMergeItems extends SpecialWikibasePage {
 
 	private AnonymousEditWarningBuilder $anonymousEditWarningBuilder;
+	private CaptchaFormFieldsService $captchaFormFieldsService;
 	private EntityIdParser $idParser;
 	private ExceptionLocalizer $exceptionLocalizer;
 	private ItemMergeInteractor $interactor;
@@ -49,22 +49,19 @@ class SpecialMergeItems extends SpecialWikibasePageWithCaptcha {
 
 	public function __construct(
 		AnonymousEditWarningBuilder $anonymousEditWarningBuilder,
+		CaptchaFormFieldsService $captchaFormFieldsService,
 		EntityIdParser $idParser,
 		EntityNamespaceLookup $entityNamespaceLookup,
 		EntityTitleLookup $titleLookup,
 		ExceptionLocalizer $exceptionLocalizer,
 		ItemMergeInteractor $interactor,
 		bool $isMobileView,
-		SettingsArray $repoSettings,
 		TokenCheckInteractor $tokenCheck,
-		?CaptchaFactory $captchaFactory = null,
 	) {
-		parent::__construct(
-			'MergeItems',
-			$repoSettings->getSetting( 'tmpEnableHCaptchaIntegration' ) ? $captchaFactory : null
-		);
+		parent::__construct( 'MergeItems' );
 
 		$this->anonymousEditWarningBuilder = $anonymousEditWarningBuilder;
+		$this->captchaFormFieldsService = $captchaFormFieldsService;
 		$this->idParser = $idParser;
 		$this->exceptionLocalizer = $exceptionLocalizer;
 		$this->interactor = $interactor;
@@ -159,7 +156,7 @@ class SpecialMergeItems extends SpecialWikibasePageWithCaptcha {
 				}
 			}
 		} catch ( ItemMergeException $ex ) {
-			$this->captcha = $this->hasCaptchaFactory() ? $this->getCaptchaForPage() : null;
+			$this->captcha = $this->captchaFormFieldsService->hasCaptchaFactory() ? $this->getCaptchaForPage() : null;
 			$captchaErrorMessage = new MessageValue( 'captcha-edit-fail' );
 			if (
 				$this->captcha !== null &&
@@ -190,7 +187,7 @@ class SpecialMergeItems extends SpecialWikibasePageWithCaptcha {
 		// MediaWikiEditFilterHookRunner::getContextForEditFilter().
 		$namespace = $this->entityNamespaceLookup->getEntityNamespace( Item::ENTITY_TYPE );
 		$title = Title::makeTitle( $namespace, 'MergeItems' );
-		return $this->getTriggeredCaptcha( CaptchaTriggers::EDIT, $title );
+		return $this->captchaFormFieldsService->getTriggeredCaptcha( CaptchaTriggers::EDIT, $title, $this->getUser() );
 	}
 
 	protected function showExceptionMessage( Exception $ex ): void {
@@ -303,7 +300,9 @@ class SpecialMergeItems extends SpecialWikibasePageWithCaptcha {
 			$form->addHeaderHtml( Html::errorBox( $errorHtml ) );
 		}
 
-		$form->addFooterHtml( $this->getCaptchaPrivacyNoticeHtml( $this->captcha, true ) );
+		$form->addFooterHtml(
+			$this->captchaFormFieldsService->getCaptchaPrivacyNoticeHtml( $this->captcha, $this->getConfig(), $this, true )
+		);
 		$form->show();
 	}
 
@@ -331,7 +330,7 @@ class SpecialMergeItems extends SpecialWikibasePageWithCaptcha {
 	}
 
 	private function addCaptchaIfRequired( array &$formElements ) {
-		if ( !$this->hasCaptchaFactory() ) {
+		if ( !$this->captchaFormFieldsService->hasCaptchaFactory() ) {
 			return;
 		}
 		$this->captcha = $captcha = $this->getCaptchaForPage();
@@ -344,7 +343,7 @@ class SpecialMergeItems extends SpecialWikibasePageWithCaptcha {
 			'nodata' => true,
 			// Drop ConfirmEdit's invisible-mode privacy notice; execute() adds it below the button.
 			'default' => fn (): string => preg_replace( '~<div class="h-captcha-privacy-policy">.*?</div>~s', '',
-				$this->renderCaptcha( $captcha, CaptchaTriggers::EDIT, 'merge items' ) ),
+				$this->captchaFormFieldsService->renderCaptcha( $captcha, CaptchaTriggers::EDIT, 'merge items', $this->getOutput() ) ),
 			'raw' => true,
 		];
 	}

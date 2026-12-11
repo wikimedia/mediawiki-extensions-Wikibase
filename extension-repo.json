@@ -345,6 +345,7 @@
 			"factory": "Wikibase\\Repo\\Specials\\SpecialNewItem::factory",
 			"services": [
 				"WikibaseRepo.AnonymousEditWarningBuilder",
+				"WikibaseRepo.CaptchaFormFieldsService",
 				"WikibaseRepo.EditEntityFactory",
 				"WikibaseRepo.EntityNamespaceLookup",
 				"WikibaseRepo.EntityTitleLookup",
@@ -357,9 +358,6 @@
 				"WikibaseRepo.SummaryFormatter",
 				"WikibaseRepo.TermValidatorFactory",
 				"WikibaseRepo.ValidatorErrorLocalizer"
-			],
-			"optional_services": [
-				"ConfirmEditCaptchaFactory"
 			]
 		},
 		"NewProperty": {
@@ -367,6 +365,7 @@
 			"factory": "Wikibase\\Repo\\Specials\\SpecialNewProperty::factory",
 			"services": [
 				"WikibaseRepo.AnonymousEditWarningBuilder",
+				"WikibaseRepo.CaptchaFormFieldsService",
 				"WikibaseRepo.DataTypeFactory",
 				"WikibaseRepo.EditEntityFactory",
 				"WikibaseRepo.EntityNamespaceLookup",
@@ -377,9 +376,6 @@
 				"WikibaseRepo.SummaryFormatter",
 				"WikibaseRepo.TermValidatorFactory",
 				"WikibaseRepo.ValidatorErrorLocalizer"
-			],
-			"optional_services": [
-				"ConfirmEditCaptchaFactory"
 			]
 		},
 		"ItemByTitle": {
@@ -420,6 +416,7 @@
 			"services": [
 				"LanguageNameUtils",
 				"WikibaseRepo.AnonymousEditWarningBuilder",
+				"WikibaseRepo.CaptchaFormFieldsService",
 				"WikibaseRepo.ChangeOpFactoryProvider",
 				"WikibaseRepo.EditEntityFactory",
 				"WikibaseRepo.EntityPermissionChecker",
@@ -427,9 +424,6 @@
 				"WikibaseRepo.Settings",
 				"WikibaseRepo.SummaryFormatter",
 				"WikibaseRepo.TermsLanguages"
-			],
-			"optional_services": [
-				"ConfirmEditCaptchaFactory"
 			]
 		},
 		"SetDescription": {
@@ -438,6 +432,7 @@
 			"services": [
 				"LanguageNameUtils",
 				"WikibaseRepo.AnonymousEditWarningBuilder",
+				"WikibaseRepo.CaptchaFormFieldsService",
 				"WikibaseRepo.ChangeOpFactoryProvider",
 				"WikibaseRepo.EditEntityFactory",
 				"WikibaseRepo.EntityPermissionChecker",
@@ -445,9 +440,6 @@
 				"WikibaseRepo.Settings",
 				"WikibaseRepo.SummaryFormatter",
 				"WikibaseRepo.TermsLanguages"
-			],
-			"optional_services": [
-				"ConfirmEditCaptchaFactory"
 			]
 		},
 		"SetAliases": {
@@ -456,6 +448,7 @@
 			"services": [
 				"LanguageNameUtils",
 				"WikibaseRepo.AnonymousEditWarningBuilder",
+				"WikibaseRepo.CaptchaFormFieldsService",
 				"WikibaseRepo.ChangeOpFactoryProvider",
 				"WikibaseRepo.EditEntityFactory",
 				"WikibaseRepo.EntityPermissionChecker",
@@ -463,9 +456,6 @@
 				"WikibaseRepo.Settings",
 				"WikibaseRepo.SummaryFormatter",
 				"WikibaseRepo.TermsLanguages"
-			],
-			"optional_services": [
-				"ConfirmEditCaptchaFactory"
 			]
 		},
 		"SetLabelDescriptionAliases": {
@@ -475,6 +465,7 @@
 				"LanguageNameUtils",
 				"MainConfig",
 				"WikibaseRepo.AnonymousEditWarningBuilder",
+				"WikibaseRepo.CaptchaFormFieldsService",
 				"WikibaseRepo.ChangeOpFactoryProvider",
 				"WikibaseRepo.EditEntityFactory",
 				"WikibaseRepo.EntityPermissionChecker",
@@ -482,9 +473,6 @@
 				"WikibaseRepo.Settings",
 				"WikibaseRepo.SummaryFormatter",
 				"WikibaseRepo.TermsLanguages"
-			],
-			"optional_services": [
-				"ConfirmEditCaptchaFactory"
 			]
 		},
 		"SetSiteLink": {
@@ -492,6 +480,7 @@
 			"factory": "Wikibase\\Repo\\Specials\\SpecialSetSiteLink::factory",
 			"services": [
 				"WikibaseRepo.AnonymousEditWarningBuilder",
+				"WikibaseRepo.CaptchaFormFieldsService",
 				"WikibaseRepo.ChangeOpFactoryProvider",
 				"WikibaseRepo.EditEntityFactory",
 				"WikibaseRepo.EntityTitleLookup",
@@ -500,9 +489,6 @@
 				"WikibaseRepo.SiteLinkPageNormalizer",
 				"WikibaseRepo.SiteLinkTargetProvider",
 				"WikibaseRepo.SummaryFormatter"
-			],
-			"optional_services": [
-				"ConfirmEditCaptchaFactory"
 			]
 		},
 		"ListDatatypes": {
@@ -552,17 +538,14 @@
 			"class": "Wikibase\\Repo\\Specials\\SpecialMergeItems",
 			"services": [
 				"WikibaseRepo.AnonymousEditWarningBuilder",
+				"WikibaseRepo.CaptchaFormFieldsService",
 				"WikibaseRepo.EntityIdParser",
 				"WikibaseRepo.EntityNamespaceLookup",
 				"WikibaseRepo.EntityTitleLookup",
 				"WikibaseRepo.ExceptionLocalizer",
 				"WikibaseRepo.ItemMergeInteractor",
 				"WikibaseRepo.MobileSite",
-				"WikibaseRepo.Settings",
 				"WikibaseRepo.TokenCheckInteractor"
-			],
-			"optional_services": [
-				"ConfirmEditCaptchaFactory"
 			]
 		},
 		"RedirectEntity": {

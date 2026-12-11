@@ -15,6 +15,7 @@ use Wikibase\Repo\EditEntity\EditEntity;
 use Wikibase\Repo\EditEntity\EditEntityStatus;
 use Wikibase\Repo\EditEntity\MediaWikiEditEntityFactory;
 use Wikibase\Repo\SummaryFormatter;
+use Wikibase\Repo\View\CaptchaFormFieldsService;
 use Wikibase\Repo\WikibaseRepo;
 use Wikimedia\Assert\Assert;
 
@@ -24,7 +25,7 @@ use Wikimedia\Assert\Assert;
  * @license GPL-2.0-or-later
  * @author Bene* < benestar.wikimedia@gmail.com >
  */
-abstract class SpecialWikibaseRepoPage extends SpecialWikibasePageWithCaptcha {
+abstract class SpecialWikibaseRepoPage extends SpecialWikibasePage {
 
 	/** @var string[] */
 	private $tags;
@@ -55,8 +56,14 @@ abstract class SpecialWikibaseRepoPage extends SpecialWikibasePageWithCaptcha {
 	private $editEntity = null;
 
 	/**
+	 * @var CaptchaFormFieldsService
+	 */
+	protected $captchaFormFieldsService;
+
+	/**
 	 * @param string $title The title of the special page
 	 * @param string[] $tags List of tags to add to edits
+	 * @param CaptchaFormFieldsService $captchaFormFieldsService
 	 * @param SpecialPageCopyrightView $copyrightView
 	 * @param SummaryFormatter $summaryFormatter
 	 * @param EntityTitleLookup $entityTitleLookup
@@ -66,13 +73,15 @@ abstract class SpecialWikibaseRepoPage extends SpecialWikibasePageWithCaptcha {
 	public function __construct(
 		$title,
 		array $tags,
+		CaptchaFormFieldsService $captchaFormFieldsService,
 		SpecialPageCopyrightView $copyrightView,
 		SummaryFormatter $summaryFormatter,
 		EntityTitleLookup $entityTitleLookup,
 		MediaWikiEditEntityFactory $editEntityFactory,
 		?CaptchaFactory $captchaFactory = null
 	) {
-		parent::__construct( $title, $captchaFactory );
+		parent::__construct( $title );
+		$this->captchaFormFieldsService = $captchaFormFieldsService;
 		$this->tags = $tags;
 		$this->copyrightView = $copyrightView;
 		$this->summaryFormatter = $summaryFormatter;

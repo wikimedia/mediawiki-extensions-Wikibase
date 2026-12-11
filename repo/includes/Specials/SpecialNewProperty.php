@@ -2,7 +2,6 @@
 
 namespace Wikibase\Repo\Specials;
 
-use MediaWiki\Extension\ConfirmEdit\Services\CaptchaFactory;
 use MediaWiki\Output\OutputPage;
 use MediaWiki\Status\Status;
 use Wikibase\DataModel\Entity\EntityDocument;
@@ -24,6 +23,7 @@ use Wikibase\Repo\Store\TermsCollisionDetector;
 use Wikibase\Repo\SummaryFormatter;
 use Wikibase\Repo\Validators\TermValidatorFactory;
 use Wikibase\Repo\Validators\ValidatorErrorLocalizer;
+use Wikibase\Repo\View\CaptchaFormFieldsService;
 
 /**
  * Page for creating new Wikibase properties.
@@ -62,23 +62,23 @@ class SpecialNewProperty extends SpecialNewEntity {
 		EntityTitleLookup $entityTitleLookup,
 		MediaWikiEditEntityFactory $editEntityFactory,
 		AnonymousEditWarningBuilder $anonymousEditWarningBuilder,
+		CaptchaFormFieldsService $captchaFormFieldsService,
 		DataTypeFactory $dataTypeFactory,
 		TermValidatorFactory $termValidatorFactory,
 		TermsCollisionDetector $termsCollisionDetector,
 		ValidatorErrorLocalizer $errorLocalizer,
-		bool $isMobileView,
-		?CaptchaFactory $captchaFactory = null
+		bool $isMobileView
 	) {
 		parent::__construct(
 			'NewProperty',
 			$tags,
+			$captchaFormFieldsService,
 			$specialPageCopyrightView,
 			$entityNamespaceLookup,
 			$summaryFormatter,
 			$entityTitleLookup,
 			$editEntityFactory,
-			$isMobileView,
-			$captchaFactory
+			$isMobileView
 		);
 
 		$this->anonymousEditWarningBuilder = $anonymousEditWarningBuilder;
@@ -90,6 +90,7 @@ class SpecialNewProperty extends SpecialNewEntity {
 
 	public static function factory(
 		AnonymousEditWarningBuilder $anonymousEditWarningBuilder,
+		CaptchaFormFieldsService $captchaFormFieldsService,
 		DataTypeFactory $dataTypeFactory,
 		MediaWikiEditEntityFactory $editEntityFactory,
 		EntityNamespaceLookup $entityNamespaceLookup,
@@ -99,8 +100,7 @@ class SpecialNewProperty extends SpecialNewEntity {
 		SettingsArray $repoSettings,
 		SummaryFormatter $summaryFormatter,
 		TermValidatorFactory $termValidatorFactory,
-		ValidatorErrorLocalizer $errorLocalizer,
-		?CaptchaFactory $captchaFactory = null
+		ValidatorErrorLocalizer $errorLocalizer
 	): self {
 		$copyrightView = new SpecialPageCopyrightView(
 			new CopyrightMessageBuilder(),
@@ -116,12 +116,12 @@ class SpecialNewProperty extends SpecialNewEntity {
 			$entityTitleLookup,
 			$editEntityFactory,
 			$anonymousEditWarningBuilder,
+			$captchaFormFieldsService,
 			$dataTypeFactory,
 			$termValidatorFactory,
 			$propertyTermsCollisionDetector,
 			$errorLocalizer,
-			$isMobileView,
-			$repoSettings->getSetting( 'tmpEnableHCaptchaIntegration' ) ? $captchaFactory : null
+			$isMobileView
 		);
 	}
 

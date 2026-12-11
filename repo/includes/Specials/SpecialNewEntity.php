@@ -4,7 +4,6 @@ namespace Wikibase\Repo\Specials;
 
 use MediaWiki\Exception\UserBlockedError;
 use MediaWiki\Extension\ConfirmEdit\CaptchaTriggers;
-use MediaWiki\Extension\ConfirmEdit\Services\CaptchaFactory;
 use MediaWiki\Extension\ConfirmEdit\SimpleCaptcha\SimpleCaptcha;
 use MediaWiki\Html\Html;
 use MediaWiki\HTMLForm\HTMLForm;
@@ -20,6 +19,7 @@ use Wikibase\Repo\EditEntity\EditEntity;
 use Wikibase\Repo\EditEntity\EditEntityStatus;
 use Wikibase\Repo\EditEntity\MediaWikiEditEntityFactory;
 use Wikibase\Repo\SummaryFormatter;
+use Wikibase\Repo\View\CaptchaFormFieldsService;
 
 /**
  * Page for creating new Wikibase entities that contain a Fingerprint.
@@ -47,33 +47,33 @@ abstract class SpecialNewEntity extends SpecialWikibaseRepoPage {
 	/**
 	 * @param string $name Name of the special page, as seen in links and URLs.
 	 * @param string[] $tags List of tags to add to edits
+	 * @param CaptchaFormFieldsService $captchaFormFieldsService
 	 * @param SpecialPageCopyrightView $copyrightView
 	 * @param EntityNamespaceLookup $entityNamespaceLookup
 	 * @param SummaryFormatter $summaryFormatter
 	 * @param EntityTitleLookup $entityTitleLookup
 	 * @param MediaWikiEditEntityFactory $editEntityFactory
 	 * @param bool $isMobileView
-	 * @param CaptchaFactory|null $captchaFactory Null when ConfirmEdit is not installed.
 	 */
 	public function __construct(
 		$name,
 		array $tags,
+		CaptchaFormFieldsService $captchaFormFieldsService,
 		SpecialPageCopyrightView $copyrightView,
 		EntityNamespaceLookup $entityNamespaceLookup,
 		SummaryFormatter $summaryFormatter,
 		EntityTitleLookup $entityTitleLookup,
 		MediaWikiEditEntityFactory $editEntityFactory,
 		bool $isMobileView,
-		?CaptchaFactory $captchaFactory = null
 	) {
 		parent::__construct(
 			$name,
 			$tags,
+			$captchaFormFieldsService,
 			$copyrightView,
 			$summaryFormatter,
 			$entityTitleLookup,
-			$editEntityFactory,
-			$captchaFactory
+			$editEntityFactory
 		);
 
 		$this->entityNamespaceLookup = $entityNamespaceLookup;
@@ -144,7 +144,9 @@ abstract class SpecialNewEntity extends SpecialWikibaseRepoPage {
 			$submitStatus = false;
 		}
 
-		$form->addFooterHtml( $this->getCaptchaPrivacyNoticeHtml( $this->captcha, true ) );
+		$form->addFooterHtml(
+			$this->captchaFormFieldsService->getCaptchaPrivacyNoticeHtml( $this->captcha, $this->getConfig(), $this, true )
+		);
 		$form->displayForm( $submitStatus ?: Status::newGood() );
 	}
 
@@ -211,14 +213,14 @@ abstract class SpecialNewEntity extends SpecialWikibaseRepoPage {
 
 	/** Render a captcha widget so users hit by EditFilterMergedContent can solve it. */
 	private function maybeAddCaptchaField( array &$formFields ): void {
-		if ( !$this->hasCaptchaFactory() ) {
+		if ( !$this->captchaFormFieldsService->hasCaptchaFactory() ) {
 			return;
 		}
 		// Reuse the fake title the save path builds in
 		// MediaWikiEditFilterHookRunner::getContextForEditFilter().
 		$namespace = $this->entityNamespaceLookup->getEntityNamespace( $this->getEntityType() );
 		$title = Title::makeTitle( $namespace, 'New' . ucfirst( $this->getEntityType() ) );
-		$captcha = $this->getTriggeredCaptcha( CaptchaTriggers::CREATE, $title );
+		$captcha = $this->captchaFormFieldsService->getTriggeredCaptcha( CaptchaTriggers::CREATE, $title, $this->getUser() );
 		$this->captcha = $captcha;
 		if ( $captcha === null ) {
 			return;
@@ -230,7 +232,7 @@ abstract class SpecialNewEntity extends SpecialWikibaseRepoPage {
 			'nodata' => true,
 			// Drop ConfirmEdit's invisible-mode privacy notice; execute() adds it below the button.
 			'default' => fn (): string => preg_replace( '~<div class="h-captcha-privacy-policy">.*?</div>~s', '',
-				$this->renderCaptcha( $captcha, CaptchaTriggers::CREATE, 'new entity' ) ),
+				$this->captchaFormFieldsService->renderCaptcha( $captcha, CaptchaTriggers::CREATE, 'new entity', $this->getOutput() ) ),
 			'raw' => true,
 		];
 	}

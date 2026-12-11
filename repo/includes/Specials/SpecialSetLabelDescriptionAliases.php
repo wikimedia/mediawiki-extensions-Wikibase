@@ -4,7 +4,6 @@ namespace Wikibase\Repo\Specials;
 
 use InvalidArgumentException;
 use MediaWiki\Config\Config;
-use MediaWiki\Extension\ConfirmEdit\Services\CaptchaFactory;
 use MediaWiki\Html\Html;
 use MediaWiki\HTMLForm\HTMLForm;
 use MediaWiki\Language\LanguageNameUtils;
@@ -28,6 +27,7 @@ use Wikibase\Repo\CopyrightMessageBuilder;
 use Wikibase\Repo\EditEntity\MediaWikiEditEntityFactory;
 use Wikibase\Repo\Store\EntityPermissionChecker;
 use Wikibase\Repo\SummaryFormatter;
+use Wikibase\Repo\View\CaptchaFormFieldsService;
 
 /**
  * Special page for setting label, description and aliases of a Wikibase entity that features
@@ -95,22 +95,22 @@ class SpecialSetLabelDescriptionAliases extends SpecialModifyEntity {
 		EntityTitleLookup $entityTitleLookup,
 		MediaWikiEditEntityFactory $editEntityFactory,
 		AnonymousEditWarningBuilder $anonymousEditWarningBuilder,
+		CaptchaFormFieldsService $captchaFormFieldsService,
 		FingerprintChangeOpFactory $changeOpFactory,
 		ContentLanguages $termsLanguages,
 		EntityPermissionChecker $permissionChecker,
 		LanguageNameUtils $languageNameUtils,
-		string $submitButtonMessage,
-		?CaptchaFactory $captchaFactory = null
+		string $submitButtonMessage
 	) {
 		parent::__construct(
 			'SetLabelDescriptionAliases',
 			$tags,
+			$captchaFormFieldsService,
 			$copyrightView,
 			$summaryFormatter,
 			$entityTitleLookup,
 			$editEntityFactory,
-			$anonymousEditWarningBuilder,
-			$captchaFactory
+			$anonymousEditWarningBuilder
 		);
 
 		$this->changeOpFactory = $changeOpFactory;
@@ -124,14 +124,14 @@ class SpecialSetLabelDescriptionAliases extends SpecialModifyEntity {
 		LanguageNameUtils $languageNameUtils,
 		Config $mwConfig,
 		AnonymousEditWarningBuilder $anonymousEditWarningBuilder,
+		CaptchaFormFieldsService $captchaFormFieldsService,
 		ChangeOpFactoryProvider $changeOpFactoryProvider,
 		MediaWikiEditEntityFactory $editEntityFactory,
 		EntityPermissionChecker $entityPermissionChecker,
 		EntityTitleLookup $entityTitleLookup,
 		SettingsArray $repoSettings,
 		SummaryFormatter $summaryFormatter,
-		ContentLanguages $termsLanguages,
-		?CaptchaFactory $captchaFactory
+		ContentLanguages $termsLanguages
 	): self {
 		$copyrightView = new SpecialPageCopyrightView(
 			new CopyrightMessageBuilder(),
@@ -146,12 +146,12 @@ class SpecialSetLabelDescriptionAliases extends SpecialModifyEntity {
 			$entityTitleLookup,
 			$editEntityFactory,
 			$anonymousEditWarningBuilder,
+			$captchaFormFieldsService,
 			$changeOpFactoryProvider->getFingerprintChangeOpFactory(),
 			$termsLanguages,
 			$entityPermissionChecker,
 			$languageNameUtils,
-			$mwConfig->get( MainConfigNames::EditSubmitButtonLabelPublish ) ? self::BUTTON_MESSAGE_PUBLISH : self::BUTTON_MESSAGE_SAVE,
-			$repoSettings->getSetting( 'tmpEnableHCaptchaIntegration' ) ? $captchaFactory : null
+			$mwConfig->get( MainConfigNames::EditSubmitButtonLabelPublish ) ? self::BUTTON_MESSAGE_PUBLISH : self::BUTTON_MESSAGE_SAVE
 		);
 	}
 

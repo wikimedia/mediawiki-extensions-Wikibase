@@ -83,6 +83,7 @@ class SpecialNewItemTest extends SpecialNewEntityTestCase {
 			WikibaseRepo::getEditEntityFactory(),
 			WikibaseRepo::getSiteLinkPageNormalizer(),
 			WikibaseRepo::getAnonymousEditWarningBuilder(),
+			WikibaseRepo::getCaptchaFormFieldsService(),
 			$this->getTermValidatorFactoryMock(),
 			WikibaseRepo::getItemTermsCollisionDetector(),
 			WikibaseRepo::getValidatorErrorLocalizer(),

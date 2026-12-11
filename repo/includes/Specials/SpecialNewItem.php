@@ -4,7 +4,6 @@ declare( strict_types = 1 );
 
 namespace Wikibase\Repo\Specials;
 
-use MediaWiki\Extension\ConfirmEdit\Services\CaptchaFactory;
 use MediaWiki\Message\Message;
 use MediaWiki\Output\OutputPage;
 use MediaWiki\Site\Site;
@@ -30,6 +29,7 @@ use Wikibase\Repo\Store\TermsCollisionDetector;
 use Wikibase\Repo\SummaryFormatter;
 use Wikibase\Repo\Validators\TermValidatorFactory;
 use Wikibase\Repo\Validators\ValidatorErrorLocalizer;
+use Wikibase\Repo\View\CaptchaFormFieldsService;
 
 /**
  * Page for creating new Wikibase items.
@@ -75,6 +75,7 @@ class SpecialNewItem extends SpecialNewEntity {
 		MediaWikiEditEntityFactory $editEntityFactory,
 		SiteLinkPageNormalizer $siteLinkPageNormalizer,
 		AnonymousEditWarningBuilder $anonymousEditWarningBuilder,
+		CaptchaFormFieldsService $captchaFormFieldsService,
 		TermValidatorFactory $termValidatorFactory,
 		TermsCollisionDetector $termsCollisionDetector,
 		ValidatorErrorLocalizer $errorLocalizer,
@@ -82,18 +83,17 @@ class SpecialNewItem extends SpecialNewEntity {
 		FallbackLabelDescriptionLookupFactory $labelDescriptionLookupFactory,
 		array $badgeItems,
 		bool $isMobileView,
-		?CaptchaFactory $captchaFactory = null
 	) {
 		parent::__construct(
 			'NewItem',
 			$tags,
+			$captchaFormFieldsService,
 			$copyrightView,
 			$entityNamespaceLookup,
 			$summaryFormatter,
 			$entityTitleLookup,
 			$editEntityFactory,
 			$isMobileView,
-			$captchaFactory
 		);
 		$this->anonymousEditWarningBuilder = $anonymousEditWarningBuilder;
 		$this->termValidatorFactory = $termValidatorFactory;
@@ -107,6 +107,7 @@ class SpecialNewItem extends SpecialNewEntity {
 
 	public static function factory(
 		AnonymousEditWarningBuilder $anonymousEditWarningBuilder,
+		CaptchaFormFieldsService $captchaFormFieldsService,
 		MediaWikiEditEntityFactory $editEntityFactory,
 		EntityNamespaceLookup $entityNamespaceLookup,
 		EntityTitleLookup $entityTitleLookup,
@@ -118,8 +119,7 @@ class SpecialNewItem extends SpecialNewEntity {
 		SiteLinkTargetProvider $siteLinkTargetProvider,
 		SummaryFormatter $summaryFormatter,
 		TermValidatorFactory $termValidatorFactory,
-		ValidatorErrorLocalizer $errorLocalizer,
-		?CaptchaFactory $captchaFactory = null
+		ValidatorErrorLocalizer $errorLocalizer
 	): self {
 		$copyrightView = new SpecialPageCopyrightView(
 			new CopyrightMessageBuilder(),
@@ -136,6 +136,7 @@ class SpecialNewItem extends SpecialNewEntity {
 			$editEntityFactory,
 			$siteLinkPageNormalizer,
 			$anonymousEditWarningBuilder,
+			$captchaFormFieldsService,
 			$termValidatorFactory,
 			$itemTermsCollisionDetector,
 			$errorLocalizer,
@@ -143,7 +144,6 @@ class SpecialNewItem extends SpecialNewEntity {
 			$labelDescriptionLookupFactory,
 			$repoSettings->getSetting( 'badgeItems' ),
 			$isMobileView,
-			$repoSettings->getSetting( 'tmpEnableHCaptchaIntegration' ) ? $captchaFactory : null
 		);
 	}
 

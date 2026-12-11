@@ -77,20 +77,16 @@ class SpecialMergeItemsCaptchaTest extends SpecialPageTestBase {
 	protected function newSpecialPage(): SpecialMergeItems {
 		$services = $this->getServiceContainer();
 
-		$captchaFactory = ExtensionRegistry::getInstance()->isLoaded( 'ConfirmEdit' )
-			? $this->getServiceContainer()->getService( 'ConfirmEditCaptchaFactory' )
-			: null;
 		return new SpecialMergeItems(
 			WikibaseRepo::getAnonymousEditWarningBuilder( $services ),
+			WikibaseRepo::getCaptchaFormFieldsService( $services ),
 			WikibaseRepo::getEntityIdParser( $services ),
 			WikibaseRepo::getEntityNamespaceLookup( $services ),
 			WikibaseRepo::getEntityTitleStoreLookup( $services ),
 			WikibaseRepo::getExceptionLocalizer( $services ),
 			WikibaseRepo::getItemMergeInteractor( $services ),
 			false,
-			WikibaseRepo::getSettings( $services ),
 			WikibaseRepo::getTokenCheckInteractor( $services ),
-			$captchaFactory
 		);
 	}
 

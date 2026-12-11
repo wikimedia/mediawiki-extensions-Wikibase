@@ -3,7 +3,6 @@
 namespace Wikibase\Repo\Specials;
 
 use MediaWiki\Extension\ConfirmEdit\CaptchaTriggers;
-use MediaWiki\Extension\ConfirmEdit\Services\CaptchaFactory;
 use MediaWiki\Html\Html;
 use MediaWiki\HTMLForm\HTMLForm;
 use OOUI\FieldLayout;
@@ -25,6 +24,7 @@ use Wikibase\Repo\ChangeOp\ChangeOpValidationException;
 use Wikibase\Repo\EditEntity\EditEntityStatus;
 use Wikibase\Repo\EditEntity\MediaWikiEditEntityFactory;
 use Wikibase\Repo\SummaryFormatter;
+use Wikibase\Repo\View\CaptchaFormFieldsService;
 use Wikimedia\Message\MessageSpecifier;
 
 /**
@@ -37,7 +37,6 @@ use Wikimedia\Message\MessageSpecifier;
 abstract class SpecialModifyEntity extends SpecialWikibaseRepoPage {
 
 	private AnonymousEditWarningBuilder $anonymousEditWarningBuilder;
-	private ?CaptchaFactory $captchaFactory;
 
 	/**
 	 * @var EntityDocument|null
@@ -52,33 +51,33 @@ abstract class SpecialModifyEntity extends SpecialWikibaseRepoPage {
 	/**
 	 * @param string $title The title of the special page
 	 * @param string[] $tags List of tags to add to edits
+	 * @param CaptchaFormFieldsService $captchaFormFieldsService
 	 * @param SpecialPageCopyrightView $copyrightView
 	 * @param SummaryFormatter $summaryFormatter
 	 * @param EntityTitleLookup $entityTitleLookup
 	 * @param MediaWikiEditEntityFactory $editEntityFactory
 	 * @param AnonymousEditWarningBuilder $anonymousEditWarningBuilder
-	 * @param CaptchaFactory|null $captchaFactory
 	 */
 	public function __construct(
 		$title,
 		array $tags,
+		CaptchaFormFieldsService $captchaFormFieldsService,
 		SpecialPageCopyrightView $copyrightView,
 		SummaryFormatter $summaryFormatter,
 		EntityTitleLookup $entityTitleLookup,
 		MediaWikiEditEntityFactory $editEntityFactory,
-		AnonymousEditWarningBuilder $anonymousEditWarningBuilder,
-		?CaptchaFactory $captchaFactory = null
+		AnonymousEditWarningBuilder $anonymousEditWarningBuilder
 	) {
 		parent::__construct(
 			$title,
 			$tags,
+			$captchaFormFieldsService,
 			$copyrightView,
 			$summaryFormatter,
 			$entityTitleLookup,
 			$editEntityFactory
 		);
 		$this->anonymousEditWarningBuilder = $anonymousEditWarningBuilder;
-		$this->captchaFactory = $captchaFactory;
 	}
 
 	/** @inheritDoc */
@@ -256,7 +255,7 @@ abstract class SpecialModifyEntity extends SpecialWikibaseRepoPage {
 		if ( $status->isOK() ) {
 			$this->redirectToEntityPage( $status );
 		} else {
-			$captcha = $this->captchaFactory?->getGlobalInstance( CaptchaTriggers::EDIT );
+			$captcha = $this->captchaFormFieldsService->getCaptchaFactory()?->getGlobalInstance( CaptchaTriggers::EDIT );
 			$error = $status->getMessages()[0] ?? null;
 			if ( $captcha?->getError() === 'forceshowcaptcha' ) {
 				$error = null;
@@ -335,11 +334,11 @@ abstract class SpecialModifyEntity extends SpecialWikibaseRepoPage {
 	}
 
 	private function addCaptcha( HTMLForm $form ): void {
-		if ( $this->captchaFactory === null ) {
+		if ( !$this->captchaFormFieldsService->hasCaptchaFactory() ) {
 			return;
 		}
 
-		$captcha = $this->captchaFactory->getGlobalInstance( CaptchaTriggers::EDIT );
+		$captcha = $this->captchaFormFieldsService->getCaptchaFactory()->getGlobalInstance( CaptchaTriggers::EDIT );
 		// A solved CAPTCHA cannot be reused after another edit check rejects the save.
 		$captcha->clearCaptchaSolved();
 		$title = $this->entityId === null ? null : $this->getEntityTitle( $this->entityId );
@@ -350,7 +349,7 @@ abstract class SpecialModifyEntity extends SpecialWikibaseRepoPage {
 		}
 
 		$this->getOutput()->addModuleStyles( 'wikibase.special.modifyEntityHCaptcha.styles' );
-		$form->addFooterHtml( $this->getCaptchaPrivacyNoticeHtml( $captcha, true ) );
+		$form->addFooterHtml( $this->captchaFormFieldsService->getCaptchaPrivacyNoticeHtml( $captcha, $this->getConfig(), $this, true ) );
 		$form->addFields( [ 'captcha' => [
 			'type' => 'info',
 			'rawrow' => true,
@@ -359,7 +358,9 @@ abstract class SpecialModifyEntity extends SpecialWikibaseRepoPage {
 					preg_replace(
 						'~<div class="h-captcha-privacy-policy">.*?</div>~s',
 						'',
-						$this->renderCaptcha( $captcha, CaptchaTriggers::EDIT, strtolower( $this->getName() ) )
+						$this->captchaFormFieldsService->renderCaptcha(
+							$captcha, CaptchaTriggers::EDIT, strtolower( $this->getName() ), $this->getOutput()
+						)
 					)
 				),
 			] ) ) ] ] );
