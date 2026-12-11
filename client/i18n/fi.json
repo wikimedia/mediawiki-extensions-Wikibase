@@ -166,5 +166,6 @@
 	"wikibase-client-data-bridge-saving-error-assertuser-publish": "Julkaise kirjautumatta sisään",
 	"wikibase-client-data-bridge-saving-error-assertuser-save": "Tallenna kirjautumatta sisään",
 	"wikibase-client-data-bridge-saving-error-assertuser-login": "Kirjaudu sisään (avautuu uuteen välilehteen)",
-	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Jatka muokkaamista"
+	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Jatka muokkaamista",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-label": "Muiden wikien kielilinkkimuutokset"
 }

@@ -211,5 +211,8 @@
 	"wikibase-client-data-bridge-saving-error-assertuser-publish": "Опубликовать без входа в систему",
 	"wikibase-client-data-bridge-saving-error-assertuser-save": "Сохранить без входа в систему",
 	"wikibase-client-data-bridge-saving-error-assertuser-login": "Войти (откроется в новой вкладке)",
-	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Продолжить редактирование"
+	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Продолжить редактирование",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-label": "Изменения языковых ссылок с других вики",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-description": "Правки, которые добавляют, удаляют или изменяют связь страницы в других языковых разделах",
+	"wikibase-rc-hide-wikibase-othersitelinks": "$1 правки {{grammar:genitive|{{WBREPONAME}}}} с других сайтов"
 }
