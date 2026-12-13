@@ -3,6 +3,7 @@
 namespace Wikibase\Client\RecentChanges;
 
 use MediaWiki\Language\Language;
+use MediaWiki\Logging\LogEntryBase;
 use MediaWiki\Message\Message;
 use MediaWiki\RecentChanges\RecentChange;
 use MediaWiki\Title\Title;
@@ -191,7 +192,7 @@ class RecentChangeFactory {
 			'rc_minor' => true, // for now, always consider these minor
 			'rc_bot' => $isBot,
 			'rc_patrolled' => RecentChange::PRC_AUTOPATROLLED,
-			'rc_params' => serialize( $params ),
+			'rc_params' => LogEntryBase::makeParamBlob( $params ),
 			'rc_timestamp' => $time,
 			'rc_logid' => 0,
 			'rc_log_type' => null,

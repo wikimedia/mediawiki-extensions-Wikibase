@@ -4,6 +4,7 @@ namespace Wikibase\Client\Tests\Unit\RecentChanges;
 
 use Diff\Differ\MapDiffer;
 use Diff\DiffOp\Diff\Diff;
+use MediaWiki\Logging\LogEntryBase;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Site\SiteLookup;
 use MediaWiki\Title\Title;
@@ -284,7 +285,7 @@ class RecentChangeFactoryTest extends \PHPUnit\Framework\TestCase {
 			$this->assertArrayHasKey( 'rc_params', $actual );
 
 			$expectedParams = unserialize( $expected['rc_params'] );
-			$actualParams = unserialize( $actual['rc_params'] );
+			$actualParams = LogEntryBase::extractParams( $actual['rc_params'] );
 
 			unset( $expected['rc_params'] );
 			unset( $actual['rc_params'] );
