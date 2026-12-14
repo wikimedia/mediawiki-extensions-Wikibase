@@ -52,6 +52,7 @@ class SpecialNewPropertyTest extends SpecialNewEntityTestCase {
 			WikibaseRepo::getEntityTitleLookup(),
 			WikibaseRepo::getEditEntityFactory(),
 			WikibaseRepo::getAnonymousEditWarningBuilder(),
+			WikibaseRepo::getCaptchaFormFieldsService(),
 			WikibaseRepo::getDataTypeFactory(),
 			$this->getTermValidatorFactoryMock(),
 			WikibaseRepo::getPropertyTermsCollisionDetector(),

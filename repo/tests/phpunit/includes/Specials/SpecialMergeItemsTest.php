@@ -153,6 +153,7 @@ class SpecialMergeItemsTest extends SpecialPageTestBase {
 		);
 		$specialPage = new SpecialMergeItems(
 			WikibaseRepo::getAnonymousEditWarningBuilder( $services ),
+			WikibaseRepo::getCaptchaFormFieldsService( $services ),
 			WikibaseRepo::getEntityIdParser( $services ),
 			WikibaseRepo::getEntityNamespaceLookup( $services ),
 			$titleLookup,
@@ -177,9 +178,7 @@ class SpecialMergeItemsTest extends SpecialPageTestBase {
 				$services->getPermissionManager()
 			),
 			false,
-			WikibaseRepo::getSettings( $services ),
 			WikibaseRepo::getTokenCheckInteractor( $services ),
-			null
 		);
 
 		$linkRenderer = $this->createMock( LinkRenderer::class );

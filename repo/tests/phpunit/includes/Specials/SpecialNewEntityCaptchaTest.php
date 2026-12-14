@@ -18,6 +18,7 @@ use Wikibase\Repo\SiteLinkTargetProvider;
 use Wikibase\Repo\Specials\SpecialNewItem;
 use Wikibase\Repo\Specials\SpecialPageCopyrightView;
 use Wikibase\Repo\Validators\TermValidatorFactory;
+use Wikibase\Repo\View\CaptchaFormFieldsService;
 use Wikibase\Repo\WikibaseRepo;
 
 /**
@@ -71,14 +72,14 @@ class SpecialNewEntityCaptchaTest extends SpecialPageTestBase {
 			WikibaseRepo::getEditEntityFactory(),
 			WikibaseRepo::getSiteLinkPageNormalizer(),
 			WikibaseRepo::getAnonymousEditWarningBuilder(),
+			new CaptchaFormFieldsService( $captchaFactory ),
 			$validatorFactory,
 			WikibaseRepo::getItemTermsCollisionDetector(),
 			WikibaseRepo::getValidatorErrorLocalizer(),
 			new SiteLinkTargetProvider( new HashSiteStore(), [] ),
 			WikibaseRepo::getFallbackLabelDescriptionLookupFactory(),
 			[],
-			false,
-			$captchaFactory
+			false
 		);
 	}
 

@@ -107,6 +107,7 @@ class SpecialSetSiteLinkTest extends SpecialPageTestBase {
 			WikibaseRepo::getEntityTitleLookup(),
 			WikibaseRepo::getEditEntityFactory(),
 			WikibaseRepo::getAnonymousEditWarningBuilder(),
+			WikibaseRepo::getCaptchaFormFieldsService(),
 			WikibaseRepo::getSiteLinkPageNormalizer(),
 			$siteLinkTargetProvider,
 			$settings->getSetting( 'badgeItems' ),

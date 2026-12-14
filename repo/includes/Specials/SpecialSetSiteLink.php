@@ -3,7 +3,6 @@
 namespace Wikibase\Repo\Specials;
 
 use InvalidArgumentException;
-use MediaWiki\Extension\ConfirmEdit\Services\CaptchaFactory;
 use MediaWiki\Html\Html;
 use MediaWiki\HTMLForm\HTMLForm;
 use MediaWiki\Site\Site;
@@ -25,6 +24,7 @@ use Wikibase\Repo\EditEntity\MediaWikiEditEntityFactory;
 use Wikibase\Repo\SiteLinkPageNormalizer;
 use Wikibase\Repo\SiteLinkTargetProvider;
 use Wikibase\Repo\SummaryFormatter;
+use Wikibase\Repo\View\CaptchaFormFieldsService;
 
 /**
  * Special page for setting the sitepage of a Wikibase entity.
@@ -85,12 +85,12 @@ class SpecialSetSiteLink extends SpecialModifyEntity {
 	 * @param EntityTitleLookup $entityTitleLookup
 	 * @param MediaWikiEditEntityFactory $editEntityFactory
 	 * @param AnonymousEditWarningBuilder $anonymousEditWarningBuilder
+	 * @param CaptchaFormFieldsService $captchaFormFieldsService
 	 * @param SiteLinkPageNormalizer $siteLinkPageNormalizer
 	 * @param SiteLinkTargetProvider $siteLinkTargetProvider
 	 * @param string[] $badgeItems
 	 * @param FallbackLabelDescriptionLookupFactory $labelDescriptionLookupFactory
 	 * @param SiteLinkChangeOpFactory $siteLinkChangeOpFactory
-	 * @param CaptchaFactory|null $captchaFactory Null disables the CAPTCHA.
 	 */
 	public function __construct(
 		array $tags,
@@ -99,22 +99,22 @@ class SpecialSetSiteLink extends SpecialModifyEntity {
 		EntityTitleLookup $entityTitleLookup,
 		MediaWikiEditEntityFactory $editEntityFactory,
 		AnonymousEditWarningBuilder $anonymousEditWarningBuilder,
+		CaptchaFormFieldsService $captchaFormFieldsService,
 		SiteLinkPageNormalizer $siteLinkPageNormalizer,
 		SiteLinkTargetProvider $siteLinkTargetProvider,
 		array $badgeItems,
 		FallbackLabelDescriptionLookupFactory $labelDescriptionLookupFactory,
-		SiteLinkChangeOpFactory $siteLinkChangeOpFactory,
-		?CaptchaFactory $captchaFactory = null
+		SiteLinkChangeOpFactory $siteLinkChangeOpFactory
 	) {
 		parent::__construct(
 			'SetSiteLink',
 			$tags,
+			$captchaFormFieldsService,
 			$copyrightView,
 			$summaryFormatter,
 			$entityTitleLookup,
 			$editEntityFactory,
-			$anonymousEditWarningBuilder,
-			$captchaFactory
+			$anonymousEditWarningBuilder
 		);
 
 		$this->siteLinkPageNormalizer = $siteLinkPageNormalizer;
@@ -126,6 +126,7 @@ class SpecialSetSiteLink extends SpecialModifyEntity {
 
 	public static function factory(
 		AnonymousEditWarningBuilder $anonymousEditWarningBuilder,
+		CaptchaFormFieldsService $captchaFormFieldsService,
 		ChangeOpFactoryProvider $changeOpFactoryProvider,
 		MediaWikiEditEntityFactory $editEntityFactory,
 		EntityTitleLookup $entityTitleLookup,
@@ -133,8 +134,7 @@ class SpecialSetSiteLink extends SpecialModifyEntity {
 		SettingsArray $repoSettings,
 		SiteLinkPageNormalizer $siteLinkPageNormalizer,
 		SiteLinkTargetProvider $siteLinkTargetProvider,
-		SummaryFormatter $summaryFormatter,
-		?CaptchaFactory $captchaFactory
+		SummaryFormatter $summaryFormatter
 	): self {
 		$siteLinkChangeOpFactory = $changeOpFactoryProvider->getSiteLinkChangeOpFactory();
 
@@ -151,12 +151,12 @@ class SpecialSetSiteLink extends SpecialModifyEntity {
 			$entityTitleLookup,
 			$editEntityFactory,
 			$anonymousEditWarningBuilder,
+			$captchaFormFieldsService,
 			$siteLinkPageNormalizer,
 			$siteLinkTargetProvider,
 			$repoSettings->getSetting( 'badgeItems' ),
 			$labelDescriptionLookupFactory,
-			$siteLinkChangeOpFactory,
-			$repoSettings->getSetting( 'tmpEnableHCaptchaIntegration' ) ? $captchaFactory : null
+			$siteLinkChangeOpFactory
 		);
 	}
 

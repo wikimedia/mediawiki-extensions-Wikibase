@@ -2,7 +2,6 @@
 
 namespace Wikibase\Repo\Specials;
 
-use MediaWiki\Extension\ConfirmEdit\Services\CaptchaFactory;
 use MediaWiki\Html\Html;
 use MediaWiki\HTMLForm\HTMLForm;
 use MediaWiki\Language\LanguageNameUtils;
@@ -20,6 +19,7 @@ use Wikibase\Repo\ChangeOp\FingerprintChangeOpFactory;
 use Wikibase\Repo\EditEntity\MediaWikiEditEntityFactory;
 use Wikibase\Repo\Store\EntityPermissionChecker;
 use Wikibase\Repo\SummaryFormatter;
+use Wikibase\Repo\View\CaptchaFormFieldsService;
 
 /**
  * Abstract special page for setting a value of a Wikibase entity.
@@ -75,20 +75,20 @@ abstract class SpecialModifyTerm extends SpecialModifyEntity {
 		EntityTitleLookup $entityTitleLookup,
 		MediaWikiEditEntityFactory $editEntityFactory,
 		AnonymousEditWarningBuilder $anonymousEditWarningBuilder,
+		CaptchaFormFieldsService $captchaFormFieldsService,
 		EntityPermissionChecker $permissionChecker,
 		ContentLanguages $termsLanguages,
-		LanguageNameUtils $languageNameUtils,
-		?CaptchaFactory $captchaFactory = null
+		LanguageNameUtils $languageNameUtils
 	) {
 		parent::__construct(
 			$title,
 			$tags,
+			$captchaFormFieldsService,
 			$copyrightView,
 			$summaryFormatter,
 			$entityTitleLookup,
 			$editEntityFactory,
-			$anonymousEditWarningBuilder,
-			$captchaFactory
+			$anonymousEditWarningBuilder
 		);
 
 		$this->termChangeOpFactory = $changeOpFactoryProvider->getFingerprintChangeOpFactory();

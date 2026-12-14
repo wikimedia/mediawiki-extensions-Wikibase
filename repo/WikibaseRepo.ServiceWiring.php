@@ -242,6 +242,7 @@ use Wikibase\Repo\Validators\SnakValidator;
 use Wikibase\Repo\Validators\TermValidatorFactory;
 use Wikibase\Repo\Validators\ValidatorErrorLocalizer;
 use Wikibase\Repo\ValueParserFactory;
+use Wikibase\Repo\View\CaptchaFormFieldsService;
 use Wikibase\Repo\View\RepoSpecialPageLinker;
 use Wikibase\Repo\View\ScopedTypeaheadSearchConfig;
 use Wikibase\Repo\View\WikibaseHtmlSnakFormatterFactory;
@@ -362,6 +363,17 @@ return [
 			new MediaWikiPageNameNormalizer( $services->getHttpRequestFactory() ),
 			new HashBagOStuff()
 		);
+	},
+
+	'WikibaseRepo.CaptchaFormFieldsService' => function (
+		MediaWikiServices $services
+	): CaptchaFormFieldsService {
+		$captchaFactory = null;
+		if ( WikibaseRepo::getSettings( $services )->getSetting( 'tmpEnableHCaptchaIntegration' ) &&
+			$services->hasService( 'ConfirmEditCaptchaFactory' ) ) {
+			$captchaFactory = $services->getService( 'ConfirmEditCaptchaFactory' );
+		}
+		return new CaptchaFormFieldsService( $captchaFactory );
 	},
 
 	'WikibaseRepo.ChangeHolder' => function ( MediaWikiServices $services ): ChangeHolder {

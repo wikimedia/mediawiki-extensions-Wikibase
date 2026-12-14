@@ -130,6 +130,7 @@ use Wikibase\Repo\Store\TermsCollisionDetectorFactory;
 use Wikibase\Repo\Validators\EntityConstraintProvider;
 use Wikibase\Repo\Validators\TermValidatorFactory;
 use Wikibase\Repo\Validators\ValidatorErrorLocalizer;
+use Wikibase\Repo\View\CaptchaFormFieldsService;
 use Wikibase\Repo\View\ScopedTypeaheadSearchConfig;
 use Wikibase\View\EntityIdFormatterFactory;
 use Wikibase\View\LanguageDirectionalityLookup;
@@ -1137,6 +1138,12 @@ class WikibaseRepo {
 		?ContainerInterface $services = null
 	): TermFallbackCacheEntityStoreWatcher {
 		return ( $services ?: MediaWikiServices::getInstance() )->get( 'WikibaseRepo.TermFallbackCacheEntityStoreWatcher' );
+	}
+
+	public static function getCaptchaFormFieldsService(
+		?ContainerInterface $services = null
+	): CaptchaFormFieldsService {
+		return ( $services ?: MediaWikiServices::getInstance() )->get( 'WikibaseRepo.CaptchaFormFieldsService' );
 	}
 
 }
