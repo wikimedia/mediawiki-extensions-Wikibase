@@ -2,6 +2,7 @@
 
 namespace Wikibase\Client\Hooks;
 
+use MediaWiki\Html\Html;
 use MediaWiki\Parser\Parser;
 use Wikibase\Client\Store\DescriptionLookup;
 
@@ -12,6 +13,8 @@ use Wikibase\Client\Store\DescriptionLookup;
  */
 class ShortDescHandler {
 
+	public const SHORTDESC_PROP_NAME = 'mw:PageProp/wikibase-shortdesc';
+
 	/**
 	 * Parser function callback
 	 *
@@ -19,12 +22,41 @@ class ShortDescHandler {
 	 * @param string $shortDesc Short description of the current page, as plain text.
 	 * @param string $controlArg An extra argument to control behavior (such as 'noreplace').
 	 *
-	 * @return string
+	 * @return string|array
 	 */
 	public static function handle( Parser $parser, $shortDesc, $controlArg = '' ) {
 		$handler = self::factory();
-		$handler->doHandle( $parser, $shortDesc, $controlArg );
-		return '';
+
+		$noReplace = $handler->parseNoReplace( $parser, $controlArg );
+
+		// T326898#8654683 the empty string is a valid value, indicating
+		// that the short description should be suppressed, but distinguish
+		// this from a short description containing junk that happens to be
+		// removed during sanitization.  ie '<b></b>' is not valid, even
+		// though it sanitizes to '' which is valid.
+		if ( $shortDesc !== '' ) {
+			$shortDesc = $handler->sanitize( $shortDesc );
+			if ( $shortDesc === '' || !$handler->isValid( $shortDesc ) ) {
+				return ''; // invalid
+			}
+		}
+
+		if ( $parser->getOptions()->getUseParsoid() ) {
+			$value = json_encode( [
+				"description" => $shortDesc,
+				"noreplace" => $noReplace,
+			] );
+			$propname = self::SHORTDESC_PROP_NAME;
+			return ( [
+				Html::element( 'meta', [
+					'property' => $propname,
+					'content' => $value,
+				] ),
+				'isHTML' => true ] );
+		} else {
+			$handler->legacyHandle( $parser, $shortDesc, $noReplace );
+			return '';
+		}
 	}
 
 	/**
@@ -82,28 +114,15 @@ class ShortDescHandler {
 	 *
 	 * @param Parser $parser
 	 * @param string $shortDesc Short description of the current page, as plain text.
-	 * @param string $controlArg An extra argument to control behavior (such as 'noreplace').
+	 * @param bool $noReplace whether the arguments ask for a noReplace behaviour
 	 *
 	 * @return void
 	 */
-	public function doHandle( Parser $parser, $shortDesc, $controlArg ) {
-		$noReplace = $this->parseNoReplace( $parser, $controlArg );
+	public function legacyHandle( Parser $parser, $shortDesc, $noReplace ) {
 		$out = $parser->getOutput();
 
 		if ( $out->getPageProperty( DescriptionLookup::LOCAL_PROPERTY_NAME ) !== null && $noReplace ) {
 			return;
-		}
-
-		// T326898#8654683 the empty string is a valid value, indicating
-		// that the short description should be suppressed, but distinguish
-		// this from a short description containing junk that happens to be
-		// removed during sanitization.  ie '<b></b>' is not valid, even
-		// though it sanitizes to '' which is valid.
-		if ( $shortDesc !== '' ) {
-			$shortDesc = $this->sanitize( $shortDesc );
-			if ( $shortDesc === '' || !$this->isValid( $shortDesc ) ) {
-				return; // invalid
-			}
 		}
 		$out->setUnsortedPageProperty( DescriptionLookup::LOCAL_PROPERTY_NAME, $shortDesc );
 	}
