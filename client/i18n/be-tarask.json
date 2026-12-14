@@ -115,5 +115,7 @@
 	"wikibase-client-data-bridge-error-reload-page": "Пераладаваць старонку",
 	"wikibase-client-data-bridge-error-go-back": "Вярнуцца",
 	"wikibase-client-data-bridge-saving-error-assertuser-heading": "Вы не ўвайшлі ў сыстэму",
-	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Працягнуць рэдагаваньне"
+	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Працягнуць рэдагаваньне",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-label": "Зьмены моўных спасылак зь іншых вікі",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-description": "Рэдагаваньні, якія дадаюць, выдаляюць ці зьмяняюць злучэньне старонкі з іншамоўнымі вікі"
 }

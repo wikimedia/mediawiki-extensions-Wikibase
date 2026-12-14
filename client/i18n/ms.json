@@ -82,5 +82,7 @@
 	"wikibase-sitelinks-link-columnheading": "Laman terpaut",
 	"notification-header-page-connection": "Laman <strong>$3</strong> telah {{GENDER:$2|disambungkan}} ke {{PLURAL:$4|-1=sebuah item {{WBREPONAME}}|item {{WBREPONAME}} $4}}, yang merupakan tempat data yang berkaitan dengan topik itu boleh dikumpulkan.",
 	"connected-redirect-category": "Lencongan yang bersambung ke butir {{WBREPONAME}}",
-	"wikibase-client-data-bridge-error-reload-page": "Muat semula laman"
+	"wikibase-client-data-bridge-error-reload-page": "Muat semula laman",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-label": "Perubahan pautan bahasa daripada wiki lain",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-description": "Suntingan yang menambah, membuang, atau mengubah pautan laman ke wiki bahasa lain"
 }
