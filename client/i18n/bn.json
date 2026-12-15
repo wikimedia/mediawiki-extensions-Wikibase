@@ -136,5 +136,6 @@
 	"wikibase-client-data-bridge-saving-error-assertuser-publish": "প্রবেশ ছাড়াই প্রকাশ করুন",
 	"wikibase-client-data-bridge-saving-error-assertuser-save": "প্রবেশ ছাড়াই সংরক্ষণ করুন",
 	"wikibase-client-data-bridge-saving-error-assertuser-login": "প্রবেশ করুন (একটি নতুন ট্যাব খুলবে)",
-	"wikibase-client-data-bridge-saving-error-assertuser-editing": "সম্পাদনা অব্যাহত রাখুন"
+	"wikibase-client-data-bridge-saving-error-assertuser-editing": "সম্পাদনা অব্যাহত রাখুন",
+	"wikibase-rc-hide-wikibase-othersitelinks": "উইকিউপাত্তে অন্যান্য সাইটসংযোগের পরিবর্তনগুলো $1"
 }
