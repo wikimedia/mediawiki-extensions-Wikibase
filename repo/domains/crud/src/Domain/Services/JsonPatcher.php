@@ -19,6 +19,6 @@ interface JsonPatcher {
 	 * @throws PatchPathException if a path target provided in the patch does not exist
 	 * @throws PatchTestConditionFailedException if a "test" op in the patch fails
 	 */
-	public function patch( array $target, array $patch );
+	public function patch( array $target, array $patch ): mixed;
 
 }

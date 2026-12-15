@@ -10,15 +10,9 @@ class PropertyIdMismatchException extends SerializationException {
 	private string $propertyIdKey;
 	private string $path;
 
-	/** @var mixed */
-	private $propertyIdValue;
+	private mixed $propertyIdValue;
 
-	/**
-	 * @param string $propertyIdKey
-	 * @param mixed $propertyIdValue
-	 * @param string $path
-	 */
-	public function __construct( string $propertyIdKey, $propertyIdValue, string $path ) {
+	public function __construct( string $propertyIdKey, mixed $propertyIdValue, string $path ) {
 		parent::__construct();
 		$this->propertyIdKey = $propertyIdKey;
 		$this->propertyIdValue = $propertyIdValue;
@@ -29,10 +23,7 @@ class PropertyIdMismatchException extends SerializationException {
 		return $this->propertyIdKey;
 	}
 
-	/**
-	 * @return mixed
-	 */
-	public function getPropertyIdValue() {
+	public function getPropertyIdValue(): mixed {
 		return $this->propertyIdValue;
 	}
 

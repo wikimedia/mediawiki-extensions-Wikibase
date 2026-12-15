@@ -10,11 +10,7 @@ use Wikibase\DataModel\Term\TermList;
  */
 trait ModifiedLanguageCodes {
 
-	/**
-	 * @param TermList|AliasGroupList $original
-	 * @param TermList|AliasGroupList $modified
-	 */
-	private function getModifiedLanguageCodes( $original, $modified ): array {
+	private function getModifiedLanguageCodes( TermList|AliasGroupList $original, TermList|AliasGroupList $modified ): array {
 		$original = iterator_to_array( $original );
 		$modified = iterator_to_array( $modified );
 		$modifiedLanguages = [];

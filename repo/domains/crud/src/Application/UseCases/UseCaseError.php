@@ -144,12 +144,7 @@ class UseCaseError extends UseCaseException {
 		return new self( self::INVALID_VALUE, "Invalid value at '$path'", [ self::CONTEXT_PATH => $path ] );
 	}
 
-	/**
-	 * @param string $path
-	 * @param mixed $value
-	 * @return self
-	 */
-	public static function newPatchResultInvalidValue( string $path, $value ): self {
+	public static function newPatchResultInvalidValue( string $path, mixed $value ): self {
 		return new self(
 			self::PATCH_RESULT_INVALID_VALUE,
 			'Invalid value in patch result',

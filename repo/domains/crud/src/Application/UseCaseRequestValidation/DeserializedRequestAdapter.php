@@ -219,10 +219,7 @@ class DeserializedRequestAdapter implements
 		return $this->getRequestField( ItemSerializationRequest::class );
 	}
 
-	/**
-	 * @return mixed
-	 */
-	private function getRequestField( string $field ) {
+	private function getRequestField( string $field ): mixed {
 		if ( !array_key_exists( $field, $this->deserializedRequest ) ) {
 			throw new LogicException( "'$field' is not part of the request" );
 		}

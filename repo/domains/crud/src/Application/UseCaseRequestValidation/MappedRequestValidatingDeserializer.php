@@ -20,9 +20,8 @@ class MappedRequestValidatingDeserializer {
 
 	/**
 	 * @throws UseCaseError
-	 * @return mixed
 	 */
-	public function validateAndDeserialize( UseCaseRequest $request ) {
+	public function validateAndDeserialize( UseCaseRequest $request ): mixed {
 		return ( $this->mapRequest )( $request );
 	}
 

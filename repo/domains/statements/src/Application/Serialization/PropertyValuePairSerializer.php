@@ -30,10 +30,7 @@ class PropertyValuePairSerializer {
 		return $serialization;
 	}
 
-	/**
-	 * @return mixed
-	 */
-	private function serializeValueContent( DataValue $value ) {
+	private function serializeValueContent( DataValue $value ): mixed {
 		$content = $value->getArrayValue();
 		switch ( $value->getType() ) {
 			case 'wikibase-entityid':

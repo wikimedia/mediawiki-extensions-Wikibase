@@ -56,11 +56,8 @@ class PatchedPropertyDescriptionsValidatorTest extends TestCase {
 
 	/**
 	 * @dataProvider invalidDescriptionsProvider
-	 *
-	 * @param mixed $serialization
-	 * @param UseCaseError $expectedError
 	 */
-	public function testWithInvalidDescriptions( $serialization, UseCaseError $expectedError ): void {
+	public function testWithInvalidDescriptions( mixed $serialization, UseCaseError $expectedError ): void {
 		try {
 			$this->newValidator()->validateAndDeserialize(
 				new TermList(),

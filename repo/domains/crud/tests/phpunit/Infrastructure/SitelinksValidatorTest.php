@@ -67,9 +67,8 @@ class SitelinksValidatorTest extends TestCase {
 
 	/**
 	 * @dataProvider invalidSiteIdProvider
-	 * @param string|int $site
 	 */
-	public function testGivenInvalidSiteId_returnsValidationError( $site ): void {
+	public function testGivenInvalidSiteId_returnsValidationError( string|int $site ): void {
 		$error = $this->newValidator()->validate( 'Q123', [
 			$site => [ 'title' => 'Whatever' ],
 		] );

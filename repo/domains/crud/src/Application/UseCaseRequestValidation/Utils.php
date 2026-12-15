@@ -10,13 +10,9 @@ use LogicException;
 class Utils {
 
 	/**
-	 * @param mixed $value
-	 * @param array $serialization
-	 *
-	 * @return int
 	 * @throws LogicException if $value is not found in $serialization
 	 */
-	public static function getIndexOfValueInSerialization( $value, array $serialization ): int {
+	public static function getIndexOfValueInSerialization( mixed $value, array $serialization ): int {
 		$index = array_search( $value, $serialization );
 		if ( !is_int( $index ) ) {
 			throw new LogicException( 'Could not find value in serialization' );

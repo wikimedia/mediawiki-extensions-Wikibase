@@ -19,7 +19,7 @@ class JsonDiffJsonPatcher implements JsonPatcher {
 	/**
 	 * @inheritDoc
 	 */
-	public function patch( array $target, array $patch ) {
+	public function patch( array $target, array $patch ): mixed {
 		try {
 			$patchDocument = JsonPatch::import( $patch );
 		} catch ( Exception ) {
@@ -44,12 +44,7 @@ class JsonDiffJsonPatcher implements JsonPatcher {
 		return self::convertObjectsToArray( $target );
 	}
 
-	/**
-	 * @param mixed $serialization
-	 *
-	 * @return mixed
-	 */
-	private static function convertObjectsToArray( $serialization ) {
+	private static function convertObjectsToArray( mixed $serialization ): mixed {
 		if ( !( is_object( $serialization ) || is_array( $serialization ) ) ) {
 			return $serialization;
 		}

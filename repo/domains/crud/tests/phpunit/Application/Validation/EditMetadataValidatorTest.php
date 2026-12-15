@@ -49,11 +49,8 @@ class EditMetadataValidatorTest extends TestCase {
 
 	/**
 	 * @dataProvider invalidEditTagsProvider
-	 *
-	 * @param array $tags
-	 * @param mixed $invalidTag
 	 */
-	public function testValidateInvalidEditTags( array $tags, $invalidTag ): void {
+	public function testValidateInvalidEditTags( array $tags, mixed $invalidTag ): void {
 		$result = $this->newEditMetadataValidator()->validateEditTags( $tags );
 
 		$this->assertInstanceOf( ValidationError::class, $result );

@@ -49,7 +49,7 @@
 		"php-parallel-lint/php-parallel-lint": "1.4.0",
 		"phpat/phpat": "^0.12.4",
 		"phpstan/phpstan": "^2.1",
-		"slevomat/coding-standard": "^6.4"
+		"slevomat/coding-standard": "^8.22.1"
 	},
 	"suggest": {
 		"ext-calendar": "Needed for dumpRdf script"

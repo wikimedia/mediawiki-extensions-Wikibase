@@ -14,10 +14,8 @@ trait UpdateExceptionHandler {
 
 	/**
 	 * @throws UseCaseError
-	 *
-	 * @return mixed
 	 */
-	public function executeWithExceptionHandling( callable $callback ) {
+	public function executeWithExceptionHandling( callable $callback ): mixed {
 		try {
 			return $callback();
 		} catch ( ResourceTooLargeException $e ) {

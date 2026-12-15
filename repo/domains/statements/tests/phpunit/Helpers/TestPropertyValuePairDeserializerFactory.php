@@ -24,11 +24,7 @@ class TestPropertyValuePairDeserializerFactory {
 		$this->dataTypeLookup = new InMemoryDataTypeLookup();
 	}
 
-	/**
-	 * @param PropertyId|string $propertyId
-	 * @param string $dataTypeId
-	 */
-	public function setDataTypeForProperty( $propertyId, string $dataTypeId ): void {
+	public function setDataTypeForProperty( PropertyId|string $propertyId, string $dataTypeId ): void {
 		if ( !$propertyId instanceof PropertyId ) {
 			$propertyId = new NumericPropertyId( $propertyId );
 		}

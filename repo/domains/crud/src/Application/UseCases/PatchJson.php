@@ -18,10 +18,7 @@ class PatchJson {
 		$this->patcher = $patcher;
 	}
 
-	/**
-	 * @return mixed
-	 */
-	public function execute( array $serialization, array $patch ) {
+	public function execute( array $serialization, array $patch ): mixed {
 		try {
 			return $this->patcher->patch( $serialization, $patch );
 		} catch ( PatchPathException $e ) {
