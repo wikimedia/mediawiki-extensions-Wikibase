@@ -8,7 +8,8 @@
 			"Tacsipacsi",
 			"Tgr",
 			"Wolf Rex",
-			"Urbalazs"
+			"Urbalazs",
+			"Koko1998"
 		]
 	},
 	"specialpages-group-wikibase": "Wikibase",
@@ -24,7 +25,7 @@
 	"wikibase-error-ui-no-external-page": "„$2” lap nem található a(z) „$1” wikin.",
 	"wikibase-error-ui-edit-conflict": "Ugyanezt az értéket szerkesztették közben, így szerkesztési ütközés történt. Kérlek, töltsd újra a lapot.",
 	"wikibase-language-fallback-transliteration-hint": "$1 (átírva)",
-	"wikibase-language-name-for-terms-mul": "alapértelmezett értékek (mul)",
+	"wikibase-language-name-for-terms-mul": "alapértelmezett minden nyelvhez",
 	"wikibase-quantitydetails-amount": "Mennyiség",
 	"wikibase-quantitydetails-upperbound": "Alsó határ",
 	"wikibase-quantitydetails-lowerbound": "Felső határ",
