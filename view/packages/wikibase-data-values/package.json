@@ -30,7 +30,7 @@
 	},
 	"license": "GPL-2.0+",
 	"dependencies": {
-		"jquery": "^3.2.1"
+		"jquery": "3.7.1"
 	},
 	"devDependencies": {
 		"eslint": "^6.7.2",
