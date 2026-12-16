@@ -29,11 +29,9 @@ class PatchedItemAliasesValidator {
 	}
 
 	/**
-	 * @param mixed $serialization
-	 *
 	 * @throws UseCaseError
 	 */
-	public function validateAndDeserialize( $serialization ): AliasGroupList {
+	public function validateAndDeserialize( mixed $serialization ): AliasGroupList {
 		if ( !is_array( $serialization ) || ( array_is_list( $serialization ) && count( $serialization ) > 0 ) ) {
 			throw UseCaseError::newPatchResultInvalidValue( '', $serialization );
 		}

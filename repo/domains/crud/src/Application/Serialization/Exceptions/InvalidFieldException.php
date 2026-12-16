@@ -11,17 +11,9 @@ class InvalidFieldException extends SerializationException {
 	private string $field;
 	private string $path;
 
-	/** @var mixed */
-	private $value;
+	private mixed $value;
 
-	/**
-	 * @param string $field
-	 * @param mixed $value
-	 * @param string $path
-	 * @param string $message
-	 * @param Throwable|null $previous
-	 */
-	public function __construct( string $field, $value, string $path = '', string $message = '', ?Throwable $previous = null ) {
+	public function __construct( string $field, mixed $value, string $path = '', string $message = '', ?Throwable $previous = null ) {
 		$this->field = $field;
 		$this->value = $value;
 		$this->path = $path;
@@ -33,10 +25,7 @@ class InvalidFieldException extends SerializationException {
 		return $this->field;
 	}
 
-	/**
-	 * @return mixed
-	 */
-	public function getValue() {
+	public function getValue(): mixed {
 		return $this->value;
 	}
 

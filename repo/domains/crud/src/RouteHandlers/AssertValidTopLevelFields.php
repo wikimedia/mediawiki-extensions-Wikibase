@@ -27,13 +27,9 @@ trait AssertValidTopLevelFields {
 	}
 
 	/**
-	 * @param string $type
-	 * @param string $fieldName
-	 * @param mixed $value
-	 *
 	 * @throws HttpException
 	 */
-	private function assertType( string $type, string $fieldName, $value ): void {
+	private function assertType( string $type, string $fieldName, mixed $value ): void {
 		try {
 			Assert::parameterType( $type, $value, '$field' );
 		} catch ( InvalidArgumentException ) {

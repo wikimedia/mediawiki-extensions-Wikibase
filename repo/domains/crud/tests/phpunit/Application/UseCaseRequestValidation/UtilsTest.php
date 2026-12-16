@@ -19,12 +19,8 @@ class UtilsTest extends TestCase {
 
 	/**
 	 * @dataProvider successProvider
-	 *
-	 * @param mixed $value
-	 * @param array $serialization
-	 * @param int $index
 	 */
-	public function testGetIndexOfValueInSerialization_returnsIndex( $value, array $serialization, int $index ): void {
+	public function testGetIndexOfValueInSerialization_returnsIndex( mixed $value, array $serialization, int $index ): void {
 		$this->assertSame( $index, Utils::getIndexOfValueInSerialization( $value, $serialization ) );
 	}
 
@@ -56,11 +52,8 @@ class UtilsTest extends TestCase {
 
 	/**
 	 * @dataProvider failureProvider
-	 *
-	 * @param mixed $value
-	 * @param array $serialization
 	 */
-	public function testGivenValueNotInSerialization_throwsLogicException( $value, array $serialization ): void {
+	public function testGivenValueNotInSerialization_throwsLogicException( mixed $value, array $serialization ): void {
 		$this->expectException( LogicException::class );
 		Utils::getIndexOfValueInSerialization( $value, $serialization );
 	}

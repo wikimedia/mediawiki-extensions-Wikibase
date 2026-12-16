@@ -96,12 +96,8 @@ class PropertyPartsBuilderTest extends TestCase {
 
 	/**
 	 * @dataProvider provideNonRequiredFields
-	 *
-	 * @param string $field
-	 * @param string $setterFunction
-	 * @param mixed $param
 	 */
-	public function testNonRequiredField( string $field, string $setterFunction, $param ): void {
+	public function testNonRequiredField( string $field, string $setterFunction, mixed $param ): void {
 		$builder = $this->newBuilderWithSomeId( [] );
 
 		$this->expectException( LogicException::class );

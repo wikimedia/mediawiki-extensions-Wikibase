@@ -40,11 +40,8 @@ class PatchedStatementValidatorTest extends TestCase {
 
 	/**
 	 * @dataProvider invalidStatementsTypeProvider
-	 *
-	 * @param UseCaseError $expectedError
-	 * @param mixed $serialization
 	 */
-	public function testWithInvalidStatementsType( UseCaseError $expectedError, $serialization ): void {
+	public function testWithInvalidStatementsType( UseCaseError $expectedError, mixed $serialization ): void {
 		$statementValidator = $this->createMock( StatementValidator::class );
 
 		try {

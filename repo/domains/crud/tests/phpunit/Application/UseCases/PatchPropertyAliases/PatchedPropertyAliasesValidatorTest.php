@@ -53,11 +53,8 @@ class PatchedPropertyAliasesValidatorTest extends TestCase {
 
 	/**
 	 * @dataProvider invalidAliasesProvider
-	 *
-	 * @param UseCaseError $expectedError
-	 * @param mixed $serialization
 	 */
-	public function testWithInvalidAliases( UseCaseError $expectedError, $serialization ): void {
+	public function testWithInvalidAliases( UseCaseError $expectedError, mixed $serialization ): void {
 		try {
 			$this->newValidator()->validateAndDeserialize( $serialization );
 			$this->fail( 'expected exception was not thrown' );

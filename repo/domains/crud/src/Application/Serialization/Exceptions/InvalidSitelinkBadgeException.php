@@ -9,24 +9,15 @@ use Throwable;
  */
 class InvalidSitelinkBadgeException extends SerializationException {
 
-	/** @var mixed */
-	private $value;
+	private mixed $value;
 
-	/**
-	 * @param mixed $value
-	 * @param string $message
-	 * @param Throwable|null $previous
-	 */
-	public function __construct( $value, string $message = '', ?Throwable $previous = null ) {
+	public function __construct( mixed $value, string $message = '', ?Throwable $previous = null ) {
 		$this->value = $value;
 
 		parent::__construct( $message, 0, $previous );
 	}
 
-	/**
-	 * @return mixed
-	 */
-	public function getValue() {
+	public function getValue(): mixed {
 		return $this->value;
 	}
 

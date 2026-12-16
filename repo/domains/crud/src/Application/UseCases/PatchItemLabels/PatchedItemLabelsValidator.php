@@ -26,17 +26,12 @@ class PatchedItemLabelsValidator {
 	}
 
 	/**
-	 * @param TermList $originalLabels
-	 * @param TermList $originalDescriptions
-	 * @param mixed $labelsSerialization
-	 *
 	 * @throws UseCaseError
-	 * @return TermList
 	 */
 	public function validateAndDeserialize(
 		TermList $originalLabels,
 		TermList $originalDescriptions,
-		$labelsSerialization
+		mixed $labelsSerialization
 	): TermList {
 		if ( !is_array( $labelsSerialization ) ) {
 			throw UseCaseError::newPatchResultInvalidValue( '', $labelsSerialization );
@@ -64,10 +59,7 @@ class PatchedItemLabelsValidator {
 		) );
 	}
 
-	/**
-	 * @return never
-	 */
-	private function throwUseCaseError( ValidationError $validationError ): void {
+	private function throwUseCaseError( ValidationError $validationError ): never {
 		$context = $validationError->getContext();
 		switch ( $validationError->getCode() ) {
 			case LanguageCodeValidator::CODE_INVALID_LANGUAGE_CODE:

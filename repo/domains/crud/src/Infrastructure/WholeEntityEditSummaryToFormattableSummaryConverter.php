@@ -61,13 +61,7 @@ class WholeEntityEditSummaryToFormattableSummaryConverter {
 		return new Summary( 'wbeditentity', $actionName, null, $commentArgs );
 	}
 
-	/**
-	 * @param Item|Property $originalEntity
-	 * @param Item|Property $patchedEntity
-	 *
-	 * @return array
-	 */
-	private function modifiedLanguageCodes( $originalEntity, $patchedEntity ): array {
+	private function modifiedLanguageCodes( Item|Property $originalEntity, Item|Property $patchedEntity ): array {
 		$modifiedLanguageCodes = array_unique(
 			array_merge(
 				$this->getModifiedLanguageCodes( $originalEntity->getLabels(), $patchedEntity->getLabels() ),

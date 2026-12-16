@@ -19,11 +19,9 @@ class PatchedStatementValidator {
 	}
 
 	/**
-	 * @param mixed $patchedStatement
-	 *
 	 * @throws UseCaseError
 	 */
-	public function validateAndDeserializeStatement( $patchedStatement ): Statement {
+	public function validateAndDeserializeStatement( mixed $patchedStatement ): Statement {
 		if (
 			!is_array( $patchedStatement ) || ( count( $patchedStatement ) && array_is_list( $patchedStatement ) ) ) {
 			throw UseCaseError::newPatchResultInvalidValue( '', $patchedStatement );

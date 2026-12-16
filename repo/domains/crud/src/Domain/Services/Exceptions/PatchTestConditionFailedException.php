@@ -10,15 +10,9 @@ use Exception;
 class PatchTestConditionFailedException extends Exception {
 
 	private array $operation;
-	/** @var mixed */
-	private $actualValue;
+	private mixed $actualValue;
 
-	/**
-	 * @param string $message
-	 * @param array $operation
-	 * @param mixed $actualValue
-	 */
-	public function __construct( string $message, array $operation, $actualValue ) {
+	public function __construct( string $message, array $operation, mixed $actualValue ) {
 		parent::__construct( $message );
 		$this->operation = $operation;
 		$this->actualValue = $actualValue;
@@ -28,10 +22,7 @@ class PatchTestConditionFailedException extends Exception {
 		return $this->operation;
 	}
 
-	/**
-	 * @return mixed
-	 */
-	public function getActualValue() {
+	public function getActualValue(): mixed {
 		return $this->actualValue;
 	}
 

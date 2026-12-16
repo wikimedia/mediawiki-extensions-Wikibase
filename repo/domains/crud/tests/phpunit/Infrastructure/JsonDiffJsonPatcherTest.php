@@ -20,12 +20,8 @@ class JsonDiffJsonPatcherTest extends TestCase {
 
 	/**
 	 * @dataProvider validPatchProvider
-	 *
-	 * @param array $target
-	 * @param array $patch
-	 * @param mixed $expected
 	 */
-	public function testPatch( array $target, array $patch, $expected ): void {
+	public function testPatch( array $target, array $patch, mixed $expected ): void {
 		$result = ( new JsonDiffJsonPatcher() )->patch( $target, $patch );
 
 		$this->assertSame( $expected, $result );
