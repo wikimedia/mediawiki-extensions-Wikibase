@@ -13,6 +13,7 @@ use Wikibase\DataModel\Term\LabelsProvider;
 use Wikibase\Repo\Actions\EditEntityAction;
 use Wikibase\Repo\Actions\SubmitEntityAction;
 use Wikibase\Repo\Content\EntityContent;
+use Wikibase\Repo\Tests\Specials\CaptchaTestHelperProxyTrait;
 use Wikibase\Repo\WikibaseRepo;
 
 /**
@@ -32,14 +33,22 @@ use Wikibase\Repo\WikibaseRepo;
 class EditEntityActionTest extends ActionTestCase {
 
 	use TempUserTestTrait;
+	use CaptchaTestHelperProxyTrait;
 
 	protected function setUp(): void {
 		parent::setUp();
 
 		// Remove handlers for the "OutputPageParserOutput" hook
 		$this->clearHook( 'OutputPageParserOutput' );
+		// Most tests are not captcha-enabled. Disable the edit trigger for them in case ConfirmEdit is loaded
+		$this->overrideConfigValues( [
+			'CaptchaTriggers' => [
+				'edit' => false,
+			],
+		] );
 
 		// Install EditFilterMergedContent hook blocking any edits to "Oslo"@en
+		// Add this to the hook handlers (instead of replacing) so that ConfirmEdit / captcha also gets triggered
 		$method = __METHOD__;
 		$this->setTemporaryHook(
 			'EditFilterMergedContent',
@@ -57,7 +66,8 @@ class EditEntityActionTest extends ActionTestCase {
 					}
 				}
 				return true;
-			}
+			},
+			false
 		);
 	}
 
@@ -111,6 +121,7 @@ class EditEntityActionTest extends ActionTestCase {
 			'Berlin', // handle
 			[], // params
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/id="[^"]*\bwb-item\b[^"]*"/', // htmlPattern: should show an item
 		];
@@ -120,6 +131,7 @@ class EditEntityActionTest extends ActionTestCase {
 			'Berlin', // handle
 			[], // params
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/id="[^"]*\bwb-item\b[^"]*"/', // htmlPattern: should show an item
 		];
@@ -132,8 +144,25 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => 0, // current revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/undo-success/', // htmlPattern: should be a success
+			[ // expectedProps
+				'moduleStyles' => [ 'wikibase.alltargets' ],
+			],
+		];
+
+		// -- show undo form -----------------------------------
+		yield 'undo form with legal undo, hcaptcha enabled' => [
+			'edit', // action
+			'Berlin', // handle
+			[ // params
+				'undo' => 0, // current revision
+			],
+			false, // post
+			true, // enable hcaptcha
+			null, // user
+			'/undo-success.*id="h-captcha"/ms', // htmlPattern: should be a success and contain h-captcha
 			[ // expectedProps
 				'moduleStyles' => [ 'wikibase.alltargets' ],
 			],
@@ -147,6 +176,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => -1, // previous revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/undo-success/', // htmlPattern: should be a success
 			[ // expectedProps
@@ -162,6 +192,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => -1, // previous revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-samerev/', // htmlPattern: should contain error
 		];
@@ -173,6 +204,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => -1, // previous revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/undo-success/', // htmlPattern: should be a success
 			[ // expectedProps
@@ -187,6 +219,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => -2, // first revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-firstrev/', // htmlPattern: should contain error
 		];
@@ -198,6 +231,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => 0, // current revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-samerev/', // htmlPattern: should contain error
 		];
@@ -210,6 +244,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'restore' => -1, // previous revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/class="diff/', // htmlPattern: should be a success and contain a diff (undo-success is not shown for restore)
 			[ // expectedProps
@@ -224,6 +259,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'restore' => 0, // current revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-samerev/', // htmlPattern: should contain error
 		];
@@ -236,6 +272,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => 12345678, // bad revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/undo-norev/', // htmlPattern: should contain error
 		];
@@ -248,6 +285,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => 12345678, // bad revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/undo-norev/', // htmlPattern: should contain error
 		];
@@ -259,6 +297,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => 12345678, // bad revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/undo-norev/', // htmlPattern: should contain error
 		];
@@ -270,6 +309,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'restore' => 12345678, // bad revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/undo-norev/', // htmlPattern: should contain error
 		];
@@ -282,6 +322,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'restore' => [ 'London', 0 ], // ok revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/missing-article/', // htmlPattern: should contain error
 		];
@@ -293,6 +334,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => [ 'London', 0 ], // wrong page
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-badpage/', // htmlPattern: should contain error
 		];
@@ -304,6 +346,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => [ 'London', -1 ], // wrong page
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-badpage/', // htmlPattern: should contain error
 		];
@@ -315,6 +358,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'restore' => [ 'London', -1 ], // wrong page
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-badpage/', // htmlPattern: should contain error
 		];
@@ -327,6 +371,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => 0, // current revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/undo-success/', // htmlPattern: should be a success
 			[ // expectedProps
@@ -342,6 +387,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => -4, // earlier revision where label was "London"
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/undo-success.*London<\/ins>/s', // htmlPattern: should be a success and add London (/s = PCRE_DOTALL)
 		];
@@ -353,6 +399,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => 0, // current revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/undo-success.*USA<\/del>/s', // htmlPattern: should be a success and remove German description (/s = PCRE_DOTALL)
 			[ // expectedProps
@@ -368,6 +415,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => -4, // earlier revision identical to previous revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/undo-success.*USA<\/del>/s', // htmlPattern: should be a success and remove German description (/s = PCRE_DOTALL)
 		];
@@ -381,6 +429,7 @@ class EditEntityActionTest extends ActionTestCase {
 			  'undoafter' => -2, // redirect revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/undo-success.*USA<\/del>/s', // htmlPattern: should be a success and remove German description (/s = PCRE_DOTALL)
 		];
@@ -392,6 +441,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => -1, // previous revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-redirect-latestredirect/', // htmlPattern: should contain error
 		];
@@ -404,6 +454,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => -4, // earlier revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-redirect-latestredirect/', // htmlPattern: should contain error
 		];
@@ -415,6 +466,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => -2, // revision that edited redirect target
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-redirect-latestnoredirect/', // htmlPattern: should contain error
 		];
@@ -427,6 +479,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => -4, // non-redirect revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-redirect-latestnoredirect/', // htmlPattern: should contain error
 		];
@@ -440,11 +493,12 @@ class EditEntityActionTest extends ActionTestCase {
 		$page,
 		array $params,
 		bool $post,
+		bool $enableHCaptcha,
 		?User $user,
 		?string $htmlPattern,
 		?array $expectedProps = null
 	) {
-		$this->tryUndoAction( $action, $page, $params, $post, $user, $htmlPattern, $expectedProps );
+		$this->tryUndoAction( $action, $page, $params, $post, $enableHCaptcha, $user, $htmlPattern, $expectedProps );
 	}
 
 	public static function provideUndoSubmit() {
@@ -458,6 +512,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => 0, // current revision
 			],
 			false, // post
+			false, // enable hcaptcha
 			null, // user
 			null, // htmlPattern
 			[
@@ -473,6 +528,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => 0, // current revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			null, // htmlPattern
 			[
@@ -490,6 +546,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => 0, // current revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			null, // htmlPattern
 			[
@@ -507,6 +564,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => -1, // previous revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			null, // htmlPattern
 			[
@@ -524,6 +582,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => -1, // previous revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-samerev/', // htmlPattern: should contain error
 		];
@@ -537,6 +596,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => -1, // previous revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			null, // htmlPattern
 			[
@@ -553,6 +613,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => -2, // first revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-firstrev/', // htmlPattern: should contain error
 		];
@@ -566,6 +627,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => 0, // current revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-samerev/', // htmlPattern: should contain error
 		];
@@ -580,11 +642,27 @@ class EditEntityActionTest extends ActionTestCase {
 				'restore' => -1, // previous revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			null, // htmlPattern
 			[
 				'redirect' => '![:/=]Q\d+$!', // expect success and redirect to page
 			],
+		];
+
+		yield 'restore form with legal restore, captcha enabled but no captcha submitted' => [
+			'submit', // action
+			'Berlin', // handle
+			[ // params
+				'wpSave' => 1,
+				'wpEditToken' => true, // automatic token
+				'restore' => -1, // previous revision
+			],
+			true, // post
+			true, // enable hcaptcha
+			null, // user
+			'/\(captcha-edit-fail\)/', // htmlPattern
+			[],
 		];
 
 		yield 'restore form with illegal restore' => [
@@ -596,6 +674,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'restore' => 0, // current revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-samerev/', // htmlPattern: should contain error
 		];
@@ -610,6 +689,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => 12345678, // bad revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			'/undo-norev/', // htmlPattern: should contain error
 		];
@@ -624,6 +704,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => 12345678, // bad revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			'/undo-norev/', // htmlPattern: should contain error
 		];
@@ -637,6 +718,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => 12345678, // bad revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			'/undo-norev/', // htmlPattern: should contain error
 		];
@@ -650,6 +732,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'restore' => 12345678, // bad revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			'/undo-norev/', // htmlPattern: should contain error
 		];
@@ -664,6 +747,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'restore' => [ 'London', 0 ], // ok revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			'/missing-article/', // htmlPattern: should contain error
 		];
@@ -677,6 +761,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => [ 'London', 0 ], // wrong page
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-badpage/', // htmlPattern: should contain error
 		];
@@ -690,6 +775,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => [ 'London', -1 ], // wrong page
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-badpage/', // htmlPattern: should contain error
 		];
@@ -703,6 +789,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'restore' => [ 'London', -1 ], // wrong page
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-badpage/', // htmlPattern: should contain error
 		];
@@ -717,6 +804,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => 0, // current revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			'/session_fail_preview/', // htmlPattern: should contain error
 		];
@@ -730,6 +818,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'wpEditToken' => true, // automatic token
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			'/id="[^"]*\bwb-item\b[^"]*"/', // htmlPattern: should show item
 		];
@@ -744,6 +833,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => 0, // current revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			null, // htmlPattern
 			[
@@ -761,6 +851,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => -4, // earlier revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			null, // htmlPattern
 			[
@@ -777,6 +868,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => 0, // current revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			null, // htmlPattern
 			[
@@ -794,6 +886,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => -4, // earlier revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			null, // htmlPattern
 			[
@@ -812,6 +905,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => -2, // redirect revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			null, // htmlPattern
 			[
@@ -828,6 +922,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => -1, // previous revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-redirect-latestredirect/', // htmlPattern: should contain error
 		];
@@ -842,6 +937,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => -4, // earlier revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-redirect-latestredirect/', // htmlPattern: should contain error
 		];
@@ -855,6 +951,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => -2,
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-redirect-latestnoredirect/', // htmlPattern: should contain error
 		];
@@ -869,6 +966,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undoafter' => -4,
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			'/wikibase-undo-redirect-latestnoredirect/', // htmlPattern: should contain error
 		];
@@ -883,6 +981,7 @@ class EditEntityActionTest extends ActionTestCase {
 				'undo' => 0, // current revision
 			],
 			true, // post
+			false, // enable hcaptcha
 			null, // user
 			'/block "Oslo"@en edit/', // htmlPattern: should contain filter error message
 		];
@@ -896,6 +995,7 @@ class EditEntityActionTest extends ActionTestCase {
 		$page,
 		array $params,
 		bool $post,
+		bool $enableHCaptcha,
 		?User $user,
 		?string $htmlPattern,
 		?array $expectedProps = null
@@ -904,7 +1004,7 @@ class EditEntityActionTest extends ActionTestCase {
 			self::resetTestItem( $page );
 		}
 
-		$this->tryUndoAction( $action, $page, $params, $post, $user, $htmlPattern, $expectedProps );
+		$this->tryUndoAction( $action, $page, $params, $post, $enableHCaptcha, $user, $htmlPattern, $expectedProps );
 
 		if ( is_string( $page ) ) {
 			self::resetTestItem( $page );
@@ -916,6 +1016,7 @@ class EditEntityActionTest extends ActionTestCase {
 	 * @param WikiPage|Title|string $page
 	 * @param array $params
 	 * @param bool $post
+	 * @param bool $enableHCaptcha
 	 * @param User|null $user
 	 * @param string|null $htmlPattern
 	 * @param string[]|null $expectedProps
@@ -925,10 +1026,15 @@ class EditEntityActionTest extends ActionTestCase {
 		$page,
 		array $params,
 		bool $post,
+		bool $enableHCaptcha,
 		?User $user,
 		?string $htmlPattern,
 		?array $expectedProps
 	) {
+		if ( $enableHCaptcha ) {
+			$this->configureHCaptcha( [ 'edit' => true ] );
+			$this->configureTmpEnableHCaptchaIntegrationFlag( true );
+		}
 		if ( $user ) {
 			$this->setUser( $user );
 		}
@@ -1254,5 +1360,11 @@ class EditEntityActionTest extends ActionTestCase {
 		if ( $user->getName() !== $this->user->getName() ) {
 			$this->user = $user;
 		}
+	}
+
+	private function configureTmpEnableHCaptchaIntegrationFlag( bool $flag ): void {
+		$settings = clone WikibaseRepo::getSettings();
+		$settings->setSetting( 'tmpEnableHCaptchaIntegration', $flag );
+		$this->setService( 'WikibaseRepo.Settings', $settings );
 	}
 }
