@@ -552,7 +552,9 @@
 			"class": "Wikibase\\Repo\\Specials\\SpecialRedirectEntity",
 			"services": [
 				"WikibaseRepo.AnonymousEditWarningBuilder",
+				"WikibaseRepo.CaptchaFormFieldsService",
 				"WikibaseRepo.EntityIdParser",
+				"WikibaseRepo.EntityNamespaceLookup",
 				"WikibaseRepo.ExceptionLocalizer",
 				"WikibaseRepo.ItemRedirectCreationInteractor",
 				"WikibaseRepo.TokenCheckInteractor"
