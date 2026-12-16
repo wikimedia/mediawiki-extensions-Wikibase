@@ -3,6 +3,7 @@
 		"authors": [
 			"555",
 			"Athena in Wonderland",
+			"BraunOBruno",
 			"Cainamarques",
 			"CaiusSPQR",
 			"Fúlvio",
@@ -197,5 +198,6 @@
 	"wikibase-client-data-bridge-saving-error-assertuser-publish": "Publicar sem iniciar sessão",
 	"wikibase-client-data-bridge-saving-error-assertuser-save": "Gravar sem iniciar sessão",
 	"wikibase-client-data-bridge-saving-error-assertuser-login": "Entrar (abre num separador novo)",
-	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Continuar a editar"
+	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Continuar a editar",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-label": "Alterações nas ligações de língua de outras wikis"
 }

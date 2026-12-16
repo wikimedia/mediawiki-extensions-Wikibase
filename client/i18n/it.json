@@ -145,5 +145,6 @@
 	"wikibase-client-data-bridge-saving-error-assertuser-publish": "Pubblica senza effettuare l'accesso",
 	"wikibase-client-data-bridge-saving-error-assertuser-save": "Salva senza effettuare l'accesso",
 	"wikibase-client-data-bridge-saving-error-assertuser-login": "Accedi (apre una nuova scheda)",
-	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Continua a modificare"
+	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Continua a modificare",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-label": "Modifiche ai collegamenti linguistici da altre wiki"
 }
