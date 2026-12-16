@@ -316,6 +316,12 @@ return call_user_func( function() {
 			],
 		],
 
+		'wikibase.editEntity.hcaptcha.styles' => $moduleTemplate + [
+			'styles' => [
+				'wikibase.editEntity.hcaptcha.less',
+			],
+		],
+
 		'wikibase.special.mergeItems' => $moduleTemplate + [
 			'scripts' => [
 				'wikibase.special/wikibase.special.mergeItems.js',
