@@ -1,7 +1,8 @@
 {
 	"@metadata": {
 		"authors": [
-			"Tacsipacsi"
+			"Tacsipacsi",
+			"Koko1998"
 		]
 	},
 	"apihelp-wbavailablebadges-summary": "Elérhető jelvényelemek lekérdezése.",
@@ -42,7 +43,7 @@
 	"apihelp-wbmergeitems-param-toid": "A céllap azonosítója",
 	"apihelp-wbmergeitems-param-summary": "A szerkesztési összefoglaló.\nElé kerül egy automatikusan generált megjegyzés. Az automatikus megjegyzés és az összefoglaló együttes hossza legfeljebb 260 bájt (az ékezetes karakterek két bájtot foglalnak el). A limitet túllépő összefoglaló vége le lesz vágva.",
 	"apihelp-wbmergeitems-param-bot": "A szerkesztés botszerkesztésnek jelölése. Csak akkor van hatása, ha a felhasználó tagja a „{{int:group-bot}}” csoportnak.",
-	"apihelp-wbmergeitems-example-1": "A <samp>Q42</samp> elem beolvasztása a <samp>Q222</samp> elembe",
+	"apihelp-wbmergeitems-example-1": "A <samp>$1</samp> elem beolvasztása a <samp>$2</samp> elembe",
 	"apihelp-wbparsevalue-param-parser": "A használandó <code>ValueParser</code> azonosítója. <span class=\"apihelp-deprecated\">Elavult.</span> Használd a <var>datatype</var> paraméter helyette.",
 	"apihelp-wbparsevalue-param-datatype": "A feldolgozandó érték adattípusa. Meghatározza a használandó feldolgozót.",
 	"apihelp-wbparsevalue-param-values": "A feldolgozandó adatok",
@@ -86,7 +87,7 @@
 	"apihelp-wbsetdescription-param-bot": "A szerkesztés botszerkesztésnek jelölése. Csak akkor van hatása, ha a felhasználó tagja a „{{int:group-bot}}” csoportnak.",
 	"apihelp-wbsetdescription-param-language": "A leírás nyelve",
 	"apihelp-wbsetdescription-param-value": "A leírásnak beállítandó érték",
-	"apihelp-wbsetdescription-example-1": "„<var>An encyclopedia that everyone can edit</var>” beállítása angol leírásnak a „<samp>Q42</samp>” azonosítójú lapon",
+	"apihelp-wbsetdescription-example-1": "„<var>An encyclopedia that everyone can edit</var>” beállítása angol leírásnak a „<samp>$1</samp>” azonosítójú lapon",
 	"apihelp-wbsetlabel-param-baserevid": "A módosítás alapjául szolgáló lapváltozat azonosítója (oldid-je).\nA szerkesztési ütközések felismerésére szolgál.",
 	"apihelp-wbsetlabel-param-summary": "A szerkesztési összefoglaló.\nElé kerül egy automatikusan generált megjegyzés. Az automatikus megjegyzés és az összefoglaló együttes hossza legfeljebb 260 bájt (az ékezetes karakterek két bájtot foglalnak el). A limitet túllépő összefoglaló vége le lesz vágva.",
 	"apihelp-wbsetlabel-param-bot": "A szerkesztés botszerkesztésnek jelölése. Csak akkor van hatása, ha a felhasználó tagja a „{{int:group-bot}}” csoportnak.",
