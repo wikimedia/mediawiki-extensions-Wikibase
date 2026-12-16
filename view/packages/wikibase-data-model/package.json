@@ -25,7 +25,7 @@
     "url": "https://phabricator.wikimedia.org/"
   },
   "dependencies": {
-    "jquery": "^3.2.1",
+    "jquery": "3.7.1",
     "wikibase-data-values": "^0.10.0"
   },
   "devDependencies": {
