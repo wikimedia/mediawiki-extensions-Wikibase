@@ -167,7 +167,7 @@ class SpecialMergeItems extends SpecialWikibasePage {
 				)
 			) {
 				$message = $this->captcha->getError() === 'missing-token'
-					? 'wikibase-mergeitems-hcaptcha-fail'
+					? 'wikibase-entityform-hcaptcha-fail'
 					: 'wikibase-captcha-fail';
 				$errorHtml = $this->msg( $message )->parse();
 			} elseif ( $ex->getPrevious() instanceof UnresolvedEntityRedirectException ) {
