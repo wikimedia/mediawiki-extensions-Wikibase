@@ -6,6 +6,8 @@ namespace Wikibase\Repo\Actions;
 
 use MediaWiki\CommentStore\CommentStore;
 use MediaWiki\Context\IContextSource;
+use MediaWiki\Extension\ConfirmEdit\CaptchaTriggers;
+use MediaWiki\Extension\ConfirmEdit\SimpleCaptcha\SimpleCaptcha;
 use MediaWiki\Html\Html;
 use MediaWiki\Language\FormatterFactory;
 use MediaWiki\Linker\Linker;
@@ -16,6 +18,7 @@ use MediaWiki\Revision\RevisionLookup;
 use MediaWiki\Revision\RevisionRecord;
 use MediaWiki\Revision\SlotRecord;
 use MediaWiki\Status\Status;
+use MediaWiki\Title\Title;
 use OOUI\ButtonInputWidget;
 use OOUI\ButtonWidget;
 use OOUI\FieldLayout;
@@ -30,6 +33,7 @@ use Wikibase\Repo\Content\EntityContentDiff;
 use Wikibase\Repo\Diff\DispatchingEntityDiffVisualizer;
 use Wikibase\Repo\Diff\EntityDiffVisualizerFactory;
 use Wikibase\Repo\SummaryFormatter;
+use Wikibase\Repo\View\CaptchaFormFieldsService;
 
 /**
  * Handles the edit action for Wikibase entities.
@@ -54,10 +58,13 @@ class EditEntityAction extends ViewEntityAction {
 			'PermissionManager',
 			'RevisionLookup',
 			'WikibaseRepo.AnonymousEditWarningBuilder',
+			'WikibaseRepo.CaptchaFormFieldsService',
 			'WikibaseRepo.EntityDiffVisualizerFactory',
 			'WikibaseRepo.SummaryFormatter',
 		],
 	];
+
+	private ?SimpleCaptcha $captcha = null;
 
 	public function __construct(
 		Article $article,
@@ -66,6 +73,7 @@ class EditEntityAction extends ViewEntityAction {
 		protected readonly PermissionManager $permissionManager,
 		private readonly RevisionLookup $revisionLookup,
 		private readonly AnonymousEditWarningBuilder $anonymousEditWarningBuilder,
+		private readonly CaptchaFormFieldsService $captchaFormFieldsService,
 		private readonly EntityDiffVisualizerFactory $entityDiffVisualizerFactory,
 		private readonly SummaryFormatter $summaryFormatter
 	) {
@@ -495,6 +503,7 @@ class EditEntityAction extends ViewEntityAction {
 
 		$labelText = $this->msg( 'wikibase-summary-generated' )->escaped();
 		$this->getOutput()->addHTML( $this->getSummaryInput( $labelText, $autoSummaryLength ) );
+		$this->addCaptchaIfRequired();
 		$this->getOutput()->addHTML( Html::rawElement( 'br' ) );
 		$this->getOutput()->addHTML( "<div class='editButtons'>\n" );
 		$this->getOutput()->addHTML( $this->getEditButton() . "\n" );
@@ -512,9 +521,41 @@ class EditEntityAction extends ViewEntityAction {
 		foreach ( $hidden as $name => $value ) {
 			$this->getOutput()->addHTML( "\n" . Html::hidden( $name, $value ) . "\n" );
 		}
+		$hcaptchaPrivacyNotice = $this->captchaFormFieldsService->getCaptchaPrivacyNoticeHtml(
+			$this->captcha,
+			$this->getOutput()->getConfig(),
+			$this,
+			true
+		);
+		if ( $hcaptchaPrivacyNotice ) {
+			$this->getOutput()->addModuleStyles( [ 'wikibase.editEntity.hcaptcha.styles' ] );
+		}
+		$this->getOutput()->addHTML( $hcaptchaPrivacyNotice );
 
 		$this->getOutput()->addHTML( Html::closeElement( 'form' ) );
 		$this->getOutput()->addHTML( Html::closeElement( 'div' ) );
+	}
+
+	private function addCaptchaIfRequired() {
+		if ( !$this->captchaFormFieldsService->hasCaptchaFactory() ) {
+			return;
+		}
+		$this->captcha = $captcha = $this->getCaptchaForPage();
+		if ( $captcha === null ) {
+			return;
+		}
+		$this->getOutput()->addHTML(
+			preg_replace( '~<div class="h-captcha-privacy-policy">.*?</div>~s', '',
+				$this->captchaFormFieldsService->renderCaptcha( $captcha, CaptchaTriggers::EDIT, 'undo restore', $this->getOutput() ) )
+		);
+	}
+
+	protected function getCaptchaForPage(): ?SimpleCaptcha {
+		// Reuse the fake title the save path builds in
+		// MediaWikiEditFilterHookRunner::getContextForEditFilter().
+		$namespace = $this->getTitle()->getNamespace();
+		$title = Title::makeTitle( $namespace, 'UndoRestore' );
+		return $this->captchaFormFieldsService->getTriggeredCaptcha( CaptchaTriggers::EDIT, $title, $this->getUser() );
 	}
 
 	/**

@@ -24,6 +24,7 @@ use Wikibase\Repo\Content\EntityContent;
 use Wikibase\Repo\Diff\EntityDiffVisualizerFactory;
 use Wikibase\Repo\EditEntity\EditFilterHookRunner;
 use Wikibase\Repo\SummaryFormatter;
+use Wikibase\Repo\View\CaptchaFormFieldsService;
 use Wikimedia\Assert\Assert;
 
 /**
@@ -53,6 +54,7 @@ class SubmitEntityAction extends EditEntityAction {
 			'WatchlistManager',
 			'WikiPageFactory',
 			'WikibaseRepo.AnonymousEditWarningBuilder',
+			'WikibaseRepo.CaptchaFormFieldsService',
 			'WikibaseRepo.EditFilterHookRunner',
 			'WikibaseRepo.EntityDiffVisualizerFactory',
 			'WikibaseRepo.SummaryFormatter',
@@ -70,6 +72,7 @@ class SubmitEntityAction extends EditEntityAction {
 		private readonly WatchlistManager $watchlistManager,
 		private readonly WikiPageFactory $wikiPageFactory,
 		AnonymousEditWarningBuilder $anonymousEditWarningBuilder,
+		CaptchaFormFieldsService $captchaFormFieldsService,
 		private readonly EditFilterHookRunner $editFilterHookRunner,
 		EntityDiffVisualizerFactory $entityDiffVisualizerFactory,
 		SummaryFormatter $summaryFormatter
@@ -81,6 +84,7 @@ class SubmitEntityAction extends EditEntityAction {
 			$permissionManager,
 			$revisionLookup,
 			$anonymousEditWarningBuilder,
+			$captchaFormFieldsService,
 			$entityDiffVisualizerFactory,
 			$summaryFormatter
 		);
