@@ -203,7 +203,7 @@ abstract class SpecialNewEntity extends SpecialWikibaseRepoPage {
 						&& !$status->hasMessagesExcept( 'captcha-edit-fail' )
 					) {
 						return Status::newFatal( $this->captcha->getError() === 'missing-token'
-							? 'wikibase-newentity-hcaptcha-fail'
+							? 'wikibase-entityform-hcaptcha-fail'
 							: 'wikibase-captcha-fail' );
 					}
 					return $status;
