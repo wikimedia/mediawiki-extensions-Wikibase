@@ -206,7 +206,7 @@ class SpecialMergeItemsCaptchaTest extends SpecialPageTestBase {
 		] ) );
 
 		$this->assertNull( $response->getHeader( 'location' ) );
-		$this->assertCaptchaFailureShown( $html, 'wikibase-mergeitems-hcaptcha-fail' );
+		$this->assertCaptchaFailureShown( $html, 'wikibase-entityform-hcaptcha-fail' );
 		$this->assertStringContainsString( "value='" . $this->itemFrom->getId()->getSerialization() . "'", $html );
 		$this->assertStringContainsString( "value='" . $this->itemTo->getId()->getSerialization() . "'", $html );
 	}

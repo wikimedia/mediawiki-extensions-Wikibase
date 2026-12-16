@@ -191,7 +191,7 @@ class SpecialNewEntityCaptchaTest extends SpecialPageTestBase {
 		[ $html, $response ] = $this->executeSpecialPage( '', $this->newSubmitRequest() );
 
 		$this->assertNull( $response->getHeader( 'location' ) );
-		$this->assertCaptchaFailureShown( $html, 'wikibase-newentity-hcaptcha-fail' );
+		$this->assertCaptchaFailureShown( $html, 'wikibase-entityform-hcaptcha-fail' );
 		$this->assertStringContainsString( "value='captcha test'", $html );
 		$this->assertStringContainsString( "value='captcha test description'", $html );
 		$this->assertStringContainsString( "value='alias one|alias two'", $html );

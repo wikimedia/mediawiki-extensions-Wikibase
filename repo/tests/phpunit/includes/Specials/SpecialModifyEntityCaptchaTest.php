@@ -240,7 +240,7 @@ class SpecialModifyEntityCaptchaTest extends SpecialPageTestBase {
 			$this->assertNull( $response->getHeader( 'Location' ) );
 			$expectedError = $rejectEdit ? 'test-rejected-edit' : 'wikibase-captcha-fail';
 			if ( $token === '' ) {
-				$expectedError = 'wikibase-newentity-hcaptcha-fail';
+				$expectedError = 'wikibase-entityform-hcaptcha-fail';
 			}
 			$this->assertStringContainsString( "($expectedError)",
 				$this->assertSelectorMatchesOneElement( $html, 'form .cdx-message--error' ) );

@@ -261,7 +261,7 @@ abstract class SpecialModifyEntity extends SpecialWikibaseRepoPage {
 				$error = null;
 			} elseif ( $status->hasMessage( 'captcha-edit-fail' ) ) {
 				$error = $captcha?->getError() === 'missing-token'
-					? 'wikibase-newentity-hcaptcha-fail'
+					? 'wikibase-entityform-hcaptcha-fail'
 					: 'wikibase-captcha-fail';
 			}
 			$this->setForm( $entity, $error );
