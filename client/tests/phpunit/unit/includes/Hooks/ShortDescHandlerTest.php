@@ -4,13 +4,11 @@ namespace Wikibase\Client\Tests\Unit\Hooks;
 
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Parser\Parser;
-use MediaWiki\Parser\ParserOptions;
 use MediaWiki\Parser\ParserOutput;
 use PHPUnit\Framework\TestCase;
 use UtfNormal\Utils;
 use Wikibase\Client\Hooks\ShortDescHandler;
 use Wikibase\Client\Store\DescriptionLookup;
-use Wikimedia\Parsoid\Utils\DOMUtils;
 
 /**
  * @covers \Wikibase\Client\Hooks\ShortDescHandler
@@ -89,9 +87,6 @@ class ShortDescHandlerTest extends TestCase {
 		$parserOutput = $this->createMock( ParserOutput::class );
 		$parser = $this->createMock( Parser::class );
 		$parser->method( 'getOutput' )->willReturn( $parserOutput );
-		$options = ParserOptions::newFromAnon();
-		$options->setUseParsoid( false );
-		$parser->method( 'getOptions' )->willReturn( $options );
 		$parser->method( 'getMagicWordFactory' )->willReturn(
 			MediaWikiServices::getInstance()->getMagicWordFactory() );
 		if ( $pageProperty === null ) {
@@ -101,40 +96,7 @@ class ShortDescHandlerTest extends TestCase {
 				->method( 'setUnsortedPageProperty' )
 				->with( DescriptionLookup::LOCAL_PROPERTY_NAME, $pageProperty );
 		}
-		ShortDescHandler::handle( $parser, $inputString, '' );
-	}
-
-	/**
-	 * @dataProvider provideDoHandle
-	 * @param string $inputString
-	 * @param string|null $pageProperty
-	 */
-	public function testHandle_parsoid( $inputString, $pageProperty ) {
-		$parserOutput = $this->createMock( ParserOutput::class );
-		$parserOutput->expects( $this->never() )->method( 'setUnsortedPageProperty' );
-		$parser = $this->createMock( Parser::class );
-		$parser->method( 'getOutput' )->willReturn( $parserOutput );
-		$options = ParserOptions::newFromAnon();
-		$options->setUseParsoid( true );
-		$parser->method( 'getOptions' )->willReturn( $options );
-		$parser->method( 'getMagicWordFactory' )->willReturn(
-			MediaWikiServices::getInstance()->getMagicWordFactory() );
-
-		$output = ShortDescHandler::handle( $parser, $inputString, '' );
-
-		if ( $pageProperty === null ) {
-			$this->assertSame( '', $output );
-			return;
-		}
-		$this->assertTrue( $output['isHTML'] );
-		$metas = DOMUtils::parseHTML( $output[0] )->getElementsByTagName( 'meta' );
-		$this->assertSame( 1, $metas->length );
-		$meta = $metas->item( 0 );
-		$this->assertSame( ShortDescHandler::SHORTDESC_PROP_NAME, $meta->getAttribute( 'property' ) );
-		$this->assertSame(
-			[ 'description' => $pageProperty, 'noreplace' => false ],
-			json_decode( $meta->getAttribute( 'content' ), true )
-		);
+		$this->handler->doHandle( $parser, $inputString, '' );
 	}
 
 	public static function provideDoHandle() {
@@ -163,13 +125,13 @@ class ShortDescHandlerTest extends TestCase {
 				$shortDesc = $value;
 			} );
 
-		$this->handler->legacyHandle( $parser, 'foo', false );
+		$this->handler->doHandle( $parser, 'foo', '' );
 		$this->assertSame( 'foo', $shortDesc );
 
-		$this->handler->legacyHandle( $parser, 'bar', false );
+		$this->handler->doHandle( $parser, 'bar', '' );
 		$this->assertSame( 'bar', $shortDesc );
 
-		$this->handler->legacyHandle( $parser, 'baz', true );
+		$this->handler->doHandle( $parser, 'baz', 'noreplace' );
 		$this->assertSame( 'bar', $shortDesc );
 	}
 
