@@ -223,7 +223,7 @@ describe( 'ScopedTypeaheadSearch', () => {
 		} );
 
 		it( 'does not make an API call when the input is blank', async () => {
-			expect( mockedGet ).not.toBeCalled();
+			expect( mockedGet ).not.toHaveBeenCalled();
 			await typeaheadComponent.vm.$emit( 'input', '' );
 		} );
 

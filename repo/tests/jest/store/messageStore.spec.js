@@ -38,6 +38,6 @@ describe( 'Message Store', () => {
 		const removeUnknownMessage = () => {
 			messageStore.clearStatusMessage( 5 );
 		};
-		expect( removeUnknownMessage ).toThrowError( 'No such message ID: 5' );
+		expect( removeUnknownMessage ).toThrow( 'No such message ID: 5' );
 	} );
 } );

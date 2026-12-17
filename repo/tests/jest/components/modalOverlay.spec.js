@@ -186,6 +186,7 @@ describe( 'wikibase.wbui2025.modalOverlay', () => {
 				describe( 'the dialog is open', () => {
 					beforeEach( async () => {
 						await wrapper.setData( { showCopyrightDialog: true } );
+						// eslint-disable-next-line jest/no-standalone-expect
 						expect( copyrightDialog.props( 'open' ) ).toBe( true );
 					} );
 

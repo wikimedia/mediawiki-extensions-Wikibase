@@ -104,6 +104,7 @@ describe( 'wikibase.wbui2025.editableTimeSnakValue', () => {
 			// await two microticks for the initial formatValue, then clear the mock for subsequent assertions
 			await Promise.resolve();
 			await Promise.resolve();
+			// eslint-disable-next-line jest/no-standalone-expect
 			expect( mockRenderSnakValueHtml ).toHaveBeenCalledTimes( 1 );
 			mockRenderSnakValueHtml.mockClear();
 
