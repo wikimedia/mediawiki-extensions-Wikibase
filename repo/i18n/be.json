@@ -269,7 +269,7 @@
 	"wikibase-newentity-label": "Назва:",
 	"wikibase-newentity-description": "Апісанне:",
 	"wikibase-newentity-submit": "Стварыць",
-	"wikibase-newentity-hcaptcha-fail": "Калі ласка, пацвердзіце, што вы чалавек",
+	"wikibase-entityform-hcaptcha-fail": "Калі ласка, пацвердзіце, што вы чалавек",
 	"special-setlabel": "Задаць меткі Элемента/Ўласцівасці",
 	"wikibase-search-result-stats": "$1 {{PLURAL:$1|заява|заявы|заяў}}, $2 {{PLURAL:$2|спасылка|спасылкі|спасылак}}",
 	"wikibase-setlabel-introfull": "Вы задалі назву «$2» для [[:$1]].",

@@ -280,7 +280,7 @@
 	"wikibase-newentity-label": "Štítek:",
 	"wikibase-newentity-description": "Popis:",
 	"wikibase-newentity-submit": "Vytvořit",
-	"wikibase-newentity-hcaptcha-fail": "Potvrďte prosím, že jste člověk",
+	"wikibase-entityform-hcaptcha-fail": "Potvrďte prosím, že jste člověk",
 	"wikibase-captcha-fail": "Ověření selhalo. Zkuste to prosím znovu",
 	"special-setlabel": "Nastavit štítek položky/vlastnosti",
 	"wikibase-search-result-stats": "$1 {{PLURAL:$1|tvrzení}}, $2 {{PLURAL:$2|odkaz|odkazy|odkazů}} na články",

@@ -294,7 +294,7 @@
 	"wikibase-newentity-label": "Bezeichnung:",
 	"wikibase-newentity-description": "Beschreibung:",
 	"wikibase-newentity-submit": "Erstellen",
-	"wikibase-newentity-hcaptcha-fail": "Bitte bestätige, dass du ein Mensch bist.",
+	"wikibase-entityform-hcaptcha-fail": "Bitte bestätige, dass du ein Mensch bist.",
 	"wikibase-captcha-fail": "Verifizierung fehlgeschlagen. Bitte erneut versuchen",
 	"special-setlabel": "Eine Objekt-/Eigenschaftsbezeichnung festlegen",
 	"wikibase-search-result-stats": "{{PLURAL:$1|Eine Aussage|$1 Aussagen}}, {{PLURAL:$2|ein Websitelink|$2 Websitelinks}}",

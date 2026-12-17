@@ -285,7 +285,7 @@
 	"wikibase-newentity-label": "Nimi:",
 	"wikibase-newentity-description": "Kuvaus:",
 	"wikibase-newentity-submit": "Luo",
-	"wikibase-newentity-hcaptcha-fail": "Vahvista, että olet ihminen",
+	"wikibase-entityform-hcaptcha-fail": "Vahvista, että olet ihminen",
 	"wikibase-captcha-fail": "Varmistus epäonnistui. Yritä uudelleen",
 	"special-setlabel": "Aseta kohteen/ominaisuuden nimi",
 	"wikibase-search-result-stats": "$1 {{PLURAL:$1|esitys|esitystä}}, $2 {{PLURAL:$2|sivustolinkki|sivustolinkkiä}}",

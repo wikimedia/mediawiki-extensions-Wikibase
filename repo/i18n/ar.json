@@ -301,7 +301,7 @@
 	"wikibase-newentity-label": "التسمية:",
 	"wikibase-newentity-description": "الوصف:",
 	"wikibase-newentity-submit": "إنشاء",
-	"wikibase-newentity-hcaptcha-fail": "يرجى التأكد من أنك إنسان",
+	"wikibase-entityform-hcaptcha-fail": "يرجى التأكد من أنك إنسان",
 	"wikibase-captcha-fail": "التحقق فشل من فضلك حاول مرة أخرى",
 	"special-setlabel": "تعيين تسمية عنصر/خاصية",
 	"wikibase-search-result-stats": "$1 {{PLURAL:$1|بيان}}، $2 {{PLURAL:$2|وصلة موقع}}",

@@ -316,7 +316,7 @@
 	"wikibase-newentity-label": "Etiqueta:",
 	"wikibase-newentity-description": "Descripción:",
 	"wikibase-newentity-submit": "Crear",
-	"wikibase-newentity-hcaptcha-fail": "Por favor, confirma que eres humano",
+	"wikibase-entityform-hcaptcha-fail": "Por favor, confirma que eres humano",
 	"special-setlabel": "Establecer etiqueta de elemento/propiedad",
 	"wikibase-search-result-stats": "$1 {{PLURAL:$1|declaración|declaraciones}}, $2 {{PLURAL:$2|enlace|enlaces}} de sitio",
 	"wikibase-setlabel-introfull": "Estás definiendo la etiqueta en $2 para [[:$1]].",

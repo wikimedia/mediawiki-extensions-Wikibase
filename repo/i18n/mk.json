@@ -267,7 +267,7 @@
 	"wikibase-newentity-label": "Натпис:",
 	"wikibase-newentity-description": "Опис:",
 	"wikibase-newentity-submit": "Создај",
-	"wikibase-newentity-hcaptcha-fail": "Потврдете дека сте човек",
+	"wikibase-entityform-hcaptcha-fail": "Потврдете дека сте човек",
 	"wikibase-captcha-fail": "Проверката не успеа. Обидете се повторно",
 	"special-setlabel": "Задавање на натпис на предмет/својство",
 	"wikibase-search-result-stats": "$1 {{PLURAL:$1|исказ|искази}}, $2 {{PLURAL:$2|викиврска|викиврски}}",

@@ -267,7 +267,7 @@
 	"wikibase-newentity-label": "Targheta:",
 	"wikibase-newentity-description": "Descrision:",
 	"wikibase-newentity-submit": "Crea",
-	"wikibase-newentity-hcaptcha-fail": "Conferma che te sì na persona",
+	"wikibase-entityform-hcaptcha-fail": "Conferma che te sì na persona",
 	"wikibase-captcha-fail": "Verìfega mìa riusìa. Reprova",
 	"special-setlabel": "Inposta l’eticheta de l’ełemento o proprietà",
 	"wikibase-search-result-stats": "$1 {{PLURAL:$1|dichiarasion}}, $2 {{PLURAL:$2|łigamento al sito|łigamenti ai siti}}",
