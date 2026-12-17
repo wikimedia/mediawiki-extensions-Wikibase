@@ -1,7 +1,8 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
 	"wikibase-entity": "ہستی",
@@ -81,6 +82,7 @@
 	"wikibase-itembytitle-lookup-site": "سائٹ:",
 	"wikibase-itembytitle-lookup-page": "ورقہ:",
 	"wikibase-itembytitle-submit": "ڳولو",
+	"wikibase-itembytitle-error-item": "ݙتے ڳئے ورقے ݙو ڳانڈھا کرݨ آلی کوئی شے کائنی ملی۔",
 	"special-gotolinkedpage": "لنک تھئے ورقے تے ون٘ڄو",
 	"wikibase-gotolinkedpage-lookup-site": "سائٹ:",
 	"wikibase-gotolinkedpage-lookup-item": "آئٹم آئی ڈی:",
@@ -97,6 +99,7 @@
 	"wikibase-newentity-label": "لیبل:",
 	"wikibase-newentity-description": "تفصیل:",
 	"wikibase-newentity-submit": "بݨاؤ",
+	"wikibase-search-result-stats": "$1 {{PLURAL:$1|بیان|بیان}}، $2 {{PLURAL:$2|سائٹ لنک|سائٹ لنک}}",
 	"wikibase-setlabel-label": "لیبل:",
 	"wikibase-setlabel-submit": "لیبل مقرر کرو",
 	"wikibase-setdescription-label": "تفصیل:",
@@ -119,6 +122,7 @@
 	"wikibase-itemmerge-missing-parameter": "نامکمل ان پُٹ",
 	"wikibase-itemmerge-permissiondenied": "اجازت دا انکار تھی ڳیا",
 	"wikibase-itemmerge-no-such-entity": "آئٹم کائنی لبھا۔",
+	"wikibase-history-title-with-label": "\"$2\" ($1) دی نظر ثانی دی تاریخ",
 	"wikibase-history-title-without-label": "($1) دی دہرائی دا تاریخچہ",
 	"special-listproperties": "خصوصیات دی تندیر",
 	"wikibase-listproperties-datatype": "ڈیٹا قسم:",
@@ -167,13 +171,22 @@
 	"action-property-create": "خصوصیات خلقو",
 	"right-property-create": "خصوصیات خلقو",
 	"wikibase-pageinfo-subscription-none": "کوئی وی کائنی",
+	"wikibase-search-bad-entity-type": "غلط ہستی ونکی: $1",
+	"wikibase-search-bad-profile-name": "غلط ڳول پروفائل ناں: $1",
+	"wikibase-search-config-notfound": "پوری عبارت ڳول ترتیب کائنی ملی: $1",
+	"wikibase-search-config-badclass": "غلط استفسار بݨاوݨ آلی کلاس: $1",
 	"wikibase-entity-save-error-heading": "کجھ خراب تھی ڳئے",
 	"wikibase-tainted-ref-popper-help-link-text": "مدد",
 	"wikibase-tainted-ref-popper-remove-warning": "ݙراوا ہٹاؤ",
+	"wikibase-federated-properties-search-api-error-message": "خاصیتاں عارضی طور تے دستیاب کائنی۔",
 	"wikibase-federated-properties-leaving-site-notice-cancel": "منسوخ",
 	"wikibase-federated-properties-leaving-site-notice-continue": "ماخذ وکی تے جاری رکھو",
 	"wikibase-federated-properties-leaving-site-notice-header": "مقامی وکی بیس چھوڑیندا پئے",
 	"wikibase-federated-properties-edit-request-failed-notice-try-again": "ولدا کوشش کرو",
 	"special-setlabel-parameterized": "$1 لیبل مقرر کرو",
-	"special-setdescription-parameterized": "$1 وضاحت مقرر کرو"
+	"special-setdescription-parameterized": "$1 وضاحت مقرر کرو",
+	"wikibase-scoped-search-search-entities": "ہستیاں ڳولو",
+	"wikibase-scoped-search-search-entities-description": "{{SITENAME}} ہستیاں دیاں وکھریاں ونکیاں ڳولو",
+	"wikibase-scoped-search-item-scope-name": "شے",
+	"wikibase-scoped-search-property-scope-name": "خاصیتاں"
 }
