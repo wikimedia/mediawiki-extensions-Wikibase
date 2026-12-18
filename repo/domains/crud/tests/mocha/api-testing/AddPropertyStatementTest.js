@@ -44,8 +44,9 @@ describe( newAddPropertyStatementRequestBuilder().getRouteDescription(), () => {
 
 	describe( '201 success response', () => {
 		it( 'can add a statement to a property with edit metadata omitted', async () => {
-			const response = await newAddPropertyStatementRequestBuilder( testPropertyId, testStatement )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newAddPropertyStatementRequestBuilder( testPropertyId, testStatement );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid201Response( response );
 		} );
@@ -54,13 +55,13 @@ describe( newAddPropertyStatementRequestBuilder().getRouteDescription(), () => {
 			const user = await getOrCreateBotUser();
 			const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 			const editSummary = 'omg look i made an edit';
-			const response = await newAddPropertyStatementRequestBuilder( testPropertyId, testStatement )
+			const requestBuilder = newAddPropertyStatementRequestBuilder( testPropertyId, testStatement )
 				.withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', editSummary )
-				.withUser( user )
-				.assertValidRequest()
-				.makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid201Response( response );
 
@@ -97,9 +98,9 @@ describe( newAddPropertyStatementRequestBuilder().getRouteDescription(), () => {
 				value: { type: 'value', content: globecoordinate }
 			};
 
-			const response = await newAddPropertyStatementRequestBuilder( testPropertyId, statement )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newAddPropertyStatementRequestBuilder( testPropertyId, statement );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid201Response( response, statementPropertyId, globecoordinate );
 		} );
@@ -119,9 +120,9 @@ describe( newAddPropertyStatementRequestBuilder().getRouteDescription(), () => {
 				value: { type: 'value', content: time }
 			};
 
-			const response = await newAddPropertyStatementRequestBuilder( testPropertyId, statement )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newAddPropertyStatementRequestBuilder( testPropertyId, statement );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid201Response( response, statementPropertyId, time );
 		} );
@@ -136,9 +137,9 @@ describe( newAddPropertyStatementRequestBuilder().getRouteDescription(), () => {
 				value: { type: 'value', content: testPropertyId }
 			};
 
-			const response = await newAddPropertyStatementRequestBuilder( testPropertyId, statement )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newAddPropertyStatementRequestBuilder( testPropertyId, statement );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid201Response( response, statementPropertyId, testPropertyId );
 		} );
@@ -146,10 +147,10 @@ describe( newAddPropertyStatementRequestBuilder().getRouteDescription(), () => {
 
 	describe( '400 error response', () => {
 		it( 'invalid request data', async () => {
-			const response = await newAddPropertyStatementRequestBuilder( testPropertyId, testStatement )
-				.withJsonBodyParam( 'statement', 1234 )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newAddPropertyStatementRequestBuilder( testPropertyId, testStatement )
+				.withJsonBodyParam( 'statement', 1234 );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 400 );
 			assert.strictEqual( response.body.code, 'invalid-value' );
@@ -157,9 +158,9 @@ describe( newAddPropertyStatementRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'invalid property id', async () => {
-			const response = await newAddPropertyStatementRequestBuilder( 'X123', testStatement )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newAddPropertyStatementRequestBuilder( 'X123', testStatement );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -171,19 +172,19 @@ describe( newAddPropertyStatementRequestBuilder().getRouteDescription(), () => {
 
 		it( 'invalid statement field', async () => {
 			const invalidStatement = { property: { id: [ 'P1' ] }, value: { type: 'novalue' } };
-			const response = await newAddPropertyStatementRequestBuilder( testPropertyId, invalidStatement )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newAddPropertyStatementRequestBuilder( testPropertyId, invalidStatement );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/statement/property/id' } );
 			assert.include( response.body.message, '/statement/property/id' );
 		} );
 
 		it( 'missing top-level field', async () => {
-			const response = await newAddPropertyStatementRequestBuilder( testPropertyId, {} )
-				.withEmptyJsonBody()
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newAddPropertyStatementRequestBuilder( testPropertyId, {} )
+				.withEmptyJsonBody();
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 400 );
 			assert.strictEqual( response.body.code, 'missing-field' );
@@ -195,9 +196,9 @@ describe( newAddPropertyStatementRequestBuilder().getRouteDescription(), () => {
 			const invalidStatement = structuredClone( testStatement );
 			delete invalidStatement.property.id;
 
-			const response = await newAddPropertyStatementRequestBuilder( testPropertyId, invalidStatement )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newAddPropertyStatementRequestBuilder( testPropertyId, invalidStatement );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'missing-field', { path: '/statement/property', field: 'id' } );
 			assert.strictEqual( response.body.message, 'Required field missing' );
@@ -206,9 +207,9 @@ describe( newAddPropertyStatementRequestBuilder().getRouteDescription(), () => {
 		it( 'invalid statement type: string', async () => {
 			const invalidStatement = 'statement-not-string';
 
-			const response = await newAddPropertyStatementRequestBuilder( testPropertyId, invalidStatement )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newAddPropertyStatementRequestBuilder( testPropertyId, invalidStatement );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 400 );
 			assert.strictEqual( response.body.code, 'invalid-value' );
@@ -218,9 +219,9 @@ describe( newAddPropertyStatementRequestBuilder().getRouteDescription(), () => {
 		it( 'invalid statement type: array', async () => {
 			const invalidStatement = [ 'statement-not-array' ];
 
-			const response = await newAddPropertyStatementRequestBuilder( testPropertyId, invalidStatement )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newAddPropertyStatementRequestBuilder( testPropertyId, invalidStatement );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/statement' } );
 		} );
@@ -229,8 +230,9 @@ describe( newAddPropertyStatementRequestBuilder().getRouteDescription(), () => {
 			const nonExistentProperty = 'P9999999';
 			const statement = entityHelper.newStatementWithRandomStringValue( nonExistentProperty );
 
-			const response = await newAddPropertyStatementRequestBuilder( testPropertyId, statement )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newAddPropertyStatementRequestBuilder( testPropertyId, statement );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -250,8 +252,9 @@ describe( newAddPropertyStatementRequestBuilder().getRouteDescription(), () => {
 				{ property: { id: nonExistentProperty }, value: { type: 'novalue' } }
 			];
 
-			const response = await newAddPropertyStatementRequestBuilder( testPropertyId, statement )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newAddPropertyStatementRequestBuilder( testPropertyId, statement );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -272,8 +275,9 @@ describe( newAddPropertyStatementRequestBuilder().getRouteDescription(), () => {
 				parts: [ { property: { id: nonExistentProperty }, value: { type: 'novalue' } } ]
 			};
 
-			const response = await newAddPropertyStatementRequestBuilder( testPropertyId, statement )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newAddPropertyStatementRequestBuilder( testPropertyId, statement );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -288,9 +292,9 @@ describe( newAddPropertyStatementRequestBuilder().getRouteDescription(), () => {
 	describe( '404 error response', () => {
 		it( 'property not found', async () => {
 			const propertyId = 'P999999';
-			const response = await newAddPropertyStatementRequestBuilder( propertyId, testStatement )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newAddPropertyStatementRequestBuilder( propertyId, testStatement );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );

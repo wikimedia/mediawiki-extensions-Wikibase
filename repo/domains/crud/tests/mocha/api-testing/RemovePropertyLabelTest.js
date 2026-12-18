@@ -27,9 +27,9 @@ describe( newRemovePropertyLabelRequestBuilder().getRouteDescription(), () => {
 			const label = 'english label ' + utils.uniq();
 			await newSetPropertyLabelRequestBuilder( testPropertyId, languageCode, label ).makeRequest();
 
-			const response = await newRemovePropertyLabelRequestBuilder( testPropertyId, languageCode )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRemovePropertyLabelRequestBuilder( testPropertyId, languageCode );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 			assert.strictEqual( response.body, 'Label deleted' );
@@ -48,13 +48,13 @@ describe( newRemovePropertyLabelRequestBuilder().getRouteDescription(), () => {
 			const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 			const comment = 'remove english label';
 
-			const response = await newRemovePropertyLabelRequestBuilder( testPropertyId, languageCode )
+			const requestBuilder = newRemovePropertyLabelRequestBuilder( testPropertyId, languageCode )
 				.withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', comment )
-				.withUser( user )
-				.assertValidRequest()
-				.makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 			assert.strictEqual( response.body, 'Label deleted' );
@@ -75,8 +75,9 @@ describe( newRemovePropertyLabelRequestBuilder().getRouteDescription(), () => {
 
 	describe( '400 error response', () => {
 		it( 'invalid property id', async () => {
-			const response = await newRemovePropertyLabelRequestBuilder( testPropertyId.replace( 'P', 'Q' ), 'en' )
-				.assertInvalidRequest().makeRequest();
+			const requestBuilder = newRemovePropertyLabelRequestBuilder( testPropertyId.replace( 'P', 'Q' ), 'en' );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -87,8 +88,9 @@ describe( newRemovePropertyLabelRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'invalid language code', async () => {
-			const response = await newRemovePropertyLabelRequestBuilder( testPropertyId, 'xyz' )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newRemovePropertyLabelRequestBuilder( testPropertyId, 'xyz' );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -102,8 +104,9 @@ describe( newRemovePropertyLabelRequestBuilder().getRouteDescription(), () => {
 	describe( '404 error response', () => {
 		it( 'property not found', async () => {
 			const propertyId = 'P999999';
-			const response = await newRemovePropertyLabelRequestBuilder( propertyId, 'en' )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newRemovePropertyLabelRequestBuilder( propertyId, 'en' );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -111,8 +114,9 @@ describe( newRemovePropertyLabelRequestBuilder().getRouteDescription(), () => {
 
 		it( 'label in the language specified does not exist', async () => {
 			const languageCode = 'ar';
-			const response = await newRemovePropertyLabelRequestBuilder( testPropertyId, languageCode )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newRemovePropertyLabelRequestBuilder( testPropertyId, languageCode );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'label' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );

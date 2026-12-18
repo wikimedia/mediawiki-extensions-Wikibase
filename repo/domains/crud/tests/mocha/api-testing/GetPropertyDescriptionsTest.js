@@ -29,8 +29,9 @@ describe( newGetPropertyDescriptionsRequestBuilder().getRouteDescription(), () =
 
 	it( 'can get the descriptions of a property', async () => {
 		const testPropertyCreationMetadata = await getLatestEditMetadata( propertyId );
-		const response = await newGetPropertyDescriptionsRequestBuilder( propertyId )
-			.assertValidRequest().makeRequest();
+		const requestBuilder = newGetPropertyDescriptionsRequestBuilder( propertyId );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.deepEqual(
@@ -43,18 +44,18 @@ describe( newGetPropertyDescriptionsRequestBuilder().getRouteDescription(), () =
 
 	it( 'responds 404 in case the property does not exist', async () => {
 		const nonExistentProperty = 'P99999999';
-		const response = await newGetPropertyDescriptionsRequestBuilder( nonExistentProperty )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyDescriptionsRequestBuilder( nonExistentProperty );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );
 	} );
 
 	it( '400 error - bad request, invalid property ID', async () => {
-		const response = await newGetPropertyDescriptionsRequestBuilder( 'X123' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyDescriptionsRequestBuilder( 'X123' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,

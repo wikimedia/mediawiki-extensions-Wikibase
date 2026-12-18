@@ -15,9 +15,9 @@ describe( newGetItemLabelWithFallbackRequestBuilder().getRouteDescription(), () 
 	const fallbackLanguageWithExistingLabel = 'ar';
 
 	async function makeRequestWithMulHeader( requestBuilder ) {
-		return requestBuilder.withConfigOverride( 'wgWBRepoSettings', { enableMulLanguageCode: true } )
-			.assertValidRequest()
-			.makeRequest();
+		requestBuilder.withConfigOverride( 'wgWBRepoSettings', { enableMulLanguageCode: true } );
+		expect( requestBuilder ).to.be.validRequest();
+		return requestBuilder.makeRequest();
 	}
 
 	before( async () => {
@@ -29,9 +29,9 @@ describe( newGetItemLabelWithFallbackRequestBuilder().getRouteDescription(), () 
 	it( '200 - can get a language specific label of an item', async () => {
 		const testItemCreationMetadata = await getLatestEditMetadata( itemId );
 
-		const response = await newGetItemLabelWithFallbackRequestBuilder( itemId, fallbackLanguageWithExistingLabel )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemLabelWithFallbackRequestBuilder( itemId, fallbackLanguageWithExistingLabel );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.deepEqual( response.body, itemArLabel );
@@ -63,9 +63,9 @@ describe( newGetItemLabelWithFallbackRequestBuilder().getRouteDescription(), () 
 		const redirectTarget = itemId;
 		const redirectSource = await createRedirectForItem( redirectTarget );
 
-		const response = await newGetItemLabelWithFallbackRequestBuilder( redirectSource, 'en' )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemLabelWithFallbackRequestBuilder( redirectSource, 'en' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 308 );
 		assert.isTrue(
@@ -76,9 +76,9 @@ describe( newGetItemLabelWithFallbackRequestBuilder().getRouteDescription(), () 
 
 	it( '400 - bad request, invalid item ID', async () => {
 		const invalidItemId = 'X123';
-		const response = await newGetItemLabelWithFallbackRequestBuilder( invalidItemId, fallbackLanguageWithExistingLabel )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemLabelWithFallbackRequestBuilder( invalidItemId, fallbackLanguageWithExistingLabel );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -89,9 +89,9 @@ describe( newGetItemLabelWithFallbackRequestBuilder().getRouteDescription(), () 
 	} );
 
 	it( '400 - bad request, invalid language code', async () => {
-		const response = await newGetItemLabelWithFallbackRequestBuilder( 'Q123', '1e' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemLabelWithFallbackRequestBuilder( 'Q123', '1e' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -103,9 +103,9 @@ describe( newGetItemLabelWithFallbackRequestBuilder().getRouteDescription(), () 
 
 	it( '404 - in case the item does not exist', async () => {
 		const nonExistentItem = 'Q99999999';
-		const response = await newGetItemLabelWithFallbackRequestBuilder( nonExistentItem, fallbackLanguageWithExistingLabel )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemLabelWithFallbackRequestBuilder( nonExistentItem, fallbackLanguageWithExistingLabel );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'item' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );

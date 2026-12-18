@@ -25,8 +25,9 @@ describe( newGetPropertyDescriptionRequestBuilder().getRouteDescription(), () =>
 
 	it( 'can get a language specific description of a property', async () => {
 		const testPropertyCreationMetadata = await getLatestEditMetadata( propertyId );
-		const response = await newGetPropertyDescriptionRequestBuilder( propertyId, 'en' )
-			.assertValidRequest().makeRequest();
+		const requestBuilder = newGetPropertyDescriptionRequestBuilder( propertyId, 'en' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.strictEqual( response.body, propertyEnDescription );
@@ -36,9 +37,9 @@ describe( newGetPropertyDescriptionRequestBuilder().getRouteDescription(), () =>
 
 	it( 'responds 404 in case the property does not exist', async () => {
 		const nonExistentProperty = 'P99999999';
-		const response = await newGetPropertyDescriptionRequestBuilder( nonExistentProperty, 'en' )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyDescriptionRequestBuilder( nonExistentProperty, 'en' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -46,18 +47,18 @@ describe( newGetPropertyDescriptionRequestBuilder().getRouteDescription(), () =>
 
 	it( 'responds 404 in case the property has no description in the requested language', async () => {
 		const languageCode = 'ko';
-		const response = await newGetPropertyDescriptionRequestBuilder( propertyId, languageCode )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyDescriptionRequestBuilder( propertyId, languageCode );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'description' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );
 	} );
 
 	it( '400 - invalid property ID', async () => {
-		const response = await newGetPropertyDescriptionRequestBuilder( 'X123', 'en' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyDescriptionRequestBuilder( 'X123', 'en' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -68,9 +69,9 @@ describe( newGetPropertyDescriptionRequestBuilder().getRouteDescription(), () =>
 	} );
 
 	it( '400 - invalid language code', async () => {
-		const response = await newGetPropertyDescriptionRequestBuilder( propertyId, '1e' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyDescriptionRequestBuilder( propertyId, '1e' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,

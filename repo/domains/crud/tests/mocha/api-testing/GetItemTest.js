@@ -27,10 +27,6 @@ describe( newGetItemRequestBuilder().getRouteDescription(), () => {
 	let testStatement;
 	const linkedArticle = utils.title( 'Article-linked-to-test-item' );
 
-	function newValidRequestBuilderWithTestItem() {
-		return newGetItemRequestBuilder( testItemId ).assertValidRequest();
-	}
-
 	before( async () => {
 		siteId = await getLocalSiteId();
 
@@ -54,7 +50,9 @@ describe( newGetItemRequestBuilder().getRouteDescription(), () => {
 	} );
 
 	it( 'can GET all item data including metadata', async () => {
-		const response = await newValidRequestBuilderWithTestItem().makeRequest();
+		const requestBuilder = newGetItemRequestBuilder( testItemId );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 
@@ -78,9 +76,10 @@ describe( newGetItemRequestBuilder().getRouteDescription(), () => {
 	} );
 
 	it( 'can GET a partial item with single _fields param', async () => {
-		const response = await newValidRequestBuilderWithTestItem()
-			.withQueryParam( '_fields', 'labels' )
-			.makeRequest();
+		const requestBuilder = newGetItemRequestBuilder( testItemId )
+			.withQueryParam( '_fields', 'labels' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.deepEqual( response.body, {
@@ -95,9 +94,10 @@ describe( newGetItemRequestBuilder().getRouteDescription(), () => {
 	} );
 
 	it( 'can GET a partial item with multiple _fields params', async () => {
-		const response = await newValidRequestBuilderWithTestItem()
-			.withQueryParam( '_fields', 'labels,descriptions,aliases' )
-			.makeRequest();
+		const requestBuilder = newGetItemRequestBuilder( testItemId )
+			.withQueryParam( '_fields', 'labels,descriptions,aliases' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.deepEqual( response.body, {
@@ -117,7 +117,9 @@ describe( newGetItemRequestBuilder().getRouteDescription(), () => {
 
 	it( '400 error - bad request, invalid item ID', async () => {
 		const itemId = 'X123';
-		const response = await newGetItemRequestBuilder( itemId ).assertInvalidRequest().makeRequest();
+		const requestBuilder = newGetItemRequestBuilder( itemId );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -129,10 +131,10 @@ describe( newGetItemRequestBuilder().getRouteDescription(), () => {
 
 	it( '400 error - bad request, invalid field', async () => {
 		const queryParamName = '_fields';
-		const response = await newGetItemRequestBuilder( 'Q123' )
-			.withQueryParam( queryParamName, 'unknown_field' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemRequestBuilder( 'Q123' )
+			.withQueryParam( queryParamName, 'unknown_field' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 400, 'invalid-query-parameter', { parameter: queryParamName } );
 		assert.include( response.body.message, queryParamName );

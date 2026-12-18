@@ -59,11 +59,13 @@ describe( 'PUT statement tests', () => {
 					const statementSerialization = entityHelper.newStatementWithRandomStringValue(
 						testStatementPropertyId
 					);
-					const response = await newReplaceRequestBuilder(
+					const requestBuilder = newReplaceRequestBuilder(
 						testPropertyId,
 						testStatementId,
 						statementSerialization
-					).assertValidRequest().makeRequest();
+					);
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValid200Response( response );
 
@@ -90,15 +92,16 @@ describe( 'PUT statement tests', () => {
 					const statementSerialization = entityHelper.newStatementWithRandomStringValue(
 						testStatementPropertyId
 					);
-					const response = await newReplaceRequestBuilder(
+					const requestBuilder = newReplaceRequestBuilder(
 						testPropertyId,
 						testStatementId,
 						statementSerialization
 					).withJsonBodyParam( 'tags', [ tag ] )
 						.withJsonBodyParam( 'bot', true )
 						.withJsonBodyParam( 'comment', editSummary )
-						.withUser( user )
-						.assertValidRequest().makeRequest();
+						.withUser( user );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValid200Response( response );
 					assert.deepEqual(
@@ -130,7 +133,8 @@ describe( 'PUT statement tests', () => {
 						testPropertyId,
 						testStatementId,
 						statementSerialization
-					).assertValidRequest();
+					);
+					expect( requestTemplate ).to.be.validRequest();
 
 					const response1 = await requestTemplate.makeRequest();
 					const response2 = await requestTemplate.makeRequest();
@@ -185,11 +189,13 @@ describe( 'PUT statement tests', () => {
 					const statementSerialization = entityHelper.newStatementWithRandomStringValue(
 						testStatementPropertyId
 					);
-					const response = await newReplaceRequestBuilder(
+					const requestBuilder = newReplaceRequestBuilder(
 						testPropertyId,
 						testStatementId.replace( 'P', 'X' ),
 						statementSerialization
-					).assertInvalidRequest().makeRequest();
+					);
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError(
 						response,
@@ -203,11 +209,13 @@ describe( 'PUT statement tests', () => {
 					const statementSerialization = entityHelper.newStatementWithRandomStringValue(
 						testStatementPropertyId
 					);
-					const response = await newReplaceRequestBuilder(
+					const requestBuilder = newReplaceRequestBuilder(
 						testPropertyId,
 						'not-a-valid-format',
 						statementSerialization
-					).assertInvalidRequest().makeRequest();
+					);
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError(
 						response,
@@ -222,11 +230,13 @@ describe( 'PUT statement tests', () => {
 						testStatementPropertyId
 					);
 					newStatementData.id = testPropertyId + '$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
-					const response = await newReplaceRequestBuilder(
+					const requestBuilder = newReplaceRequestBuilder(
 						testPropertyId,
 						testStatementId,
 						newStatementData
-					).assertInvalidRequest().makeRequest();
+					);
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError(
 						response,
@@ -241,11 +251,13 @@ describe( 'PUT statement tests', () => {
 						{ data_type: 'string' }
 					).makeRequest() ).body.id;
 
-					const response = await newReplaceRequestBuilder(
+					const requestBuilder = newReplaceRequestBuilder(
 						testPropertyId,
 						testStatementId,
 						entityHelper.newStatementWithRandomStringValue( differentPropertyId )
-					).assertValidRequest().makeRequest();
+					);
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError(
 						response,
@@ -256,8 +268,9 @@ describe( 'PUT statement tests', () => {
 				} );
 
 				it( 'invalid statement type: string', async () => {
-					const response = await newReplaceRequestBuilder( testPropertyId, testStatementId, 'statement-not-string' )
-						.assertInvalidRequest().makeRequest();
+					const requestBuilder = newReplaceRequestBuilder( testPropertyId, testStatementId, 'statement-not-string' );
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					expect( response ).to.have.status( 400 );
 					assert.strictEqual( response.body.code, 'invalid-value' );
@@ -265,8 +278,9 @@ describe( 'PUT statement tests', () => {
 				} );
 
 				it( 'invalid statement type: array', async () => {
-					const response = await newReplaceRequestBuilder( testPropertyId, testStatementId, [ 'statement-not-array' ] )
-						.assertInvalidRequest().makeRequest();
+					const requestBuilder = newReplaceRequestBuilder( testPropertyId, testStatementId, [ 'statement-not-array' ] );
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError( response, 400, 'invalid-value', { path: '/statement' } );
 				} );
@@ -274,21 +288,23 @@ describe( 'PUT statement tests', () => {
 				it( 'invalid statement field', async () => {
 					const invalidStatement = { property: { id: [ 'P1' ] }, value: { type: 'novalue' } };
 
-					const response = await newReplaceRequestBuilder(
+					const requestBuilder = newReplaceRequestBuilder(
 						testPropertyId,
 						testStatementId,
 						invalidStatement
-					).assertInvalidRequest().makeRequest();
+					);
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError( response, 400, 'invalid-value', { path: '/statement/property/id' } );
 					assert.include( response.body.message, 'statement/property/id' );
 				} );
 
 				it( 'missing top-level field', async () => {
-					const response = await newReplaceRequestBuilder( testPropertyId, testStatementId, {} )
-						.withEmptyJsonBody()
-						.assertInvalidRequest()
-						.makeRequest();
+					const requestBuilder = newReplaceRequestBuilder( testPropertyId, testStatementId, {} )
+						.withEmptyJsonBody();
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					expect( response ).to.have.status( 400 );
 					assert.strictEqual( response.body.code, 'missing-field' );
@@ -300,8 +316,9 @@ describe( 'PUT statement tests', () => {
 					const statementSerialization = entityHelper.newStatementWithRandomStringValue( testStatementPropertyId );
 					delete statementSerialization.property.id;
 
-					const response = await newReplaceRequestBuilder( testPropertyId, testStatementId, statementSerialization )
-						.assertInvalidRequest().makeRequest();
+					const requestBuilder = newReplaceRequestBuilder( testPropertyId, testStatementId, statementSerialization );
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError( response, 400, 'missing-field', { path: '/statement/property', field: 'id' } );
 					assert.strictEqual( response.body.message, 'Required field missing' );
@@ -314,8 +331,9 @@ describe( 'PUT statement tests', () => {
 						{ property: { id: nonExistentProperty }, value: { type: 'novalue' } }
 					];
 
-					const response = await newReplaceRequestBuilder( testPropertyId, testStatementId, statement )
-						.assertValidRequest().makeRequest();
+					const requestBuilder = newReplaceRequestBuilder( testPropertyId, testStatementId, statement );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError(
 						response,
@@ -334,8 +352,9 @@ describe( 'PUT statement tests', () => {
 						parts: [ { property: { id: nonExistentProperty }, value: { type: 'novalue' } } ]
 					};
 
-					const response = await newReplaceRequestBuilder( testPropertyId, testStatementId, statement )
-						.assertValidRequest().makeRequest();
+					const requestBuilder = newReplaceRequestBuilder( testPropertyId, testStatementId, statement );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError(
 						response,
@@ -351,11 +370,13 @@ describe( 'PUT statement tests', () => {
 
 				it( 'statement not found on property', async () => {
 					const statementId = testPropertyId + '$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
-					const response = await newReplaceRequestBuilder(
+					const requestBuilder = newReplaceRequestBuilder(
 						testPropertyId,
 						statementId,
 						entityHelper.newStatementWithRandomStringValue( testStatementPropertyId )
-					).assertValidRequest().makeRequest();
+					);
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError( response, 404, 'resource-not-found', { resource_type: 'statement' } );
 					assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -372,11 +393,13 @@ describe( 'PUT statement tests', () => {
 			const statementSerialization = entityHelper.newStatementWithRandomStringValue(
 				testStatementPropertyId
 			);
-			const response = await newReplacePropertyStatementRequestBuilder(
+			const requestBuilder = newReplacePropertyStatementRequestBuilder(
 				'X123',
 				testStatementId,
 				statementSerialization
-			).assertInvalidRequest().makeRequest();
+			);
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -392,13 +415,13 @@ describe( 'PUT statement tests', () => {
 				testStatementPropertyId
 			);
 
-			const response = await newReplacePropertyStatementRequestBuilder(
+			const requestBuilder = newReplacePropertyStatementRequestBuilder(
 				requestedPropertyId,
 				testStatementId,
 				statementSerialization
-			)
-				.assertValidRequest()
-				.makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { property_id: requestedPropertyId, statement_id: testStatementId };
 			assertValidError( response, 400, 'property-statement-id-mismatch', context );
@@ -407,11 +430,12 @@ describe( 'PUT statement tests', () => {
 		it( 'responds 404 property-not-found for nonexistent property', async () => {
 			const propertyId = 'P9999999';
 			const statementId = `${ propertyId }$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE`;
-			const response = await newReplacePropertyStatementRequestBuilder( propertyId, statementId )
+			const requestBuilder = newReplacePropertyStatementRequestBuilder( propertyId, statementId )
 				.withJsonBodyParam( 'statement', entityHelper.newStatementWithRandomStringValue(
 					testStatementPropertyId
-				) )
-				.assertValidRequest().makeRequest();
+				) );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -424,10 +448,12 @@ describe( 'PUT statement tests', () => {
 			const statementSerialization = entityHelper.newStatementWithRandomStringValue(
 				testStatementPropertyId
 			);
-			const response = await newReplaceStatementRequestBuilder(
+			const requestBuilder = newReplaceStatementRequestBuilder(
 				testStatementId.replace( 'P', 'X' ),
 				statementSerialization
-			).assertInvalidRequest().makeRequest();
+			);
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -439,11 +465,12 @@ describe( 'PUT statement tests', () => {
 
 		it( 'responds 404 statement not found for nonexistent property', async () => {
 			const statementId = 'P9999999$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
-			const response = await newReplaceStatementRequestBuilder( statementId )
+			const requestBuilder = newReplaceStatementRequestBuilder( statementId )
 				.withJsonBodyParam( 'statement', entityHelper.newStatementWithRandomStringValue(
 					testStatementPropertyId
-				) )
-				.assertValidRequest().makeRequest();
+				) );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'statement' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );

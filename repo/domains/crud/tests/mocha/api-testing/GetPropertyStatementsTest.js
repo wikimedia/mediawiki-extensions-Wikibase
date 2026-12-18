@@ -43,9 +43,9 @@ describe( newGetPropertyStatementsRequestBuilder().getRouteDescription(), () => 
 	} );
 
 	it( 'can GET statements of a property with metadata', async () => {
-		const response = await newGetPropertyStatementsRequestBuilder( propertyId )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyStatementsRequestBuilder( propertyId );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.exists( response.body[ testStatementPropertyId1 ] );
@@ -63,10 +63,10 @@ describe( newGetPropertyStatementsRequestBuilder().getRouteDescription(), () => 
 	} );
 
 	it( 'can filter statements by property', async () => {
-		const response = await newGetPropertyStatementsRequestBuilder( propertyId )
-			.withQueryParam( 'property', testStatementPropertyId1 )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyStatementsRequestBuilder( propertyId )
+			.withQueryParam( 'property', testStatementPropertyId1 );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.deepEqual( Object.keys( response.body ), [ testStatementPropertyId1 ] );
@@ -75,27 +75,27 @@ describe( newGetPropertyStatementsRequestBuilder().getRouteDescription(), () => 
 
 	it( 'can GET empty statements list', async () => {
 		const createPropertyResponse = await createUniqueStringProperty();
-		const response = await newGetPropertyStatementsRequestBuilder( createPropertyResponse.body.id )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyStatementsRequestBuilder( createPropertyResponse.body.id );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.empty( response.body );
 	} );
 
 	it( '404 error - property not found', async () => {
-		const response = await newGetPropertyStatementsRequestBuilder( 'P999999' )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyStatementsRequestBuilder( 'P999999' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );
 	} );
 
 	it( '400 error - bad request, invalid subject property ID', async () => {
-		const response = await newGetPropertyStatementsRequestBuilder( 'X123' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyStatementsRequestBuilder( 'X123' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -107,10 +107,10 @@ describe( newGetPropertyStatementsRequestBuilder().getRouteDescription(), () => 
 
 	it( '400 error - bad request, invalid filter property ID', async () => {
 		const queryParamName = 'property';
-		const response = await newGetPropertyStatementsRequestBuilder( propertyId )
-			.withQueryParam( queryParamName, 'X123' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyStatementsRequestBuilder( propertyId )
+			.withQueryParam( queryParamName, 'X123' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 400, 'invalid-query-parameter', { parameter: queryParamName } );
 		assert.include( response.body.message, queryParamName );

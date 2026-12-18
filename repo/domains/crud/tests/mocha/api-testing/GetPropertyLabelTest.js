@@ -21,7 +21,9 @@ describe( newGetPropertyLabelRequestBuilder().getRouteDescription(), () => {
 	} );
 
 	it( 'can get a label of a property', async () => {
-		const response = await newGetPropertyLabelRequestBuilder( propertyId, 'en' ).assertValidRequest().makeRequest();
+		const requestBuilder = newGetPropertyLabelRequestBuilder( propertyId, 'en' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.strictEqual( response.body, propertyEnLabel );
@@ -33,9 +35,9 @@ describe( newGetPropertyLabelRequestBuilder().getRouteDescription(), () => {
 
 	it( 'responds 404 if the property does not exist', async () => {
 		const nonExistentProperty = 'P99999999';
-		const response = await newGetPropertyLabelRequestBuilder( nonExistentProperty, 'en' )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyLabelRequestBuilder( nonExistentProperty, 'en' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -43,18 +45,18 @@ describe( newGetPropertyLabelRequestBuilder().getRouteDescription(), () => {
 
 	it( 'responds 404 if the label does not exist', async () => {
 		const languageCodeWithNoDefinedLabel = 'ko';
-		const response = await newGetPropertyLabelRequestBuilder( propertyId, languageCodeWithNoDefinedLabel )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyLabelRequestBuilder( propertyId, languageCodeWithNoDefinedLabel );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'label' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );
 	} );
 
 	it( '400 - invalid property ID', async () => {
-		const response = await newGetPropertyLabelRequestBuilder( 'X123', 'en' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyLabelRequestBuilder( 'X123', 'en' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -65,9 +67,9 @@ describe( newGetPropertyLabelRequestBuilder().getRouteDescription(), () => {
 	} );
 
 	it( '400 - invalid language code', async () => {
-		const response = await newGetPropertyLabelRequestBuilder( propertyId, '1e' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyLabelRequestBuilder( propertyId, '1e' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,

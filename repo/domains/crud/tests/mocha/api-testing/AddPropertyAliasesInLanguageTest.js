@@ -54,9 +54,9 @@ describe( newRequest().getRouteDescription(), () => {
 
 	describe( '20x success response ', () => {
 		it( 'can add to an existing list of aliases with edit metadata omitted', async () => {
-			const response = await newRequest( testPropertyId, 'en', [ 'next english alias' ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( testPropertyId, 'en', [ 'next english alias' ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid200Response(
 				response,
@@ -72,13 +72,13 @@ describe( newRequest().getRouteDescription(), () => {
 			const language = 'fr';
 			const newAlias = 'fr-alias';
 
-			const response = await newRequest( testPropertyId, language, [ newAlias, existingFrenchAlias ] )
+			const requestBuilder = newRequest( testPropertyId, language, [ newAlias, existingFrenchAlias ] )
 				.withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', editSummary )
-				.withUser( user )
-				.assertValidRequest()
-				.makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid200Response( response, [ existingFrenchAlias, newAlias ] );
 			const editMetadata = await entityHelper.getLatestEditMetadata( testPropertyId );
@@ -93,9 +93,9 @@ describe( newRequest().getRouteDescription(), () => {
 
 		it( 'can create a new list of aliases with edit metadata omitted', async () => {
 			const newAliases = [ 'first de alias', 'second de alias' ];
-			const response = await newRequest( testPropertyId, 'de', newAliases )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( testPropertyId, 'de', newAliases );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid201Response( response, newAliases );
 		} );
@@ -103,9 +103,9 @@ describe( newRequest().getRouteDescription(), () => {
 
 	describe( '400 error response', () => {
 		it( 'invalid request data', async () => {
-			const response = await newRequest( testPropertyId, 'en', 'invalid alias type' )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( testPropertyId, 'en', 'invalid alias type' );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 400 );
 			assert.strictEqual( response.body.code, 'invalid-value' );
@@ -113,9 +113,9 @@ describe( newRequest().getRouteDescription(), () => {
 		} );
 
 		it( 'invalid property id', async () => {
-			const response = await newRequest( 'X123', 'en', [ 'new alias' ] )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( 'X123', 'en', [ 'new alias' ] );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -126,9 +126,9 @@ describe( newRequest().getRouteDescription(), () => {
 		} );
 
 		it( 'invalid language code', async () => {
-			const response = await newRequest( testPropertyId, '1e', [ 'new alias' ] )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( testPropertyId, '1e', [ 'new alias' ] );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -139,10 +139,10 @@ describe( newRequest().getRouteDescription(), () => {
 		} );
 
 		it( 'missing top-level field', async () => {
-			const response = await newRequest( testPropertyId, '1e', [ 'new alias' ] )
-				.withEmptyJsonBody()
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( testPropertyId, '1e', [ 'new alias' ] )
+				.withEmptyJsonBody();
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 400 );
 			assert.strictEqual( response.body.code, 'missing-field' );
@@ -151,18 +151,18 @@ describe( newRequest().getRouteDescription(), () => {
 		} );
 
 		it( 'alias is empty', async () => {
-			const response = await newRequest( testPropertyId, 'en', [ '' ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( testPropertyId, 'en', [ '' ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/aliases/0' } );
 			assert.strictEqual( response.body.message, "Invalid value at '/aliases/0'" );
 		} );
 
 		it( 'alias list is empty', async () => {
-			const response = await newRequest( testPropertyId, 'en', [] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( testPropertyId, 'en', [] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const path = '/aliases';
 			assertValidError( response, 400, 'invalid-value', { path: path } );
@@ -174,9 +174,9 @@ describe( newRequest().getRouteDescription(), () => {
 			// may fail if $wgWBRepoSettings['string-limits']['multilang']['length'] is overwritten
 			const maxLength = 250;
 			const alias = 'x'.repeat( maxLength + 1 );
-			const response = await newRequest( testPropertyId, 'en', [ alias ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( testPropertyId, 'en', [ alias ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'value-too-long', { path: '/aliases/0', limit: maxLength } );
 			assert.strictEqual( response.body.message, 'The input value is too long' );
@@ -184,9 +184,9 @@ describe( newRequest().getRouteDescription(), () => {
 		} );
 
 		it( 'alias contains invalid characters', async () => {
-			const response = await newRequest( testPropertyId, 'en', [ 'tab characters \t not allowed' ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( testPropertyId, 'en', [ 'tab characters \t not allowed' ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const path = '/aliases/0';
 			assertValidError( response, 400, 'invalid-value', { path } );
@@ -196,9 +196,9 @@ describe( newRequest().getRouteDescription(), () => {
 
 	it( 'responds 404 if the property does not exist', async () => {
 		const propertyId = 'P9999999';
-		const response = await newRequest( propertyId, 'en', [ 'my property alias' ] )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newRequest( propertyId, 'en', [ 'my property alias' ] );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );

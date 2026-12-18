@@ -22,9 +22,9 @@ describe( newGetPropertyAliasesInLanguageRequestBuilder().getRouteDescription(),
 	it( 'can get language specific aliases of a property', async () => {
 		const testPropertyCreationMetadata = await getLatestEditMetadata( propertyId );
 
-		const response = await newGetPropertyAliasesInLanguageRequestBuilder( propertyId, 'en' )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyAliasesInLanguageRequestBuilder( propertyId, 'en' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.deepEqual( response.body, [ 'example of', 'is a' ] );
@@ -33,9 +33,9 @@ describe( newGetPropertyAliasesInLanguageRequestBuilder().getRouteDescription(),
 	} );
 
 	it( '400 - invalid property ID', async () => {
-		const response = await newGetPropertyAliasesInLanguageRequestBuilder( 'X123', 'en' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyAliasesInLanguageRequestBuilder( 'X123', 'en' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -46,9 +46,9 @@ describe( newGetPropertyAliasesInLanguageRequestBuilder().getRouteDescription(),
 	} );
 
 	it( '400 - invalid language code', async () => {
-		const response = await newGetPropertyAliasesInLanguageRequestBuilder( propertyId, '1e' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyAliasesInLanguageRequestBuilder( propertyId, '1e' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -60,9 +60,9 @@ describe( newGetPropertyAliasesInLanguageRequestBuilder().getRouteDescription(),
 
 	it( 'responds 404 in case the property does not exist', async () => {
 		const nonExistentProperty = 'P99999999';
-		const response = await newGetPropertyAliasesInLanguageRequestBuilder( nonExistentProperty, 'en' )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyAliasesInLanguageRequestBuilder( nonExistentProperty, 'en' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -70,9 +70,9 @@ describe( newGetPropertyAliasesInLanguageRequestBuilder().getRouteDescription(),
 
 	it( 'responds 404 in case the property has no aliases in the requested language', async () => {
 		const languageCode = 'ar';
-		const response = await newGetPropertyAliasesInLanguageRequestBuilder( propertyId, languageCode )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyAliasesInLanguageRequestBuilder( propertyId, languageCode );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'aliases' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );

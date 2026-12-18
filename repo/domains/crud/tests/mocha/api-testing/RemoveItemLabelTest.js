@@ -31,13 +31,13 @@ describe( newRemoveItemLabelRequestBuilder().getRouteDescription(), () => {
 			const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 			const comment = 'remove english label';
 
-			const response = await newRemoveItemLabelRequestBuilder( testItemId, languageCode )
+			const requestBuilder = newRemoveItemLabelRequestBuilder( testItemId, languageCode )
 				.withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', comment )
-				.withUser( user )
-				.assertValidRequest()
-				.makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 			assert.strictEqual( response.body, 'Label deleted' );
@@ -59,8 +59,9 @@ describe( newRemoveItemLabelRequestBuilder().getRouteDescription(), () => {
 	describe( '400 error response', () => {
 		it( 'invalid item id', async () => {
 			const itemId = testItemId.replace( 'Q', 'P' );
-			const response = await newRemoveItemLabelRequestBuilder( itemId, 'en' )
-				.assertInvalidRequest().makeRequest();
+			const requestBuilder = newRemoveItemLabelRequestBuilder( itemId, 'en' );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -71,8 +72,9 @@ describe( newRemoveItemLabelRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'invalid language code', async () => {
-			const response = await newRemoveItemLabelRequestBuilder( testItemId, 'xyz' )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newRemoveItemLabelRequestBuilder( testItemId, 'xyz' );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -86,8 +88,9 @@ describe( newRemoveItemLabelRequestBuilder().getRouteDescription(), () => {
 	describe( '404 error response', () => {
 		it( 'item not found', async () => {
 			const itemId = 'Q999999';
-			const response = await newRemoveItemLabelRequestBuilder( itemId, 'en' )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newRemoveItemLabelRequestBuilder( itemId, 'en' );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'item' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -95,8 +98,9 @@ describe( newRemoveItemLabelRequestBuilder().getRouteDescription(), () => {
 
 		it( 'label in the language specified does not exist', async () => {
 			const languageCode = 'ar';
-			const response = await newRemoveItemLabelRequestBuilder( testItemId, languageCode )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newRemoveItemLabelRequestBuilder( testItemId, languageCode );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'label' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -108,8 +112,9 @@ describe( newRemoveItemLabelRequestBuilder().getRouteDescription(), () => {
 			const redirectTarget = testItemId;
 			const redirectSource = await entityHelper.createRedirectForItem( redirectTarget );
 
-			const response = await newRemoveItemLabelRequestBuilder( redirectSource, 'en' )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newRemoveItemLabelRequestBuilder( redirectSource, 'en' );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 409, 'resource-redirected', { redirect_target: redirectTarget } );
 			assert.include( response.body.message, redirectSource );

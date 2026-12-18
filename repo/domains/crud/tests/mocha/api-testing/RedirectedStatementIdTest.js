@@ -135,9 +135,9 @@ describe( 'Redirected statementId requests', () => {
 		describe( newRequestBuilder().getRouteDescription(), () => {
 
 			it( 'redirects non-existent lowercase statement ID to existing one', async () => {
-				const response = await newRequestBuilder()
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newRequestBuilder();
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				expect( response ).to.have.status( 308 );
 				assert.isTrue( response.headers.location.endsWith( expectedStatementId() ) );

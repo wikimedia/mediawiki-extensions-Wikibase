@@ -36,9 +36,9 @@ describe( 'property prefix search', () => {
 
 	it( '200 - non-empty search response', async () => {
 		// Remove the last 3 characters to ensure only a prefix match
-		const response = await newSearchRequest( 'en', propertyEnLabel.slice( 0, -3 ) )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newSearchRequest( 'en', propertyEnLabel.slice( 0, -3 ) );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.lengthOf( response.body.results, 1 );
@@ -46,9 +46,9 @@ describe( 'property prefix search', () => {
 	} );
 
 	it( '200 - empty search response', async () => {
-		const response = await newSearchRequest( 'en', utils.uniq( 40 ) )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newSearchRequest( 'en', utils.uniq( 40 ) );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.lengthOf( response.body.results, 0 );
@@ -56,9 +56,9 @@ describe( 'property prefix search', () => {
 	} );
 
 	it( '200 - search response by ID (without language match)', async () => {
-		const response = await newSearchRequest( 'en', property.id )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newSearchRequest( 'en', property.id );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.lengthOf( response.body.results, 1 );
@@ -66,9 +66,9 @@ describe( 'property prefix search', () => {
 	} );
 
 	it( '400 - invalid language code', async () => {
-		const response = await newSearchRequest( 'not_a_valid_language', utils.uniq( 40 ) )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newSearchRequest( 'not_a_valid_language', utils.uniq( 40 ) );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 400 );
 		expect( response ).to.satisfyApiSchema();

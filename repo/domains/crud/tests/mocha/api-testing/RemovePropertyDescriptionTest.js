@@ -27,9 +27,9 @@ describe( newRemovePropertyDescriptionRequestBuilder().getRouteDescription(), ()
 			const description = `english description ${ utils.uniq() }`;
 			await newSetPropertyDescriptionRequestBuilder( testPropertyId, languageCode, description ).makeRequest();
 
-			const response = await newRemovePropertyDescriptionRequestBuilder( testPropertyId, languageCode )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRemovePropertyDescriptionRequestBuilder( testPropertyId, languageCode );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 			assert.strictEqual( response.body, 'Description deleted' );
@@ -49,13 +49,13 @@ describe( newRemovePropertyDescriptionRequestBuilder().getRouteDescription(), ()
 			const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 			const comment = 'remove english description';
 
-			const response = await newRemovePropertyDescriptionRequestBuilder( testPropertyId, languageCode )
+			const requestBuilder = newRemovePropertyDescriptionRequestBuilder( testPropertyId, languageCode )
 				.withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', comment )
-				.withUser( user )
-				.assertValidRequest()
-				.makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 			assert.strictEqual( response.body, 'Description deleted' );
@@ -77,8 +77,9 @@ describe( newRemovePropertyDescriptionRequestBuilder().getRouteDescription(), ()
 
 	describe( '400 error response', () => {
 		it( 'invalid property id', async () => {
-			const response = await newRemovePropertyDescriptionRequestBuilder( testPropertyId.replace( 'P', 'Q' ), 'en' )
-				.assertInvalidRequest().makeRequest();
+			const requestBuilder = newRemovePropertyDescriptionRequestBuilder( testPropertyId.replace( 'P', 'Q' ), 'en' );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -89,8 +90,9 @@ describe( newRemovePropertyDescriptionRequestBuilder().getRouteDescription(), ()
 		} );
 
 		it( 'invalid language code', async () => {
-			const response = await newRemovePropertyDescriptionRequestBuilder( testPropertyId, 'xyz' )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newRemovePropertyDescriptionRequestBuilder( testPropertyId, 'xyz' );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -104,8 +106,9 @@ describe( newRemovePropertyDescriptionRequestBuilder().getRouteDescription(), ()
 	describe( '404 error response', () => {
 		it( 'property not found', async () => {
 			const propertyId = 'P999999';
-			const response = await newRemovePropertyDescriptionRequestBuilder( propertyId, 'en' )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newRemovePropertyDescriptionRequestBuilder( propertyId, 'en' );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -113,8 +116,9 @@ describe( newRemovePropertyDescriptionRequestBuilder().getRouteDescription(), ()
 
 		it( 'description in the language specified does not exist', async () => {
 			const languageCode = 'ar';
-			const response = await newRemovePropertyDescriptionRequestBuilder( testPropertyId, languageCode )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newRemovePropertyDescriptionRequestBuilder( testPropertyId, languageCode );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'description' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );

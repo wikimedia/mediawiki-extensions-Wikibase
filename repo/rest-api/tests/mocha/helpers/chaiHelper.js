@@ -3,6 +3,8 @@
 const { Assertion, expect, util: utils } = require( 'chai' );
 const util = require( 'util' );
 const Ajv = require( 'ajv' );
+const { default: OpenAPIRequestCoercer } = require( 'openapi-request-coercer' );
+const { default: OpenAPIRequestValidator } = require( 'openapi-request-validator' );
 const { readFileSync } = require( 'fs' );
 
 function compileSchemaAndValidator() {
@@ -160,6 +162,47 @@ function buildSatisfyApiSchema( { openApiSchema, schemaValidator } ) {
 	};
 }
 
-Assertion.addMethod( 'satisfyApiSchema', buildSatisfyApiSchema( compileSchemaAndValidator() ) );
+const schemaAndValidator = compileSchemaAndValidator();
+
+Assertion.addMethod( 'satisfyApiSchema', buildSatisfyApiSchema( schemaAndValidator ) );
+
+Assertion.addMethod( 'validRequest', function () {
+	const { openApiSchema } = schemaAndValidator;
+	const { method, route, pathParams, queryParams, body, headers } = utils.flag( this, 'object' )
+		.getRequestData();
+	const lowerCaseMethod = method.toLowerCase();
+
+	if ( !openApiSchema.paths[ route ] ) {
+		throw new Error( `The route "${ route }" does not exist in the spec.` );
+	}
+	if ( !openApiSchema.paths[ route ][ lowerCaseMethod ] ) {
+		throw new Error( `The route "${ route }" does not allow method "${ method }".` );
+	}
+
+	const requestSpec = openApiSchema.paths[ route ][ lowerCaseMethod ];
+	// copy, since the coercer modifies the request in place
+	const coercedRequest = JSON.parse( JSON.stringify( {
+		endpoint: route,
+		params: pathParams,
+		query: queryParams,
+		body,
+		headers,
+	} ) );
+	new OpenAPIRequestCoercer( { parameters: requestSpec.parameters } ).coerce( coercedRequest );
+
+	const errors = new OpenAPIRequestValidator( requestSpec ).validateRequest( coercedRequest );
+
+	let errorMessage = '';
+	if ( errors !== undefined ) {
+		const error = errors.errors[ 0 ];
+		errorMessage = `[${ error.errorCode }] ${ error.path } ${ error.message } in '${ error.location }'`;
+	}
+
+	this.assert(
+		errors === undefined,
+		errorMessage,
+		'expected the request to be invalid, but it is not',
+	);
+} );
 
 module.exports = { expect };

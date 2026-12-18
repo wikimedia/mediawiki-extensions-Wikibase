@@ -28,9 +28,9 @@ describe( newGetSitelinksRequestBuilder().getRouteDescription(), () => {
 	} );
 
 	it( 'can GET sitelinks of an item', async () => {
-		const response = await newGetSitelinksRequestBuilder( testItemId )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetSitelinksRequestBuilder( testItemId );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.equal( response.body[ siteId ].title, linkedArticle );
@@ -41,9 +41,9 @@ describe( newGetSitelinksRequestBuilder().getRouteDescription(), () => {
 	it( 'can GET empty object if no sitelinks exist', async () => {
 		const item = await newCreateItemRequestBuilder( {} ).makeRequest();
 
-		const response = await newGetSitelinksRequestBuilder( item.body.id )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetSitelinksRequestBuilder( item.body.id );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.deepEqual( response.body, {} );
@@ -51,9 +51,9 @@ describe( newGetSitelinksRequestBuilder().getRouteDescription(), () => {
 
 	it( '400 error - bad request, invalid item ID', async () => {
 		const invalidItemId = 'X123';
-		const response = await newGetSitelinksRequestBuilder( invalidItemId )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetSitelinksRequestBuilder( invalidItemId );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -65,9 +65,9 @@ describe( newGetSitelinksRequestBuilder().getRouteDescription(), () => {
 
 	it( 'responds 404 in case the item does not exist', async () => {
 		const nonExistentItem = 'Q99999999';
-		const response = await newGetSitelinksRequestBuilder( nonExistentItem )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetSitelinksRequestBuilder( nonExistentItem );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'item' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -77,9 +77,9 @@ describe( newGetSitelinksRequestBuilder().getRouteDescription(), () => {
 		const redirectTarget = testItemId;
 		const redirectSource = await createRedirectForItem( redirectTarget );
 
-		const response = await newGetSitelinksRequestBuilder( redirectSource )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetSitelinksRequestBuilder( redirectSource );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 308 );
 		assert.isTrue(

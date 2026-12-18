@@ -22,9 +22,9 @@ describe( newGetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 	it( 'can get a language specific description of an item', async () => {
 		const testItemCreationMetadata = await getLatestEditMetadata( itemId );
 
-		const response = await newGetItemDescriptionRequestBuilder( itemId, 'en' )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemDescriptionRequestBuilder( itemId, 'en' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.deepEqual( response.body, 'English science fiction writer and humourist' );
@@ -34,9 +34,9 @@ describe( newGetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 
 	it( '400 error - bad request, invalid item ID', async () => {
 		const invalidItemId = 'X123';
-		const response = await newGetItemDescriptionRequestBuilder( invalidItemId, 'en' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemDescriptionRequestBuilder( invalidItemId, 'en' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -47,9 +47,9 @@ describe( newGetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 	} );
 
 	it( '400 error - bad request, invalid language code', async () => {
-		const response = await newGetItemDescriptionRequestBuilder( 'Q123', '1e' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemDescriptionRequestBuilder( 'Q123', '1e' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -61,9 +61,9 @@ describe( newGetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 
 	it( 'responds 404 in case the item does not exist', async () => {
 		const nonExistentItem = 'Q99999999';
-		const response = await newGetItemDescriptionRequestBuilder( nonExistentItem, 'en' )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemDescriptionRequestBuilder( nonExistentItem, 'en' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'item' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -71,9 +71,9 @@ describe( newGetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 
 	it( 'responds 404 in case the item has no description in the requested language', async () => {
 		const languageCode = 'ko';
-		const response = await newGetItemDescriptionRequestBuilder( itemId, languageCode )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemDescriptionRequestBuilder( itemId, languageCode );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'description' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -82,9 +82,9 @@ describe( newGetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 	it( '308 - item redirected', async () => {
 		const redirectTarget = itemId;
 		const redirectSource = await createRedirectForItem( redirectTarget );
-		const response = await newGetItemDescriptionRequestBuilder( redirectSource, 'en' )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemDescriptionRequestBuilder( redirectSource, 'en' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 308 );
 		assert.isTrue(

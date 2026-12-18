@@ -59,8 +59,9 @@ describe( 'PUT statement tests', () => {
 
 				it( 'can replace a statement to an item with edit metadata omitted', async () => {
 					const statement = entityHelper.newStatementWithRandomStringValue( predicatePropertyId );
-					const response = await newReplaceRequestBuilder( testItemId, testStatementId, statement )
-						.assertValidRequest().makeRequest();
+					const requestBuilder = newReplaceRequestBuilder( testItemId, testStatementId, statement );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValid200Response( response );
 
@@ -82,12 +83,13 @@ describe( 'PUT statement tests', () => {
 					const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 					const editSummary = 'omg look i made an edit';
 					const statement = entityHelper.newStatementWithRandomStringValue( predicatePropertyId );
-					const response = await newReplaceRequestBuilder( testItemId, testStatementId, statement )
+					const requestBuilder = newReplaceRequestBuilder( testItemId, testStatementId, statement )
 						.withJsonBodyParam( 'tags', [ tag ] )
 						.withJsonBodyParam( 'bot', true )
 						.withJsonBodyParam( 'comment', editSummary )
-						.withUser( user )
-						.assertValidRequest().makeRequest();
+						.withUser( user );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValid200Response( response );
 					assert.deepEqual( response.body.value.content, statement.value.content );
@@ -110,8 +112,8 @@ describe( 'PUT statement tests', () => {
 
 				it( 'is idempotent: repeating the same request only results in one edit', async () => {
 					const statement = entityHelper.newStatementWithRandomStringValue( predicatePropertyId );
-					const requestTemplate = newReplaceRequestBuilder( testItemId, testStatementId, statement )
-						.assertValidRequest();
+					const requestTemplate = newReplaceRequestBuilder( testItemId, testStatementId, statement );
+					expect( requestTemplate ).to.be.validRequest();
 
 					const response1 = await requestTemplate.makeRequest();
 					const response2 = await requestTemplate.makeRequest();
@@ -156,8 +158,9 @@ describe( 'PUT statement tests', () => {
 			describe( '400 error response', () => {
 				it( 'statement ID contains invalid entity ID', async () => {
 					const statement = entityHelper.newStatementWithRandomStringValue( predicatePropertyId );
-					const response = await newReplaceRequestBuilder( testItemId, testStatementId.replace( 'Q', 'X' ), statement )
-						.assertInvalidRequest().makeRequest();
+					const requestBuilder = newReplaceRequestBuilder( testItemId, testStatementId.replace( 'Q', 'X' ), statement );
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError(
 						response,
@@ -169,8 +172,9 @@ describe( 'PUT statement tests', () => {
 
 				it( 'statement ID is invalid format', async () => {
 					const statement = entityHelper.newStatementWithRandomStringValue( predicatePropertyId );
-					const response = await newReplaceRequestBuilder( testItemId, 'not-a-valid-format', statement )
-						.assertInvalidRequest().makeRequest();
+					const requestBuilder = newReplaceRequestBuilder( testItemId, 'not-a-valid-format', statement );
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError(
 						response,
@@ -183,8 +187,9 @@ describe( 'PUT statement tests', () => {
 				it( 'invalid operation - new statement has a different Statement ID', async () => {
 					const statement = entityHelper.newStatementWithRandomStringValue( predicatePropertyId );
 					statement.id = testItemId + '$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
-					const response = await newReplaceRequestBuilder( testItemId, testStatementId, statement )
-						.assertInvalidRequest().makeRequest();
+					const requestBuilder = newReplaceRequestBuilder( testItemId, testStatementId, statement );
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError(
 						response,
@@ -199,8 +204,9 @@ describe( 'PUT statement tests', () => {
 						{ data_type: 'string' }
 					).makeRequest() ).body.id;
 					const statement = entityHelper.newStatementWithRandomStringValue( differentPropertyId );
-					const response = await newReplaceRequestBuilder( testItemId, testStatementId, statement )
-						.assertValidRequest().makeRequest();
+					const requestBuilder = newReplaceRequestBuilder( testItemId, testStatementId, statement );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError(
 						response,
@@ -211,8 +217,9 @@ describe( 'PUT statement tests', () => {
 				} );
 
 				it( 'invalid statement type: string', async () => {
-					const response = await newReplaceRequestBuilder( testItemId, testStatementId, 'statement-not-string' )
-						.assertInvalidRequest().makeRequest();
+					const requestBuilder = newReplaceRequestBuilder( testItemId, testStatementId, 'statement-not-string' );
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					expect( response ).to.have.status( 400 );
 					assert.strictEqual( response.body.code, 'invalid-value' );
@@ -220,8 +227,9 @@ describe( 'PUT statement tests', () => {
 				} );
 
 				it( 'invalid statement type: array', async () => {
-					const response = await newReplaceRequestBuilder( testItemId, testStatementId, [ 'statement-not-array' ] )
-						.assertInvalidRequest().makeRequest();
+					const requestBuilder = newReplaceRequestBuilder( testItemId, testStatementId, [ 'statement-not-array' ] );
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError( response, 400, 'invalid-value', { path: '/statement' } );
 				} );
@@ -229,18 +237,19 @@ describe( 'PUT statement tests', () => {
 				it( 'invalid statement field', async () => {
 					const invalidStatement = { property: { id: [ 'P1' ] }, value: { type: 'novalue' } };
 
-					const response = await newReplaceRequestBuilder( testItemId, testStatementId, invalidStatement )
-						.assertInvalidRequest().makeRequest();
+					const requestBuilder = newReplaceRequestBuilder( testItemId, testStatementId, invalidStatement );
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError( response, 400, 'invalid-value', { path: '/statement/property/id' } );
 					assert.include( response.body.message, 'statement/property/id' );
 				} );
 
 				it( 'missing top-level field', async () => {
-					const response = await newReplaceRequestBuilder( testItemId, testStatementId, {} )
-						.withEmptyJsonBody()
-						.assertInvalidRequest()
-						.makeRequest();
+					const requestBuilder = newReplaceRequestBuilder( testItemId, testStatementId, {} )
+						.withEmptyJsonBody();
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					expect( response ).to.have.status( 400 );
 					assert.strictEqual( response.body.code, 'missing-field' );
@@ -252,8 +261,9 @@ describe( 'PUT statement tests', () => {
 					const statement = entityHelper.newStatementWithRandomStringValue( predicatePropertyId );
 					delete statement.property.id;
 
-					const response = await newReplaceRequestBuilder( testItemId, testStatementId, statement )
-						.assertInvalidRequest().makeRequest();
+					const requestBuilder = newReplaceRequestBuilder( testItemId, testStatementId, statement );
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError( response, 400, 'missing-field', { path: '/statement/property', field: 'id' } );
 					assert.strictEqual( response.body.message, 'Required field missing' );
@@ -266,8 +276,9 @@ describe( 'PUT statement tests', () => {
 						{ property: { id: nonExistentProperty }, value: { type: 'novalue' } }
 					];
 
-					const response = await newReplaceRequestBuilder( testItemId, testStatementId, statement )
-						.assertValidRequest().makeRequest();
+					const requestBuilder = newReplaceRequestBuilder( testItemId, testStatementId, statement );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError(
 						response,
@@ -286,8 +297,9 @@ describe( 'PUT statement tests', () => {
 						parts: [ { property: { id: nonExistentProperty }, value: { type: 'novalue' } } ]
 					};
 
-					const response = await newReplaceRequestBuilder( testItemId, testStatementId, statement )
-						.assertValidRequest().makeRequest();
+					const requestBuilder = newReplaceRequestBuilder( testItemId, testStatementId, statement );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError(
 						response,
@@ -303,8 +315,9 @@ describe( 'PUT statement tests', () => {
 				it( 'statement not found on item', async () => {
 					const statementId = testItemId + '$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
 					const statement = entityHelper.newStatementWithRandomStringValue( predicatePropertyId );
-					const response = await newReplaceRequestBuilder( testItemId, statementId, statement )
-						.assertValidRequest().makeRequest();
+					const requestBuilder = newReplaceRequestBuilder( testItemId, statementId, statement );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError( response, 404, 'resource-not-found', { resource_type: 'statement' } );
 					assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -319,8 +332,9 @@ describe( 'PUT statement tests', () => {
 		it( 'responds 400 for invalid item ID', async () => {
 			const itemId = 'X123';
 			const statement = entityHelper.newStatementWithRandomStringValue( predicatePropertyId );
-			const response = await newReplaceItemStatementRequestBuilder( itemId, testStatementId, statement )
-				.assertInvalidRequest().makeRequest();
+			const requestBuilder = newReplaceItemStatementRequestBuilder( itemId, testStatementId, statement );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -333,8 +347,9 @@ describe( 'PUT statement tests', () => {
 		it( 'responds 400 if subject ID is not an item ID', async () => {
 			const itemId = 'P123';
 			const statement = entityHelper.newStatementWithRandomStringValue( predicatePropertyId );
-			const response = await newReplaceItemStatementRequestBuilder( itemId, testStatementId, statement )
-				.assertInvalidRequest().makeRequest();
+			const requestBuilder = newReplaceItemStatementRequestBuilder( itemId, testStatementId, statement );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -348,10 +363,10 @@ describe( 'PUT statement tests', () => {
 			const itemId = 'Q9999999';
 			const statementId = `${ itemId }$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE`;
 			const statement = entityHelper.newStatementWithRandomStringValue( predicatePropertyId );
-			const response = await newReplaceItemStatementRequestBuilder( itemId, statementId )
-				.withJsonBodyParam( 'statement', statement )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newReplaceItemStatementRequestBuilder( itemId, statementId )
+				.withJsonBodyParam( 'statement', statement );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'item' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -361,9 +376,10 @@ describe( 'PUT statement tests', () => {
 			const redirectSource = await entityHelper.createRedirectForItem( testItemId );
 			const statementId = redirectSource + '$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
 			const statement = entityHelper.newStatementWithRandomStringValue( predicatePropertyId );
-			const response = await newReplaceItemStatementRequestBuilder( redirectSource, statementId )
-				.withJsonBodyParam( 'statement', statement )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newReplaceItemStatementRequestBuilder( redirectSource, statementId )
+				.withJsonBodyParam( 'statement', statement );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'statement' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -372,10 +388,10 @@ describe( 'PUT statement tests', () => {
 		it( 'responds 400 if item and statement do not match', async () => {
 			const itemId = ( await newCreateItemRequestBuilder( {} ).makeRequest() ).body.id;
 			const statement = entityHelper.newStatementWithRandomStringValue( predicatePropertyId );
-			const response = await newReplaceItemStatementRequestBuilder( itemId, testStatementId )
-				.withJsonBodyParam( 'statement', statement )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newReplaceItemStatementRequestBuilder( itemId, testStatementId )
+				.withJsonBodyParam( 'statement', statement );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { item_id: itemId, statement_id: testStatementId };
 			assertValidError( response, 400, 'item-statement-id-mismatch', context );
@@ -387,8 +403,9 @@ describe( 'PUT statement tests', () => {
 		it( 'responds 400 invalid-statement-id if statement is not on a valid entity', async () => {
 			const statementId = testStatementId.replace( 'Q', 'X' );
 			const statement = entityHelper.newStatementWithRandomStringValue( predicatePropertyId );
-			const response = await newReplaceStatementRequestBuilder( statementId, statement )
-				.assertInvalidRequest().makeRequest();
+			const requestBuilder = newReplaceStatementRequestBuilder( statementId, statement );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -401,10 +418,10 @@ describe( 'PUT statement tests', () => {
 		it( 'responds 404 statement not found for nonexistent item', async () => {
 			const statementId = 'Q9999999$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
 			const statement = entityHelper.newStatementWithRandomStringValue( predicatePropertyId );
-			const response = await newReplaceStatementRequestBuilder( statementId )
-				.withJsonBodyParam( 'statement', statement )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newReplaceStatementRequestBuilder( statementId )
+				.withJsonBodyParam( 'statement', statement );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'statement' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -414,9 +431,10 @@ describe( 'PUT statement tests', () => {
 			const redirectSource = await entityHelper.createRedirectForItem( testItemId );
 			const statementId = redirectSource + '$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
 			const statement = entityHelper.newStatementWithRandomStringValue( predicatePropertyId );
-			const response = await newReplaceStatementRequestBuilder( statementId )
-				.withJsonBodyParam( 'statement', statement )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newReplaceStatementRequestBuilder( statementId )
+				.withJsonBodyParam( 'statement', statement );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'statement' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );

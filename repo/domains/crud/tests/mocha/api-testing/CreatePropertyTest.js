@@ -22,9 +22,9 @@ describe( newCreatePropertyRequestBuilder().getRouteDescription(), () => {
 	describe( '201 success response ', () => {
 		it( 'can create a minimal property', async () => {
 			const property = { data_type: 'string' };
-			const response = await newCreatePropertyRequestBuilder( property )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newCreatePropertyRequestBuilder( property );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 201 );
 			assert.header( response, 'Location', `${ response.request.url }/${ response.body.id }` );
@@ -50,13 +50,15 @@ describe( newCreatePropertyRequestBuilder().getRouteDescription(), () => {
 				} ]
 			};
 
-			const response = await newCreatePropertyRequestBuilder( {
+			const requestBuilder = newCreatePropertyRequestBuilder( {
 				data_type,
 				labels,
 				descriptions,
 				aliases,
 				statements
-			} ).assertValidRequest().makeRequest();
+			} );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 201 );
 			assert.deepEqual( response.body.labels, labels );
@@ -71,13 +73,13 @@ describe( newCreatePropertyRequestBuilder().getRouteDescription(), () => {
 			const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 			const editSummary = 'omg look i created a property';
 
-			const response = await newCreatePropertyRequestBuilder( { data_type: 'string' } )
+			const requestBuilder = newCreatePropertyRequestBuilder( { data_type: 'string' } )
 				.withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', editSummary )
-				.withUser( user )
-				.assertValidRequest()
-				.makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 201 );
 			const editMetadata = await entityHelper.getLatestEditMetadata( response.body.id );
@@ -93,7 +95,9 @@ describe( newCreatePropertyRequestBuilder().getRouteDescription(), () => {
 
 	describe( '400', () => {
 		it( 'responds with missing-field error without a data type', async () => {
-			const response = await newCreatePropertyRequestBuilder( {} ).assertInvalidRequest().makeRequest();
+			const requestBuilder = newCreatePropertyRequestBuilder( {} );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -291,7 +295,9 @@ describe( newCreatePropertyRequestBuilder().getRouteDescription(), () => {
 			};
 			const property = { data_type: 'string', statements: { [ propertyIdKey ]: [ validStatement ] } };
 
-			const response = await newCreatePropertyRequestBuilder( property ).assertValidRequest().makeRequest();
+			const requestBuilder = newCreatePropertyRequestBuilder( property );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -353,10 +359,14 @@ describe( newCreatePropertyRequestBuilder().getRouteDescription(), () => {
 
 			const property = { data_type: 'string', labels: { [ languageCode ]: label } };
 
-			const existingEntityResponse = await newCreatePropertyRequestBuilder( property ).assertValidRequest().makeRequest();
+			const requestBuilder = newCreatePropertyRequestBuilder( property );
+			expect( requestBuilder ).to.be.validRequest();
+			const existingEntityResponse = await requestBuilder.makeRequest();
 			const existingPropertyId = existingEntityResponse.body.id;
 
-			const response = await newCreatePropertyRequestBuilder( property ).assertValidRequest().makeRequest();
+			const requestBuilder2 = newCreatePropertyRequestBuilder( property );
+			expect( requestBuilder2 ).to.be.validRequest();
+			const response = await requestBuilder2.makeRequest();
 
 			const context = { language: languageCode, conflicting_property_id: existingPropertyId };
 			assertValidError(

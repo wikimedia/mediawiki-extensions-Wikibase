@@ -67,15 +67,15 @@ describe( newPatchPropertyAliasesRequestBuilder().getRouteDescription(), () => {
 			const user = await getOrCreateBotUser();
 			const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 			const editSummary = 'I made a patch';
-			const response = await newPatchPropertyAliasesRequestBuilder(
+			const requestBuilder = newPatchPropertyAliasesRequestBuilder(
 				testPropertyId,
 				[ { op: 'add', path: '/de', value: [ newDeAlias ] } ]
 			).withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', editSummary )
-				.withUser( user )
-				.assertValidRequest()
-				.makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid200Response( response );
 
@@ -91,8 +91,9 @@ describe( newPatchPropertyAliasesRequestBuilder().getRouteDescription(), () => {
 
 	describe( '400 Bad Request', () => {
 		it( 'property ID is invalid', async () => {
-			const response = await newPatchPropertyAliasesRequestBuilder( 'X123', [] )
-				.assertInvalidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyAliasesRequestBuilder( 'X123', [] );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -108,9 +109,11 @@ describe( newPatchPropertyAliasesRequestBuilder().getRouteDescription(), () => {
 	describe( '422 Unprocessable Content', () => {
 		it( 'empty alias', async () => {
 			const language = 'de';
-			const response = await newPatchPropertyAliasesRequestBuilder( testPropertyId, [
+			const requestBuilder = newPatchPropertyAliasesRequestBuilder( testPropertyId, [
 				{ op: 'add', path: `/${ language }`, value: [ '' ] }
-			] ).assertValidRequest().makeRequest();
+			] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ language }/0`, value: '' };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -122,9 +125,11 @@ describe( newPatchPropertyAliasesRequestBuilder().getRouteDescription(), () => {
 			// this assumes the default value of 250 from Wikibase.default.php is in place and
 			// may fail if $wgWBRepoSettings['string-limits']['multilang']['length'] is overwritten
 			const maxLength = 250;
-			const response = await newPatchPropertyAliasesRequestBuilder( testPropertyId, [
+			const requestBuilder = newPatchPropertyAliasesRequestBuilder( testPropertyId, [
 				{ op: 'add', path: `/${ language }`, value: [ 'x'.repeat( maxLength + 1 ) ] }
-			] ).assertValidRequest().makeRequest();
+			] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ language }/0`, limit: maxLength };
 			assertValidError( response, 422, 'patch-result-value-too-long', context );
@@ -134,9 +139,11 @@ describe( newPatchPropertyAliasesRequestBuilder().getRouteDescription(), () => {
 		it( 'alias contains invalid characters', async () => {
 			const language = 'en';
 			const invalidAlias = 'tab\t tab\t tab';
-			const response = await newPatchPropertyAliasesRequestBuilder( testPropertyId, [
+			const requestBuilder = newPatchPropertyAliasesRequestBuilder( testPropertyId, [
 				{ op: 'add', path: `/${ language }`, value: [ invalidAlias ] }
-			] ).assertValidRequest().makeRequest();
+			] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -148,9 +155,11 @@ describe( newPatchPropertyAliasesRequestBuilder().getRouteDescription(), () => {
 
 		it( 'invalid language code', async () => {
 			const invalidLanguage = 'not-a-valid-language';
-			const response = await newPatchPropertyAliasesRequestBuilder( testPropertyId, [
+			const requestBuilder = newPatchPropertyAliasesRequestBuilder( testPropertyId, [
 				{ op: 'add', path: `/${ invalidLanguage }`, value: [ 'alias' ] }
-			] ).assertValidRequest().makeRequest();
+			] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 422, 'patch-result-invalid-key', { path: '', key: invalidLanguage } );
 		} );
@@ -158,9 +167,9 @@ describe( newPatchPropertyAliasesRequestBuilder().getRouteDescription(), () => {
 
 	it( '404 if the property does not exist', async () => {
 		const propertyId = 'P999999999';
-		const response = await newPatchPropertyAliasesRequestBuilder( propertyId, [] )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newPatchPropertyAliasesRequestBuilder( propertyId, [] );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -169,9 +178,9 @@ describe( newPatchPropertyAliasesRequestBuilder().getRouteDescription(), () => {
 	describe( '409', () => {
 		it( '"path" field target does not exist', async () => {
 			const operation = { op: 'remove', path: '/path/does/not/exist' };
-			const response = await newPatchPropertyAliasesRequestBuilder( testPropertyId, [ operation ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newPatchPropertyAliasesRequestBuilder( testPropertyId, [ operation ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/patch/0/path' };
 			assertValidError( response, 409, 'patch-target-not-found', context );
@@ -180,9 +189,9 @@ describe( newPatchPropertyAliasesRequestBuilder().getRouteDescription(), () => {
 
 		it( '"from" field target does not exist', async () => {
 			const operation = { op: 'copy', from: '/path/does/not/exist', path: '/en' };
-			const response = await newPatchPropertyAliasesRequestBuilder( testPropertyId, [ operation ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newPatchPropertyAliasesRequestBuilder( testPropertyId, [ operation ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/patch/0/from' };
 			assertValidError( response, 409, 'patch-target-not-found', context );
@@ -194,9 +203,9 @@ describe( newPatchPropertyAliasesRequestBuilder().getRouteDescription(), () => {
 			const enAliases = ( await newGetPropertyAliasesInLanguageRequestBuilder( testPropertyId, 'en' )
 				.makeRequest() ).body;
 
-			const response = await newPatchPropertyAliasesRequestBuilder( testPropertyId, [ operation ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newPatchPropertyAliasesRequestBuilder( testPropertyId, [ operation ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 409, 'patch-test-failed', { path: '/patch/0', actual_value: enAliases[ 0 ] } );
 			assert.strictEqual( response.body.message, 'Test operation in the provided patch failed' );

@@ -212,6 +212,17 @@ class RequestBuilder {
 		return openapiSchema.paths[ this.route ][ this.method.toLowerCase() ].operationId;
 	}
 
+	getRequestData() {
+		return {
+			method: this.method,
+			route: this.route,
+			pathParams: this.pathParams,
+			queryParams: this.queryParams,
+			body: this.jsonBodyParams,
+			headers: this.headers,
+		};
+	}
+
 	getMethod() {
 		return this.method;
 	}

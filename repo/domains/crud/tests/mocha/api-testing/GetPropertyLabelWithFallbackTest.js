@@ -16,9 +16,9 @@ describe( newGetPropertyLabelWithFallbackRequestBuilder().getRouteDescription(),
 	const fallbackLanguageWithExistingLabel = 'de';
 
 	async function makeRequestWithMulHeader( requestBuilder ) {
-		return requestBuilder.withConfigOverride( 'wgWBRepoSettings', { enableMulLanguageCode: true } )
-			.assertValidRequest()
-			.makeRequest();
+		requestBuilder.withConfigOverride( 'wgWBRepoSettings', { enableMulLanguageCode: true } );
+		expect( requestBuilder ).to.be.validRequest();
+		return requestBuilder.makeRequest();
 	}
 
 	before( async () => {
@@ -29,9 +29,9 @@ describe( newGetPropertyLabelWithFallbackRequestBuilder().getRouteDescription(),
 	} );
 
 	it( '200 - can get a label of a property', async () => {
-		const response = await newGetPropertyLabelWithFallbackRequestBuilder( propertyId, fallbackLanguageWithExistingLabel )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyLabelWithFallbackRequestBuilder( propertyId, fallbackLanguageWithExistingLabel );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.strictEqual( response.body, propertyDeLabel );
@@ -68,9 +68,9 @@ describe( newGetPropertyLabelWithFallbackRequestBuilder().getRouteDescription(),
 	} );
 
 	it( '400 - invalid property ID', async () => {
-		const response = await newGetPropertyLabelWithFallbackRequestBuilder( 'X123', fallbackLanguageWithExistingLabel )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyLabelWithFallbackRequestBuilder( 'X123', fallbackLanguageWithExistingLabel );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -81,9 +81,9 @@ describe( newGetPropertyLabelWithFallbackRequestBuilder().getRouteDescription(),
 	} );
 
 	it( '400 - invalid language code', async () => {
-		const response = await newGetPropertyLabelWithFallbackRequestBuilder( propertyId, '1e' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyLabelWithFallbackRequestBuilder( propertyId, '1e' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -95,10 +95,12 @@ describe( newGetPropertyLabelWithFallbackRequestBuilder().getRouteDescription(),
 
 	it( '404 - in case property does not exist', async () => {
 		const nonExistentProperty = 'P99999999';
-		const response = await newGetPropertyLabelWithFallbackRequestBuilder(
+		const requestBuilder = newGetPropertyLabelWithFallbackRequestBuilder(
 			nonExistentProperty,
 			fallbackLanguageWithExistingLabel
-		).assertValidRequest().makeRequest();
+		);
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );

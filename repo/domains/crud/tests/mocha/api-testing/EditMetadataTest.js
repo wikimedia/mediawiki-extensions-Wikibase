@@ -25,27 +25,29 @@ describeWithTestData( 'Edit metadata requests', (
 	];
 	describeEachRouteWithReset( allRoutes, ( newRequestBuilder, requestInputs ) => {
 		it( 'comment too long', async () => {
-			const response = await newRequestBuilder()
-				.withJsonBodyParam( 'comment', 'x'.repeat( 501 ) )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRequestBuilder()
+				.withJsonBodyParam( 'comment', 'x'.repeat( 501 ) );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'value-too-long', { path: '/comment', limit: 500 } );
 			assert.strictEqual( response.body.message, 'The input value is too long' );
 		} );
 
 		it( 'invalid edit tag', async () => {
-			const response = await newRequestBuilder()
-				.withJsonBodyParam( 'tags', [ 'invalid tag' ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRequestBuilder()
+				.withJsonBodyParam( 'tags', [ 'invalid tag' ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/tags/0' } );
 		} );
 
 		it( 'invalid edit tag type', async () => {
-			const response = await newRequestBuilder()
-				.withJsonBodyParam( 'tags', 'not an array' ).assertInvalidRequest().makeRequest();
+			const requestBuilder = newRequestBuilder()
+				.withJsonBodyParam( 'tags', 'not an array' );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 400 );
 			assert.strictEqual( response.body.code, 'invalid-value' );
@@ -53,10 +55,10 @@ describeWithTestData( 'Edit metadata requests', (
 		} );
 
 		it( 'invalid bot flag', async () => {
-			const response = await newRequestBuilder()
-				.withJsonBodyParam( 'bot', 'should be a boolean' )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newRequestBuilder()
+				.withJsonBodyParam( 'bot', 'should be a boolean' );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 400 );
 			assert.strictEqual( response.body.code, 'invalid-value' );
@@ -76,10 +78,10 @@ describeWithTestData( 'Edit metadata requests', (
 		} );
 
 		it( 'invalid comment', async () => {
-			const response = await newRequestBuilder()
-				.withJsonBodyParam( 'comment', 123 )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newRequestBuilder()
+				.withJsonBodyParam( 'comment', 123 );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 400 );
 			assert.strictEqual( response.body.code, 'invalid-value' );

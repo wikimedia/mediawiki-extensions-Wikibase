@@ -50,9 +50,9 @@ describe( 'Property prefix search', () => {
 	describe( '200 success response', () => {
 		it( 'finds properties matching the search term', async () => {
 			const language = 'en';
-			const response = await newSearchRequest( language, englishTermMatchingTwoProperties )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSearchRequest( language, englishTermMatchingTwoProperties );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 
@@ -78,9 +78,9 @@ describe( 'Property prefix search', () => {
 
 		it( 'finds properties matching the search term in another language', async () => {
 			const language = 'de';
-			const response = await newSearchRequest( language, property1.labels.de )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSearchRequest( language, property1.labels.de );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 			assert.deepEqual( response.body.results, [ {
@@ -93,9 +93,9 @@ describe( 'Property prefix search', () => {
 
 		it( 'finds property without a label by alias', async () => {
 			const language = 'en';
-			const response = await newSearchRequest( language, property2.aliases.en[ 0 ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSearchRequest( language, property2.aliases.en[ 0 ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 
@@ -111,9 +111,9 @@ describe( 'Property prefix search', () => {
 		it( 'finds a property by a label in a fallback language', async () => {
 			const language = 'de-ch';
 			const expectedFallbackLanguage = 'de';
-			const response = await newSearchRequest( language, property1.labels.de )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSearchRequest( language, property1.labels.de );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 			assert.deepEqual( response.body.results, [ {
@@ -125,9 +125,9 @@ describe( 'Property prefix search', () => {
 		} );
 
 		it( 'finds a property by P-ID', async () => {
-			const response = await newSearchRequest( 'en', property1.id )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSearchRequest( 'en', property1.id );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 			assert.deepEqual( response.body.results, [ {
@@ -139,9 +139,9 @@ describe( 'Property prefix search', () => {
 		} );
 
 		it( 'finds nothing if no properties match', async () => {
-			const response = await newSearchRequest( 'en', utils.uniq( 40 ) )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSearchRequest( 'en', utils.uniq( 40 ) );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 
@@ -163,9 +163,9 @@ describe( 'Property prefix search', () => {
 			const searchLanguage = 'en';
 
 			before( async () => {
-				const response = await newSearchRequest( searchLanguage, englishTermMatchingTwoProperties )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newSearchRequest( searchLanguage, englishTermMatchingTwoProperties );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				expect( response ).to.have.status( 200 );
 				allMatchingResults = response.body.results;
@@ -192,7 +192,9 @@ describe( 'Property prefix search', () => {
 						request.withQueryParam( key, value );
 					} );
 
-					const response = await request.assertValidRequest().makeRequest();
+					const requestBuilder = request;
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 					expect( response ).to.have.status( 200 );
 
 					const results = response.body.results;
@@ -212,9 +214,9 @@ describe( 'Property prefix search', () => {
 		} );
 
 		it( 'invalid language code', async () => {
-			const response = await newSearchRequest( 'not_a_language', 'search term' )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newSearchRequest( 'not_a_language', 'search term' );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-query-parameter', { parameter: 'language' } );
 		} );

@@ -58,21 +58,21 @@ describe( 'GET statement', () => {
 	].forEach( ( newRequestBuilder ) => {
 		describe( newRequestBuilder().getRouteDescription(), () => {
 			it( 'can GET a statement with metadata', async () => {
-				const response = await newRequestBuilder( testStatement.id )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newRequestBuilder( testStatement.id );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid200Response( response, testStatement );
 			} );
 
 			it( 'can get a statement with a deleted property', async () => {
-				const response = await newGetStatementRequestBuilder( testStatementWithDeletedProperty.id )
+				const requestBuilder = newGetStatementRequestBuilder( testStatementWithDeletedProperty.id )
 					// Randomizing the cache key to guarantee a cache miss so that the cache doesn't claim that the
 					// property still exists. Disabling it via wgMainCacheType doesn't work, and neither does setting
 					// sharedCacheDuration to 0.
-					.withConfigOverride( 'wgWBRepoSettings', { sharedCacheKeyGroup: utils.uniq() } )
-					.assertValidRequest()
-					.makeRequest();
+					.withConfigOverride( 'wgWBRepoSettings', { sharedCacheKeyGroup: utils.uniq() } );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid200Response( response, testStatementWithDeletedProperty );
 				assert.equal( response.body.property.data_type, null );
@@ -80,9 +80,9 @@ describe( 'GET statement', () => {
 
 			describe( '400 error response', () => {
 				it( 'statement ID contains invalid subject ID', async () => {
-					const response = await newRequestBuilder( 'X123$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE' )
-						.assertInvalidRequest()
-						.makeRequest();
+					const requestBuilder = newRequestBuilder( 'X123$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE' );
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError(
 						response,
@@ -93,9 +93,9 @@ describe( 'GET statement', () => {
 				} );
 
 				it( 'statement ID is invalid format', async () => {
-					const response = await newRequestBuilder( 'not-a-valid-format' )
-						.assertInvalidRequest()
-						.makeRequest();
+					const requestBuilder = newRequestBuilder( 'not-a-valid-format' );
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError(
 						response,
@@ -109,9 +109,9 @@ describe( 'GET statement', () => {
 			describe( '404 error response', () => {
 				it( 'statement not found on item', async () => {
 					const statementId = testItemId + '$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
-					const response = await newRequestBuilder( statementId )
-						.assertValidRequest()
-						.makeRequest();
+					const requestBuilder = newRequestBuilder( statementId );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError( response, 404, 'resource-not-found', { resource_type: 'statement' } );
 					assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -124,9 +124,9 @@ describe( 'GET statement', () => {
 		it( 'responds 400 for invalid Item ID', async () => {
 			const itemId = 'X123';
 			const statementId = 'Q123$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
-			const response = await newGetItemStatementRequestBuilder( itemId, statementId )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newGetItemStatementRequestBuilder( itemId, statementId );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -139,9 +139,9 @@ describe( 'GET statement', () => {
 		it( 'responds 400 if subject id in endpoint is not an item id', async () => {
 			const subjectId = 'P123';
 			const statementId = 'Q123$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
-			const response = await newGetItemStatementRequestBuilder( subjectId, statementId )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newGetItemStatementRequestBuilder( subjectId, statementId );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -153,10 +153,12 @@ describe( 'GET statement', () => {
 
 		it( 'responds 400 if item and statement do not match', async () => {
 			const requestedItemId = ( await newCreateItemRequestBuilder( {} ).makeRequest() ).body.id;
-			const response = await newGetItemStatementRequestBuilder(
+			const requestBuilder = newGetItemStatementRequestBuilder(
 				requestedItemId,
 				testStatement.id
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { item_id: requestedItemId, statement_id: testStatement.id };
 			assertValidError( response, 400, 'item-statement-id-mismatch', context );
@@ -165,9 +167,9 @@ describe( 'GET statement', () => {
 		it( 'responds 404 if statement subject is a redirect', async () => {
 			const redirectSource = await entityHelper.createRedirectForItem( testItemId );
 			const statementId = redirectSource + '$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
-			const response = await newGetItemStatementRequestBuilder( redirectSource, statementId )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newGetItemStatementRequestBuilder( redirectSource, statementId );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'statement' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -176,9 +178,9 @@ describe( 'GET statement', () => {
 		it( 'responds item-not-found if item, statement, or statement prefix do not exist', async () => {
 			const itemId = 'Q999999';
 			const statementId = 'Q999999$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
-			const response = await newGetItemStatementRequestBuilder( itemId, statementId )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newGetItemStatementRequestBuilder( itemId, statementId );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'item' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -187,9 +189,9 @@ describe( 'GET statement', () => {
 		it( 'responds statement not found if item and subject prefix exist but statement does not', async () => {
 			const requestedItemId = await entityHelper.getItemId();
 			const statementId = `${ requestedItemId }$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE`;
-			const response = await newGetItemStatementRequestBuilder( requestedItemId, statementId )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newGetItemStatementRequestBuilder( requestedItemId, statementId );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'statement' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -199,9 +201,9 @@ describe( 'GET statement', () => {
 	describe( 'short route specific errors', () => {
 		it( 'responds statement not found if item not found', async () => {
 			const statementId = 'Q999999$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
-			const response = await newGetStatementRequestBuilder( statementId )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newGetStatementRequestBuilder( statementId );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'statement' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -210,9 +212,9 @@ describe( 'GET statement', () => {
 		it( 'responds statement not found if statement subject is a redirect', async () => {
 			const redirectSource = await entityHelper.createRedirectForItem( testItemId );
 			const statementId = redirectSource + '$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
-			const response = await newGetStatementRequestBuilder( statementId )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newGetStatementRequestBuilder( statementId );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'statement' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );

@@ -27,10 +27,6 @@ describe( newGetPropertyRequestBuilder().getRouteDescription(), () => {
 	let testRevisionId;
 	let testStatement;
 
-	function newValidRequestBuilderWithTestProperty() {
-		return newGetPropertyRequestBuilder( testPropertyId ).assertValidRequest();
-	}
-
 	before( async () => {
 		testStatementPropertyId = await getStringPropertyId();
 		const createPropertyResponse = await newCreatePropertyRequestBuilder( {
@@ -48,9 +44,9 @@ describe( newGetPropertyRequestBuilder().getRouteDescription(), () => {
 	} );
 
 	it( 'can GET all property data including metadata', async () => {
-		const response = await newGetPropertyRequestBuilder( testPropertyId )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyRequestBuilder( testPropertyId );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 
@@ -73,9 +69,10 @@ describe( newGetPropertyRequestBuilder().getRouteDescription(), () => {
 	} );
 
 	it( 'can GET a partial property with single _fields param', async () => {
-		const response = await newValidRequestBuilderWithTestProperty()
-			.withQueryParam( '_fields', 'labels' )
-			.makeRequest();
+		const requestBuilder = newGetPropertyRequestBuilder( testPropertyId )
+			.withQueryParam( '_fields', 'labels' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.deepEqual( response.body, {
@@ -90,9 +87,10 @@ describe( newGetPropertyRequestBuilder().getRouteDescription(), () => {
 	} );
 
 	it( 'can GET a partial property with multiple _fields params', async () => {
-		const response = await newValidRequestBuilderWithTestProperty()
-			.withQueryParam( '_fields', 'labels,descriptions,aliases' )
-			.makeRequest();
+		const requestBuilder = newGetPropertyRequestBuilder( testPropertyId )
+			.withQueryParam( '_fields', 'labels,descriptions,aliases' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.deepEqual( response.body, {
@@ -111,7 +109,9 @@ describe( newGetPropertyRequestBuilder().getRouteDescription(), () => {
 	} );
 
 	it( '400 error - invalid property id', async () => {
-		const response = await newGetPropertyRequestBuilder( 'X123' ).assertInvalidRequest().makeRequest();
+		const requestBuilder = newGetPropertyRequestBuilder( 'X123' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -123,10 +123,10 @@ describe( newGetPropertyRequestBuilder().getRouteDescription(), () => {
 
 	it( '400 error - bad request, invalid field', async () => {
 		const queryParamName = '_fields';
-		const response = await newGetPropertyRequestBuilder( 'P123' )
-			.withQueryParam( queryParamName, 'unknown_field' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyRequestBuilder( 'P123' )
+			.withQueryParam( queryParamName, 'unknown_field' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 400, 'invalid-query-parameter', { parameter: queryParamName } );
 		assert.include( response.body.message, queryParamName );
@@ -134,7 +134,9 @@ describe( newGetPropertyRequestBuilder().getRouteDescription(), () => {
 
 	it( '404 error - property not found', async () => {
 		const propertyId = 'P999999';
-		const response = await newGetPropertyRequestBuilder( propertyId ).assertValidRequest().makeRequest();
+		const requestBuilder = newGetPropertyRequestBuilder( propertyId );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );

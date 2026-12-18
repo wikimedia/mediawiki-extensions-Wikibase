@@ -17,9 +17,9 @@ describe( newGetItemLabelRequestBuilder().getRouteDescription(), () => {
 	it( 'can get a language specific label of an item', async () => {
 		const testItemCreationMetadata = await getLatestEditMetadata( itemId );
 
-		const response = await newGetItemLabelRequestBuilder( itemId, 'en' )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemLabelRequestBuilder( itemId, 'en' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.deepEqual( response.body, 'potato' );
@@ -29,9 +29,9 @@ describe( newGetItemLabelRequestBuilder().getRouteDescription(), () => {
 
 	it( 'responds 404 in case the item does not exist', async () => {
 		const nonExistentItem = 'Q99999999';
-		const response = await newGetItemLabelRequestBuilder( nonExistentItem, 'en' )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemLabelRequestBuilder( nonExistentItem, 'en' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'item' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -39,9 +39,9 @@ describe( newGetItemLabelRequestBuilder().getRouteDescription(), () => {
 
 	it( 'responds 404 in case the item has no label in the requested language', async () => {
 		const languageCode = 'ko';
-		const response = await newGetItemLabelRequestBuilder( itemId, languageCode )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemLabelRequestBuilder( itemId, languageCode );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'label' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -51,9 +51,9 @@ describe( newGetItemLabelRequestBuilder().getRouteDescription(), () => {
 		const redirectTarget = itemId;
 		const redirectSource = await createRedirectForItem( redirectTarget );
 
-		const response = await newGetItemLabelRequestBuilder( redirectSource, 'en' )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemLabelRequestBuilder( redirectSource, 'en' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 308 );
 		assert.isTrue(
@@ -64,9 +64,9 @@ describe( newGetItemLabelRequestBuilder().getRouteDescription(), () => {
 
 	it( '400 error - bad request, invalid item ID', async () => {
 		const invalidItemId = 'X123';
-		const response = await newGetItemLabelRequestBuilder( invalidItemId, 'en' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemLabelRequestBuilder( invalidItemId, 'en' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -77,9 +77,9 @@ describe( newGetItemLabelRequestBuilder().getRouteDescription(), () => {
 	} );
 
 	it( '400 error - bad request, invalid language code', async () => {
-		const response = await newGetItemLabelRequestBuilder( 'Q123', '1e' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemLabelRequestBuilder( 'Q123', '1e' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,

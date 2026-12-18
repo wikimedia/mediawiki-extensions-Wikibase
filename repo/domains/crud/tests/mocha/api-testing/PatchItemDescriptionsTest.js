@@ -70,16 +70,16 @@ describe( newPatchItemDescriptionsRequestBuilder().getRouteDescription(), () => 
 			const user = await getOrCreateBotUser();
 			const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 			const comment = 'I made a patch';
-			const response = await newPatchItemDescriptionsRequestBuilder(
+			const requestBuilder = newPatchItemDescriptionsRequestBuilder(
 				testItemId,
 				[ { op: 'add', path: '/ar', value: description } ]
 			)
 				.withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', comment )
-				.withUser( user )
-				.assertValidRequest()
-				.makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 			assert.strictEqual( response.body.ar, description );
@@ -100,8 +100,9 @@ describe( newPatchItemDescriptionsRequestBuilder().getRouteDescription(), () => 
 	describe( '400 error response', () => {
 		it( 'invalid item id', async () => {
 			const itemId = testItemId.replace( 'Q', 'P' );
-			const response = await newPatchItemDescriptionsRequestBuilder( itemId, [] )
-				.assertInvalidRequest().makeRequest();
+			const requestBuilder = newPatchItemDescriptionsRequestBuilder( itemId, [] );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -117,10 +118,12 @@ describe( newPatchItemDescriptionsRequestBuilder().getRouteDescription(), () => 
 	describe( '404 error response', () => {
 		it( 'item not found', async () => {
 			const itemId = 'Q999999';
-			const response = await newPatchItemDescriptionsRequestBuilder(
+			const requestBuilder = newPatchItemDescriptionsRequestBuilder(
 				itemId,
 				[ { op: 'replace', path: '/en', value: utils.uniq() } ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'item' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -132,10 +135,12 @@ describe( newPatchItemDescriptionsRequestBuilder().getRouteDescription(), () => 
 			const redirectTarget = testItemId;
 			const redirectSource = await entityHelper.createRedirectForItem( redirectTarget );
 
-			const response = await newPatchItemDescriptionsRequestBuilder(
+			const requestBuilder = newPatchItemDescriptionsRequestBuilder(
 				redirectSource,
 				[ { op: 'replace', path: '/en', value: utils.uniq() } ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 409, 'resource-redirected', { redirect_target: redirectTarget } );
 			assert.include( response.body.message, redirectSource );
@@ -145,9 +150,9 @@ describe( newPatchItemDescriptionsRequestBuilder().getRouteDescription(), () => 
 		it( '"path" field target does not exist', async () => {
 			const operation = { op: 'remove', path: '/path/does/not/exist' };
 
-			const response = await newPatchItemDescriptionsRequestBuilder( testItemId, [ operation ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newPatchItemDescriptionsRequestBuilder( testItemId, [ operation ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/patch/0/path' };
 			assertValidError( response, 409, 'patch-target-not-found', context );
@@ -157,9 +162,9 @@ describe( newPatchItemDescriptionsRequestBuilder().getRouteDescription(), () => 
 		it( '"from" field target does not exist', async () => {
 			const operation = { op: 'copy', from: '/path/does/not/exist', path: '/en' };
 
-			const response = await newPatchItemDescriptionsRequestBuilder( testItemId, [ operation ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newPatchItemDescriptionsRequestBuilder( testItemId, [ operation ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/patch/0/from' };
 			assertValidError( response, 409, 'patch-target-not-found', context );
@@ -168,9 +173,9 @@ describe( newPatchItemDescriptionsRequestBuilder().getRouteDescription(), () => 
 
 		it( 'patch test condition failed', async () => {
 			const operation = { op: 'test', path: '/en', value: 'potato' };
-			const response = await newPatchItemDescriptionsRequestBuilder( testItemId, [ operation ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newPatchItemDescriptionsRequestBuilder( testItemId, [ operation ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 409, 'patch-test-failed', { path: '/patch/0', actual_value: testDescription } );
 			assert.strictEqual( response.body.message, 'Test operation in the provided patch failed' );
@@ -186,10 +191,12 @@ describe( newPatchItemDescriptionsRequestBuilder().getRouteDescription(), () => 
 
 		it( 'invalid descriptions type', async () => {
 			const invalidDescriptions = '';
-			const response = await newPatchItemDescriptionsRequestBuilder(
+			const requestBuilder = newPatchItemDescriptionsRequestBuilder(
 				testItemId,
 				[ { op: 'replace', path: '', value: invalidDescriptions } ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '', value: invalidDescriptions };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -198,10 +205,12 @@ describe( newPatchItemDescriptionsRequestBuilder().getRouteDescription(), () => 
 
 		it( 'descriptions is not an object', async () => {
 			const invalidDescriptions = [ 'list, not an object' ];
-			const response = await newPatchItemDescriptionsRequestBuilder(
+			const requestBuilder = newPatchItemDescriptionsRequestBuilder(
 				testItemId,
 				[ { op: 'replace', path: '', value: invalidDescriptions } ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '', value: invalidDescriptions };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -210,10 +219,12 @@ describe( newPatchItemDescriptionsRequestBuilder().getRouteDescription(), () => 
 
 		it( 'invalid description', async () => {
 			const invalidDescription = 'tab characters \t not allowed';
-			const response = await newPatchItemDescriptionsRequestBuilder(
+			const requestBuilder = newPatchItemDescriptionsRequestBuilder(
 				testItemId,
 				[ makeReplaceExistingDescriptionPatchOperation( invalidDescription ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ testLanguage }`, value: invalidDescription };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -222,10 +233,12 @@ describe( newPatchItemDescriptionsRequestBuilder().getRouteDescription(), () => 
 
 		it( 'invalid description type', async () => {
 			const invalidDescription = { object: 'not allowed' };
-			const response = await newPatchItemDescriptionsRequestBuilder(
+			const requestBuilder = newPatchItemDescriptionsRequestBuilder(
 				testItemId,
 				[ makeReplaceExistingDescriptionPatchOperation( invalidDescription ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ testLanguage }`, value: invalidDescription };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -233,20 +246,24 @@ describe( newPatchItemDescriptionsRequestBuilder().getRouteDescription(), () => 
 		} );
 
 		it( 'empty description', async () => {
-			const response = await newPatchItemDescriptionsRequestBuilder(
+			const requestBuilder = newPatchItemDescriptionsRequestBuilder(
 				testItemId,
 				[ makeReplaceExistingDescriptionPatchOperation( '' ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ testLanguage }`, value: '' };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
 		} );
 
 		it( 'empty description after trimming whitespace in the input', async () => {
-			const response = await newPatchItemDescriptionsRequestBuilder(
+			const requestBuilder = newPatchItemDescriptionsRequestBuilder(
 				testItemId,
 				[ makeReplaceExistingDescriptionPatchOperation( ' \t ' ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ testLanguage }`, value: '' };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -256,10 +273,12 @@ describe( newPatchItemDescriptionsRequestBuilder().getRouteDescription(), () => 
 			// this assumes the default value of 250 from Wikibase.default.php is in place and
 			// may fail if $wgWBRepoSettings['string-limits']['multilang']['length'] is overwritten
 			const maxLength = 250;
-			const response = await newPatchItemDescriptionsRequestBuilder(
+			const requestBuilder = newPatchItemDescriptionsRequestBuilder(
 				testItemId,
 				[ makeReplaceExistingDescriptionPatchOperation( 'x'.repeat( maxLength + 1 ) ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/en', limit: maxLength };
 			assertValidError( response, 422, 'patch-result-value-too-long', context );
@@ -268,10 +287,12 @@ describe( newPatchItemDescriptionsRequestBuilder().getRouteDescription(), () => 
 
 		[ 'invalid-language-code', 'mul' ].forEach( ( invalidLanguage ) => {
 			it( `invalid language code: "${ invalidLanguage }"`, async () => {
-				const response = await newPatchItemDescriptionsRequestBuilder(
+				const requestBuilder = newPatchItemDescriptionsRequestBuilder(
 					testItemId,
 					[ { op: 'add', path: `/${ invalidLanguage }`, value: 'potato' } ]
-				).withConfigOverride( 'wgWBRepoSettings', { enableMulLanguageCode: true } ).assertValidRequest().makeRequest();
+				).withConfigOverride( 'wgWBRepoSettings', { enableMulLanguageCode: true } );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValidError( response, 422, 'patch-result-invalid-key', { path: '', key: invalidLanguage } );
 			} );
@@ -289,10 +310,12 @@ describe( newPatchItemDescriptionsRequestBuilder().getRouteDescription(), () => 
 				descriptions: { [ testLanguage ]: `description-to-be-replaced-${ utils.uniq() }` }
 			} ).makeRequest() ).body.id;
 
-			const response = await newPatchItemDescriptionsRequestBuilder(
+			const requestBuilder = newPatchItemDescriptionsRequestBuilder(
 				itemIdToBePatched,
 				[ { op: 'replace', path: `/${ testLanguage }`, value: description } ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = {
 				violation: 'item-label-description-duplicate',
@@ -307,10 +330,12 @@ describe( newPatchItemDescriptionsRequestBuilder().getRouteDescription(), () => 
 		} );
 
 		it( 'label-description-same-value', async () => {
-			const response = await newPatchItemDescriptionsRequestBuilder(
+			const requestBuilder = newPatchItemDescriptionsRequestBuilder(
 				testItemId,
 				[ makeReplaceExistingDescriptionPatchOperation( testLabel ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,

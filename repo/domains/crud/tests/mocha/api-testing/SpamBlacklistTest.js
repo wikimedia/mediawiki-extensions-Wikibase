@@ -1,5 +1,6 @@
 'use strict';
 
+const { expect } = require( '../../../../../rest-api/tests/mocha/helpers/chaiHelper' );
 const { assertValidError } = require( '../helpers/responseValidator' );
 const { action, utils } = require( 'api-testing' );
 const { requireExtensions } = require( '../../../../../../tests/api-testing/utils' );
@@ -39,8 +40,9 @@ describe( 'Spam blacklist', () => {
 			}
 		};
 
-		const response = await newPatchPropertyRequestBuilder( testPropertyId, [ operation ] )
-			.assertValidRequest().makeRequest();
+		const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, [ operation ] );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
