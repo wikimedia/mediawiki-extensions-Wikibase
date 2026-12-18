@@ -2,7 +2,6 @@
 
 namespace Wikibase\Client\Tests\Integration\RecentChanges;
 
-use HamcrestPHPUnitIntegration;
 use MediaWiki\CommentFormatter\CommentFormatter;
 use MediaWiki\Context\DerivativeContext;
 use MediaWiki\Context\RequestContext;
@@ -35,8 +34,6 @@ use Wikibase\Lib\SubEntityTypesMapper;
  * @author Katie Filbert < aude.wiki@gmail.com >
  */
 class ChangeLineFormatterTest extends MediaWikiLangTestCase {
-	use HamcrestPHPUnitIntegration;
-
 	protected RepoLinker $repoLinker;
 	protected UserNameUtils $userNameUtils;
 	protected LinkRenderer $linkRenderer;
@@ -108,12 +105,12 @@ class ChangeLineFormatterTest extends MediaWikiLangTestCase {
 			$this->getTestContext()->getUser()
 		);
 
-		foreach ( $expectedTags as $key => $tagMatcher ) {
+		foreach ( $expectedTags as $key => $regex ) {
 			$message = $key . "\n\t" . $formattedLine;
-			$this->assertThatHamcrest(
-				$message,
+			$this->assertMatchesRegularExpression(
+				$regex,
 				$formattedLine,
-				is( htmlPiece( havingChild( $tagMatcher ) ) )
+				$message
 			);
 		}
 
@@ -182,15 +179,15 @@ class ChangeLineFormatterTest extends MediaWikiLangTestCase {
 			'comment' => 'comment',
 		];
 
-		foreach ( $expectedTags as $key => $tagMatcher ) {
+		foreach ( $expectedTags as $key => $regex ) {
 			$part = explode( '-', $key, 2 )[1];
 			if ( isset( $map[$part] ) ) {
 				$this->assertArrayHasKey( $map[$part], $data );
 				$message = $key . "\n\t" . $data[$map[$part]];
-				$this->assertThatHamcrest(
-					$message,
+				$this->assertMatchesRegularExpression(
+					$regex,
 					$data[$map[$part]],
-					is( htmlPiece( havingChild( $tagMatcher ) ) )
+					$message
 				);
 			}
 		}
@@ -269,15 +266,15 @@ class ChangeLineFormatterTest extends MediaWikiLangTestCase {
 			'comment' => 'comment',
 		];
 
-		foreach ( $expectedTags as $key => $tagMatcher ) {
+		foreach ( $expectedTags as $key => $regex ) {
 			$part = explode( '-', $key, 2 )[1];
 			if ( isset( $map[$part] ) ) {
 				$this->assertArrayHasKey( $map[$part], $data );
 				$message = $key . "\n\t" . $data[$map[$part]];
-				$this->assertThatHamcrest(
-					$message,
+				$this->assertMatchesRegularExpression(
+					$regex,
 					$data[$map[$part]],
-					is( htmlPiece( havingChild( $tagMatcher ) ) )
+					$message
 				);
 			}
 		}
@@ -307,14 +304,14 @@ class ChangeLineFormatterTest extends MediaWikiLangTestCase {
 
 		return [
 			'edit-change' => [
-				self::getEditSiteLinkChangeTagMatchers(),
+				self::getEditSiteLinkChangeTagRegexes(),
 				self::getEditSiteLinkPatterns(),
 				fn ( self $self ) => $self->getEditSiteLinkRecentChange(
 					'/* wbsetclaim-update:2||1 */ [[Property:P213]]: [[Q850]]'
 				),
 			],
 			'log-change' => [
-				self::getLogChangeTagMatchers(),
+				self::getLogChangeTagRegexes(),
 				[
 					'/Log Change Comment/',
 				],
@@ -419,66 +416,22 @@ class ChangeLineFormatterTest extends MediaWikiLangTestCase {
 		];
 	}
 
-	public static function getEditSiteLinkChangeTagMatchers() {
+	public static function getEditSiteLinkChangeTagRegexes() {
 		return [
-			'edit-difflink' => both( withTagName( 'a' ) )->andAlso( havingTextContents( 'diff' ) ),
-			'edit-histlink' => both( withTagName( 'a' ) )->andAlso( havingTextContents( 'hist' ) ),
-			'edit-changeslist-separator' => allOf(
-				withTagName( 'span' ),
-				withClass( 'mw-changeslist-separator' ),
-				havingTextContents( '. .' )
-			),
-			'edit-change-flag' => allOf(
-				withTagName( 'abbr' ),
-				withClass( 'wikibase-edit' ),
-				havingTextContents( 'D' )
-			),
-			'edit-titlelink' => both( withTagName( 'a' ) )
-				->andAlso( havingTextContents( 'Canada' ) ),
-			'edit-titlelink-wrapper' => allOf(
-				withTagName( 'span' ),
-				withClass( 'mw-title' ),
-				havingChild(
-					both( withTagName( 'a' ) )->andAlso( havingTextContents( 'Canada' ) )
-				)
-			),
-			'edit-entitylink' => allOf(
-				withTagName( 'a' ),
-				withClass( 'wb-entity-link' ),
-				withAttribute( 'href' )->havingValue(
-					'http://www.wikidata.org/wiki/Special:EntityPage/Q4'
-				),
-				havingTextContents( 'Q4' )
-			),
-			'edit-changeslist-date' => allOf(
-				withTagName( 'span' ),
-				withClass( 'mw-changeslist-date' ),
-				havingTextContents( '11:17' )
-			),
-			'edit-userlink' => allOf(
-				withTagName( 'a' ),
-				withClass( 'mw-userlink' ),
-				withAttribute( 'href' )->havingValue( 'http://www.wikidata.org/wiki/User:Cat' ),
-				havingTextContents( 'Cat' )
-			),
-			'edit-usertoollinks' => both( withTagName( 'span' ) )->andAlso(
-				withClass( 'mw-usertoollinks' )
-			),
-			'edit-usertalk' => allOf(
-				withTagName( 'a' ),
-				withAttribute( 'href' )->havingValue(
-					'http://www.wikidata.org/wiki/User_talk:Cat'
-				),
-				havingTextContents( 'talk' )
-			),
-			'edit-usercontribs' => allOf(
-				withTagName( 'a' ),
-				withAttribute( 'href' )->havingValue(
-					'http://www.wikidata.org/wiki/Special:Contributions/Cat'
-				),
-				havingTextContents( 'contribs' )
-			),
-			'edit-comment' => both( withTagName( 'span' ) )->andAlso( withClass( 'comment' ) ),
+			'edit-difflink' => '/<a [^>]+>diff<\/a>/',
+			'edit-histlink' => '/<a [^>]+>hist<\/a>/',
+			'edit-changeslist-separator' => '/<span class="mw-changeslist-separator">. .<\/span>/',
+			'edit-change-flag' => '/<abbr class="wikibase-edit"[^>]+>D<\/abbr>/',
+			'edit-titlelink' => '/<a [^>]+>Canada<\/a>/',
+			'edit-titlelink-wrapper' => '/<span class="mw-title"><a [^>]+>Canada<\/a>/',
+			'edit-entitylink' => '/<a class="[^"]+\bwb-entity-link" ' .
+				'href="http:\/\/www.wikidata.org\/wiki\/Special:EntityPage\/Q4">Q4<\/a>/',
+			'edit-changeslist-date' => '/<span class="mw-changeslist-date">11:17<\/span>/',
+			'edit-userlink' => '/<a class="[^"]+\bmw-userlink" href="http:\/\/www.wikidata.org\/wiki\/User:Cat">Cat<\/a>/',
+			'edit-usertoollinks' => '/<span class="mw-usertoollinks">/',
+			'edit-usertalk' => '/<a [^>]+\bhref="http:\/\/www.wikidata.org\/wiki\/User_talk:Cat">talk<\/a>/',
+			'edit-usercontribs' => '/<a [^>]+\bhref="http:\/\/www.wikidata.org\/wiki\/Special:Contributions\/Cat">contribs<\/a>/',
+			'edit-comment' => '/<span class="comment">/',
 		];
 	}
 
@@ -522,50 +475,19 @@ class ChangeLineFormatterTest extends MediaWikiLangTestCase {
 		return $this->makeRecentChange( $params, $title, $comment, $visibility );
 	}
 
-	protected static function getLogChangeTagMatchers() {
+	protected static function getLogChangeTagRegexes() {
 		return [
-			'delete-deletionlog' => both(
-				tagMatchingOutline( '<a href="http://www.wikidata.org/wiki/Special:Log/delete"/>' )
-			)
-				->andAlso( havingTextContents( 'Deletion log' ) ),
-			'delete-changeslist-separator' => both(
-				tagMatchingOutline( '<span class="mw-changeslist-separator"/>' )
-			)
-				->andAlso( havingTextContents( '. .' ) ),
-			'delete-change-flag' => both( tagMatchingOutline( '<abbr class="wikibase-edit"/>' ) )
-				->andAlso( havingTextContents( 'D' ) ),
-			'delete-titlelink' => both( withTagName( 'a' ) )
-				->andAlso( havingTextContents( 'Canada' ) ),
-			'delete-titlelink-wrapper' => both(
-				tagMatchingOutline( '<span class="mw-title"/>' )
-			)
-				->andAlso(
-					havingChild(
-						both( withTagName( 'a' ) )->andAlso( havingTextContents( 'Canada' ) )
-					)
-				),
-			'delete-changeslist-date' => both(
-				tagMatchingOutline( '<span class="mw-changeslist-date"/>' )
-			)
-				->andAlso( havingTextContents( '15:18' ) ),
-			'delete-userlink' => both(
-				tagMatchingOutline(
-					'<a class="mw-userlink" href="http://www.wikidata.org/wiki/User:Cat"/>'
-				)
-			)
-				->andAlso( havingTextContents( 'Cat' ) ),
-			'delete-usertoollinks' => tagMatchingOutline( '<span class="mw-usertoollinks"/>' ),
-			'delete-usertalk' => both(
-				tagMatchingOutline( '<a href="http://www.wikidata.org/wiki/User_talk:Cat"/>' )
-			)
-				->andAlso( havingTextContents( 'talk' ) ),
-			'delete-contribs' => both(
-				tagMatchingOutline(
-					'<a href="http://www.wikidata.org/wiki/Special:Contributions/Cat"/>'
-				)
-			)
-				->andAlso( havingTextContents( 'contribs' ) ),
-			'delete-comment' => tagMatchingOutline( '<span class="comment"/>' ),
+			'delete-deletionlog' => '/<a [^>]+\bhref="http:\/\/www.wikidata.org\/wiki\/Special:Log\/delete">Deletion log<\/a>/',
+			'delete-changeslist-separator' => '/<span class="mw-changeslist-separator">. .<\/span>/',
+			'delete-change-flag' => '/<abbr class="wikibase-edit"[^>]+>D<\/abbr>/',
+			'delete-titlelink' => '/<a [^>]+>Canada<\/a>/',
+			'delete-titlelink-wrapper' => '/<span class="mw-title"><a [^>]+>Canada<\/a>/',
+			'delete-changeslist-date' => '/<span class="mw-changeslist-date">15:18<\/span>/',
+			'delete-userlink' => '/<a class="[^"]+\bmw-userlink" href="http:\/\/www.wikidata.org\/wiki\/User:Cat">Cat<\/a>/',
+			'delete-usertoollinks' => '/<span class="mw-usertoollinks">/',
+			'delete-usertalk' => '/<a [^>]+\bhref="http:\/\/www.wikidata.org\/wiki\/User_talk:Cat">talk<\/a>/',
+			'delete-contribs' => '/<a [^>]+\bhref="http:\/\/www.wikidata.org\/wiki\/Special:Contributions\/Cat">contribs<\/a>/',
+			'delete-comment' => '/<span class="comment">/',
 		];
 	}
 

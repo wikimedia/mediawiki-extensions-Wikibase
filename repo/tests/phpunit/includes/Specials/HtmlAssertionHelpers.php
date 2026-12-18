@@ -2,23 +2,18 @@
 
 namespace Wikibase\Repo\Tests\Specials;
 
-use HamcrestPHPUnitIntegration;
-
 /**
  * @license GPL-2.0-or-later
  */
 trait HtmlAssertionHelpers {
-	use HamcrestPHPUnitIntegration;
-
 	/**
 	 * @param string $html
 	 * @param string $name
 	 */
 	protected function assertHtmlContainsInputWithName( $html, $name ) {
-
-		$this->assertThatHamcrest(
-			$html,
-			is( htmlPiece( havingChild( tagMatchingOutline( "<input name='$name'/>" ) ) ) )
+		$this->assertMatchesRegularExpression(
+			"/<input [^>]+\bname='" . preg_quote( $name, '/' ) . "'[^>]+>/",
+			$html
 		);
 	}
 
@@ -28,10 +23,11 @@ trait HtmlAssertionHelpers {
 	 * @param string $value
 	 */
 	protected function assertHtmlContainsInputWithNameAndValue( $html, $name, $value ) {
-
-		$this->assertThatHamcrest(
-			$html,
-			is( htmlPiece( havingChild( tagMatchingOutline( "<input name='$name' value='$value'/>" ) ) ) ) );
+		$this->assertMatchesRegularExpression(
+			'/<input [^>]*\bname=["\']' . preg_quote( $name, '/' ) . '["\'] [^>]*\bvalue=["\']' .
+				preg_quote( $value, '/' ) . '["\'][^>]*>/',
+			$html
+		);
 	}
 
 	/**
@@ -39,11 +35,9 @@ trait HtmlAssertionHelpers {
 	 * @param string $name
 	 */
 	protected function assertHtmlContainsSelectWithName( $html, $name ) {
-
-		$this->assertThatHamcrest(
-			$html,
-			is( htmlPiece( havingChild(
-				tagMatchingOutline( "<select name='$name'/>" ) ) ) )
+		$this->assertMatchesRegularExpression(
+			"/<select [^>]+\bname='" . preg_quote( $name, '/' ) . "'[^>]+>/",
+			$html
 		);
 	}
 
@@ -53,21 +47,10 @@ trait HtmlAssertionHelpers {
 	 * @param string $value
 	 */
 	protected function assertHtmlContainsSelectWithNameAndSelectedValue( $html, $name, $value ) {
-
-		$this->assertThatHamcrest(
-			$html,
-			is(
-				htmlPiece(
-					havingChild(
-						allOf(
-							tagMatchingOutline( "<select name='$name'/>" ),
-							havingDirectChild(
-								tagMatchingOutline( "<option value='$value' selected/>" )
-							)
-						)
-					)
-				)
-			)
+		$this->assertMatchesRegularExpression(
+			"/<select [^>]+\bname='" . preg_quote( $name, '/' ) . "[^>]+'>.*<option value='" .
+				preg_quote( $value, '/' ) . "' selected='selected'>/",
+			$html
 		);
 	}
 
@@ -75,38 +58,18 @@ trait HtmlAssertionHelpers {
 	 * @param string $html
 	 */
 	protected function assertHtmlContainsSubmitControl( $html ) {
-		$this->assertThatHamcrest(
-			$html,
-			is(
-				htmlPiece(
-					havingChild(
-						either(
-							both(
-								withTagName( 'button' )
-							)->andAlso(
-									either(
-										withAttribute( 'type' )->havingValue( 'submit' )
-									)->orElse(
-										not( withAttribute( 'type' ) )
-									)
-							)
-						)->orElse(
-							tagMatchingOutline( '<input type="submit"/>' )
-						)
-					)
-				)
-			)
+		$this->assertMatchesRegularExpression(
+			"/<button type='submit'[^>]+>/",
+			$html
 		);
 	}
 
 	protected function assertHtmlContainsErrorMessage( string $html, string $messageText ) {
-		$formErrorMessage = tagMatchingOutline( '<div class="error"/>' );
-		$ooUiErrorMessage = tagMatchingOutline( '<div class="oo-ui-flaggedElement-error"/>' );
-
-		$this->assertThatHamcrest( $html, is( htmlPiece(
-			havingChild(
-				both( either( $formErrorMessage )->orElse( $ooUiErrorMessage ) )
-					->andAlso( havingTextContents( containsString( $messageText )->ignoringCase() ) ) ) ) ) );
+		$this->assertMatchesRegularExpression(
+			'/<div [^>]*\bclass=["\'][^"\']*\b(error|oo-ui-flaggedElement-error|cdx-message--error)\b[^"\']*["\'][^>]*>.*' .
+				preg_quote( $messageText, '/' ) . '.*<\/div>/',
+			$html
+		);
 	}
 
 }

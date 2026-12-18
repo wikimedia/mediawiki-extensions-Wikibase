@@ -54,15 +54,18 @@ abstract class SpecialModifyTermTestCase extends SpecialPageTestBase {
 		[ $output ] = $this->executeSpecialPage( '', null, self::USER_LANGUAGE );
 
 		$expectedLanguage = self::USER_LANGUAGE;
-		$this->assertThatHamcrest( $output, is( htmlPiece( havingChild(
-			tagMatchingOutline( "<input name='id'/>" )
-		) ) ) );
-		$this->assertThatHamcrest( $output, is( htmlPiece( havingChild(
-			tagMatchingOutline( "<input name='language' value='$expectedLanguage'/>" )
-		) ) ) );
-		$this->assertThatHamcrest( $output, is( htmlPiece( havingChild(
-			tagMatchingOutline( "<input name='value'/>" )
-		) ) ) );
+		$this->assertMatchesRegularExpression(
+			"/<input [^>]+\bname='id'[^>]+>/",
+			$output
+		);
+		$this->assertMatchesRegularExpression(
+			"/<input [^>]+\bname='language' value='" . preg_quote( $expectedLanguage, '/' ) . "'[^>]+>/",
+			$output
+		);
+		$this->assertMatchesRegularExpression(
+			"/<input [^>]+\bname='value'[^>]+>/",
+			$output
+		);
 
 		$this->assertHtmlContainsSubmitControl( $output );
 	}
@@ -74,18 +77,22 @@ abstract class SpecialModifyTermTestCase extends SpecialPageTestBase {
 		[ $output ] = $this->executeSpecialPage( $id, null, self::USER_LANGUAGE );
 
 		$expectedLanguage = self::USER_LANGUAGE;
-		$this->assertThatHamcrest( $output, is( htmlPiece( havingChild(
-			tagMatchingOutline( "<input name='id' type='hidden' value='$id'/>" )
-		) ) ) );
-		$this->assertThatHamcrest( $output, is( htmlPiece( havingChild(
-			tagMatchingOutline( "<input name='language' type='hidden' value='$expectedLanguage'/>" )
-		) ) ) );
-		$this->assertThatHamcrest( $output, is( htmlPiece( havingChild(
-			tagMatchingOutline( "<input name='value'/>" )
-		) ) ) );
-		$this->assertThatHamcrest( $output, is( htmlPiece( havingChild(
-			tagMatchingOutline( "<input name='remove' value='remove' type='hidden'/>" )
-		) ) ) );
+		$this->assertMatchesRegularExpression(
+			'/<input [^>]+\bname="id" type="hidden" value="' . preg_quote( $id, '/' ) . '">/',
+			$output
+		);
+		$this->assertMatchesRegularExpression(
+			'/<input [^>]+\bname="language" type="hidden" value="' . preg_quote( $expectedLanguage, '/' ) . '">/',
+			$output
+		);
+		$this->assertMatchesRegularExpression(
+			"/<input [^>]+\bname='value'[^>]+>/",
+			$output
+		);
+		$this->assertMatchesRegularExpression(
+			'/<input [^>]+\bname="remove" type="hidden" value="remove">/',
+			$output
+		);
 
 		$this->assertHtmlContainsSubmitControl( $output );
 	}
@@ -96,18 +103,22 @@ abstract class SpecialModifyTermTestCase extends SpecialPageTestBase {
 		// execute with two subpage values
 		[ $output ] = $this->executeSpecialPage( $id . '/' . $itemTermLanguage, null, self::USER_LANGUAGE );
 
-		$this->assertThatHamcrest( $output, is( htmlPiece( havingChild(
-			tagMatchingOutline( "<input name='id' type='hidden' value='$id'/>" )
-		) ) ) );
-		$this->assertThatHamcrest( $output, is( htmlPiece( havingChild(
-			tagMatchingOutline( "<input name='language' type='hidden' value='$itemTermLanguage'/>" )
-		) ) ) );
-		$this->assertThatHamcrest( $output, is( htmlPiece( havingChild(
-			tagMatchingOutline( "<input name='value' value='$termValue'/>" )
-		) ) ) );
-		$this->assertThatHamcrest( $output, is( htmlPiece( havingChild(
-			tagMatchingOutline( "<input name='remove' value='remove' type='hidden'/>" )
-		) ) ) );
+		$this->assertMatchesRegularExpression(
+			'/<input [^>]+\bname="id" type="hidden" value="' . preg_quote( $id, '/' ) . '">/',
+			$output
+		);
+		$this->assertMatchesRegularExpression(
+			'/<input [^>]+\bname="language" type="hidden" value="' . preg_quote( $itemTermLanguage, '/' ) . '">/',
+			$output
+		);
+		$this->assertMatchesRegularExpression(
+			"/<input [^>]+\bname='value' value='" . preg_quote( $termValue, '/' ) . "'[^>]+>/",
+			$output
+		);
+		$this->assertMatchesRegularExpression(
+			'/<input [^>]+\bname="remove" type="hidden" value="remove">/',
+			$output
+		);
 
 		$this->assertHtmlContainsSubmitControl( $output );
 	}
@@ -119,9 +130,10 @@ abstract class SpecialModifyTermTestCase extends SpecialPageTestBase {
 
 		[ $output ] = $this->executeSpecialPage( '', $request );
 
-		$this->assertThatHamcrest( $output, is( htmlPiece( havingChild(
-			tagMatchingOutline( "<input name='value' value='$termValue'/>" )
-		) ) ) );
+		$this->assertMatchesRegularExpression(
+			"/<input [^>]+\bname='value' value='" . preg_quote( $termValue, '/' ) . "'[^>]+>/",
+			$output
+		);
 	}
 
 	public function testGivenUserHasInsufficientPermissions_errorIsShown() {
@@ -134,10 +146,10 @@ abstract class SpecialModifyTermTestCase extends SpecialPageTestBase {
 		[ $output ] = $this->executeSpecialPage( '', $request, self::USER_LANGUAGE );
 
 		$lang = $this->getServiceContainer()->getLanguageFactory()->getLanguage( self::USER_LANGUAGE );
-		$this->assertThatHamcrest( $output, is( htmlPiece( havingChild(
-			both( tagMatchingOutline( "<p class='error'/>" ) )
-			->andAlso( havingTextContents( new Message( 'permissionserrors', [], $lang ) ) )
-		) ) ) );
+		$this->assertStringContainsString(
+			'<p class="error">' . ( new Message( 'permissionserrors', [], $lang ) )->escaped() . '</p>',
+			$output
+		);
 	}
 
 	public function testEscapesLanguageAndValue(): void {

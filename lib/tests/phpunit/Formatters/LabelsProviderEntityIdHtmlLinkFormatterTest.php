@@ -2,7 +2,6 @@
 
 namespace Wikibase\Lib\Tests\Formatters;
 
-use HamcrestPHPUnitIntegration;
 use MediaWikiIntegrationTestCase;
 use Wikibase\DataModel\Entity\EntityId;
 use Wikibase\DataModel\Entity\ItemId;
@@ -27,8 +26,6 @@ use Wikibase\Lib\Store\EntityUrlLookup;
  * @author Marius Hoch < hoo@online.de >
  */
 class LabelsProviderEntityIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
-	use HamcrestPHPUnitIntegration;
-
 	private const DEFAULT_URL = '/wiki/Q42';
 
 	private LabelDescriptionLookup $labelDescriptionLookup;
@@ -185,9 +182,9 @@ class LabelsProviderEntityIdHtmlLinkFormatterTest extends MediaWikiIntegrationTe
 		$entityId = new ItemId( 'Q42' );
 		$this->redirectChecker = $this->newMockRedirectChecker( true, $entityId );
 
-		$this->assertThatHamcrest(
-			$this->newFormatter()->formatEntityId( $entityId ),
-			htmlPiece( havingChild( withClass( 'mw-redirect' ) ) )
+		$this->assertMatchesRegularExpression(
+			'/<a [^>]+\bclass="mw-redirect">/',
+			$this->newFormatter()->formatEntityId( $entityId )
 		);
 	}
 
