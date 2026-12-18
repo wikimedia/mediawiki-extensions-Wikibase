@@ -2,7 +2,6 @@
 
 namespace Wikibase\Lib\Tests\Formatters;
 
-use HamcrestPHPUnitIntegration;
 use MediaWiki\Title\Title;
 use PHPUnit\Framework\TestCase;
 use Wikibase\DataModel\Entity\ItemId;
@@ -18,8 +17,6 @@ use Wikibase\Lib\Store\EntityTitleLookup;
  * @license GPL-2.0-or-later
  */
 class UnknownTypeEntityIdHtmlLinkFormatterTest extends TestCase {
-
-	use HamcrestPHPUnitIntegration;
 
 	public function testFormatEntityIdIdentifyingNullTitle_nonexistingFormatterIsInvoked() {
 		$entityId = new ItemId( 'Q7' );
@@ -65,16 +62,9 @@ class UnknownTypeEntityIdHtmlLinkFormatterTest extends TestCase {
 		);
 		$html = $formatter->formatEntityId( $entityId );
 
-		$this->assertThatHamcrest(
-			$html,
-			is( htmlPiece( havingChild(
-				allOf(
-					withTagName( 'a' ),
-					havingTextContents( 'Q42' ),
-					withAttribute( 'title' )->havingValue( 'Q42' ),
-					withAttribute( 'href' )->havingValue( $title->getLocalURL() )
-				)
-			) ) )
+		$this->assertSame(
+			'<a title="Q42" href="' . $title->getLocalURL() . '">Q42</a>',
+			$html
 		);
 	}
 
@@ -101,7 +91,10 @@ class UnknownTypeEntityIdHtmlLinkFormatterTest extends TestCase {
 		);
 		$html = $formatter->formatEntityId( $entityId );
 
-		$this->assertThatHamcrest( $html, htmlPiece( havingChild( withClass( 'mw-redirect' ) ) ) );
+		$this->assertMatchesRegularExpression(
+			'/<a [^>]*\bclass="mw-redirect">/',
+			$html
+		);
 	}
 
 }

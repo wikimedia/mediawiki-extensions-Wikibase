@@ -3,7 +3,6 @@ declare( strict_types=1 );
 
 namespace Wikibase\Repo\Tests\Hooks\Formatters;
 
-use HamcrestPHPUnitIntegration;
 use MediaWiki\Language\Language;
 use MediaWiki\MediaWikiServices;
 use PHPUnit\Framework\TestCase;
@@ -20,8 +19,6 @@ use Wikimedia\HtmlArmor\HtmlArmor;
  * @license GPL-2.0-or-later
  */
 class DefaultEntityLinkFormatterTest extends TestCase {
-	use HamcrestPHPUnitIntegration;
-
 	private Language $language;
 	private EntityTitleTextLookup $titleTextLookup;
 
@@ -37,22 +34,18 @@ class DefaultEntityLinkFormatterTest extends TestCase {
 	public function testGetHtmlWithoutLabel() {
 		$id = new ItemId( 'Q42' );
 
-		$this->assertThatHamcrest(
-			$this->newLinkFormatter()->getHtml( $id ),
-			is( htmlPiece( havingChild(
-				havingTextContents( containsString( $id->getSerialization() ) )
-			) ) )
+		$this->assertMatchesRegularExpression(
+			'/<span [^>]+>.*' . preg_quote( $id->getSerialization(), '/' ) . '.*<\/span>/',
+			$this->newLinkFormatter()->getHtml( $id )
 		);
 	}
 
 	public function testGetHtmlWithLabel() {
 		$labelData = [ 'language' => 'en', 'value' => 'foobar' ];
 
-		$this->assertThatHamcrest(
-			$this->newLinkFormatter()->getHtml( new ItemId( 'Q42' ), $labelData ),
-			is( htmlPiece( havingChild(
-				havingTextContents( containsString( $labelData['value'] ) )
-			) ) )
+		$this->assertMatchesRegularExpression(
+			'/<span [^>]+>.*' . preg_quote( $labelData['value'], '/' ) . '.*<\/span>/',
+			$this->newLinkFormatter()->getHtml( new ItemId( 'Q42' ), $labelData )
 		);
 	}
 
@@ -62,12 +55,9 @@ class DefaultEntityLinkFormatterTest extends TestCase {
 			'value' => new HtmlArmor( '<span id="html-label">HELLO</span>' ),
 		];
 
-		$this->assertThatHamcrest(
+		$this->assertStringContainsString(
+			'<span id="html-label">HELLO</span>',
 			$this->newLinkFormatter()->getHtml( new ItemId( 'Q42' ), $labelData ),
-			is( htmlPiece( havingChild(
-				both( tagMatchingOutline( '<span id="html-label">' ) )
-					->andAlso( havingTextContents( 'HELLO' ) )
-			) ) )
 		);
 	}
 

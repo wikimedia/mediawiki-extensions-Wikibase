@@ -4,7 +4,6 @@ declare( strict_types = 1 );
 
 namespace Wikibase\Repo\Tests\FederatedProperties\Api;
 
-use HamcrestPHPUnitIntegration;
 use Wikibase\DataModel\Entity\Property;
 use Wikibase\DataModel\Term\Fingerprint;
 use Wikibase\DataModel\Term\Term;
@@ -21,8 +20,6 @@ use Wikibase\DataModel\Term\TermList;
  * @license GPL-2.0-or-later
  */
 class FormatEntitiesTest extends FederatedPropertiesApiTestCase {
-
-	use HamcrestPHPUnitIntegration;
 
 	protected function setUp(): void {
 		$this->withLocalPropertySource = true;
@@ -48,13 +45,9 @@ class FormatEntitiesTest extends FederatedPropertiesApiTestCase {
 		$this->assertArrayHasKey( 'wbformatentities', $resultArray );
 		$this->assertArrayHasKey( $federatedPropertyId, $resultArray['wbformatentities'] );
 
-		$this->assertThatHamcrest(
-			$resultArray['wbformatentities'][$federatedPropertyId],
-			is( htmlPiece( havingRootElement(
-				both( havingTextContents( $expectedLabel ) )->andAlso(
-					tagMatchingOutline( '<a>' )
-				)
-			) ) )
+		$this->assertMatchesRegularExpression(
+			'/<a [^>]+>' . preg_quote( $expectedLabel, '/' ) . '<\/a>/',
+			$resultArray['wbformatentities'][$federatedPropertyId]
 		);
 	}
 
@@ -82,17 +75,13 @@ class FormatEntitiesTest extends FederatedPropertiesApiTestCase {
 		$this->assertArrayHasKey( $federatedPropertyId, $resultArray['wbformatentities'] );
 		$this->assertArrayHasKey( $localPropertyId, $resultArray['wbformatentities'] );
 
-		$this->assertThatHamcrest(
-			$resultArray['wbformatentities'][$federatedPropertyId],
-			is( htmlPiece( havingRootElement(
-				havingTextContents( $expectedFedPropLabel )
-			) ) )
+		$this->assertMatchesRegularExpression(
+			'/<a [^>]+>' . preg_quote( $expectedFedPropLabel, '/' ) . '<\/a>/',
+			$resultArray['wbformatentities'][$federatedPropertyId]
 		);
-		$this->assertThatHamcrest(
-			$resultArray['wbformatentities'][$localPropertyId],
-			is( htmlPiece( havingRootElement(
-				havingTextContents( $expectedLocalPropLabel )
-			) ) )
+		$this->assertMatchesRegularExpression(
+			'/<a [^>]+>' . preg_quote( $expectedLocalPropLabel, '/' ) . '<\/a>/',
+			$resultArray['wbformatentities'][$localPropertyId]
 		);
 	}
 

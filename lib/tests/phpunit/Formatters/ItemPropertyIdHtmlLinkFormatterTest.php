@@ -2,7 +2,6 @@
 
 namespace Wikibase\Lib\Tests\Formatters;
 
-use HamcrestPHPUnitIntegration;
 use MediaWiki\Title\Title;
 use MediaWikiIntegrationTestCase;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -30,8 +29,6 @@ use Wikibase\Lib\Store\LanguageFallbackLabelDescriptionLookup;
  * @license GPL-2.0-or-later
  */
 class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
-	use HamcrestPHPUnitIntegration;
-
 	/** @var EntityTitleLookup|MockObject */
 	private $entityTitleLookup;
 
@@ -108,11 +105,10 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new ItemId( 'Q42' ) );
 
 		$expectedUrl = $this->itemPageUrl( 'Q42' );
-		$this->assertThatHamcrest(
-			$result,
-			is( htmlPiece( havingDirectChild(
-				tagMatchingOutline( "<a href=\"{$expectedUrl}\"/>" ) )
-			) ) );
+		$this->assertMatchesRegularExpression(
+			'/<a [^>]+\bhref="' . preg_quote( $expectedUrl, '/' ) . '">/',
+			$result
+		);
 	}
 
 	public function testItemHasLabelInUserLanguage_ResultingLinkHasLabelAsAText() {
@@ -122,12 +118,9 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$entityIdHtmlLinkFormatter = $this->createFormatter();
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new ItemId( 'Q1' ) );
 
-		$this->assertThatHamcrest(
-			$result,
-			is( htmlPiece( havingChild(
-						both( withTagName( 'a' ) )
-							->andAlso( havingTextContents( 'Some label' ) )
-			) ) )
+		$this->assertMatchesRegularExpression(
+			'/<a [^>]+>Some label<\/a>/',
+			$result
 		);
 	}
 
@@ -138,12 +131,9 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$entityIdHtmlLinkFormatter = $this->createFormatter();
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new ItemId( 'Q1' ) );
 
-		$this->assertThatHamcrest(
-			$result,
-			is( htmlPiece( havingChild(
-						both( withTagName( 'a' ) )
-							->andAlso( havingTextContents( 'Q1' ) )
-			) ) )
+		$this->assertMatchesRegularExpression(
+			'/<a [^>]+>.*Q1.*<\/a>/',
+			$result
 		);
 	}
 
@@ -165,12 +155,9 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$entityIdHtmlLinkFormatter = $this->createFormatter();
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new ItemId( 'Q1' ) );
 
-		$this->assertThatHamcrest(
-			$result,
-			is( htmlPiece( havingChild(
-			   both( withTagName( 'a' ) )
-				   ->andAlso( havingTextContents( 'Label in English' ) )
-			) ) )
+		$this->assertMatchesRegularExpression(
+			'/<a [^>]+>Label in English<\/a>/',
+			$result
 		);
 	}
 
@@ -182,12 +169,9 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$entityIdHtmlLinkFormatter = $this->createFormatter();
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new ItemId( 'Q1' ) );
 
-		$this->assertThatHamcrest(
-			$result,
-			is( htmlPiece( havingChild(
-			   both( withTagName( 'a' ) )
-				   ->andAlso( withAttribute( 'lang' )->havingValue( $fallbackLanguage ) )
-			) ) )
+		$this->assertMatchesRegularExpression(
+			'/<a [^>]+\blang="' . preg_quote( $fallbackLanguage, '/' ) . '">[^>]+<\/a>/',
+			$result
 		);
 	}
 
@@ -248,13 +232,10 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$formatter = $this->createFormatter();
 		$result = $formatter->formatEntityId( new ItemId( 'Q1' ) );
 
-		$isFullUrl = startsWith( 'http' );
-		$this->assertThatHamcrest(
-			$result,
-			is( htmlPiece( havingChild(
-				both( withAttribute( 'href' )->havingValue( $isFullUrl ) )
-					->andAlso( withAttribute( 'title' )->havingValue( 'foo:Q1' ) )
-			) ) ) );
+		$this->assertMatchesRegularExpression(
+			'/<a title="foo:Q1" href="http:[^"]+">[^>]+<\/a>/',
+			$result
+		);
 	}
 
 	public function testGivenItemIsRedirect_ResultHasRedirectCssClass() {
@@ -263,8 +244,10 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$entityIdHtmlLinkFormatter = $this->createFormatter();
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new ItemId( 'Q1' ) );
 
-		$this->assertThatHamcrest( $result, htmlPiece(
-			havingRootElement( withClass( 'mw-redirect' ) ) ) );
+		$this->assertMatchesRegularExpression(
+			'/<a [^>]+\bclass="mw-redirect">[^>]+<\/a>/',
+			$result
+		);
 	}
 
 	public function testGivenPropertyExists_ResultingLinkPointsToPropertyPage() {
@@ -274,11 +257,10 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new NumericPropertyId( 'P42' ) );
 
 		$expectedUrl = $this->propertyPageUrl( 'P42' );
-		$this->assertThatHamcrest(
-			$result,
-			is( htmlPiece( havingDirectChild(
-					tagMatchingOutline( "<a href=\"{$expectedUrl}\"/>" ) )
-			) ) );
+		$this->assertMatchesRegularExpression(
+			'/<a [^>]+\bhref="' . preg_quote( $expectedUrl, '/' ) . '">[^>]+<\/a>/',
+			$result
+		);
 	}
 
 	public function testPropertyHasLabelInUserLanguage_ResultingLinkHasLabelAsAText() {
@@ -288,12 +270,9 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$entityIdHtmlLinkFormatter = $this->createFormatter();
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new NumericPropertyId( 'P1' ) );
 
-		$this->assertThatHamcrest(
-			$result,
-			is( htmlPiece( havingChild(
-				both( withTagName( 'a' ) )
-					->andAlso( havingTextContents( 'Some label' ) )
-			) ) )
+		$this->assertMatchesRegularExpression(
+			'/<a [^>]+>Some label<\/a>/',
+			$result
 		);
 	}
 
@@ -304,12 +283,9 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$entityIdHtmlLinkFormatter = $this->createFormatter();
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new NumericPropertyId( 'P1' ) );
 
-		$this->assertThatHamcrest(
-			$result,
-			is( htmlPiece( havingChild(
-				both( withTagName( 'a' ) )
-					->andAlso( havingTextContents( 'P1' ) )
-			) ) )
+		$this->assertMatchesRegularExpression(
+			'/<a [^>]+>P1<\/a>/',
+			$result
 		);
 	}
 
@@ -353,12 +329,9 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$entityIdHtmlLinkFormatter = $this->createFormatter();
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new NumericPropertyId( 'P1' ) );
 
-		$this->assertThatHamcrest(
-			$result,
-			is( htmlPiece( havingChild(
-				both( withTagName( 'a' ) )
-					->andAlso( havingTextContents( 'Label in English' ) )
-			) ) )
+		$this->assertMatchesRegularExpression(
+			'/<a [^>]+>Label in English<\/a>/',
+			$result
 		);
 	}
 
@@ -370,12 +343,9 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$entityIdHtmlLinkFormatter = $this->createFormatter();
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new NumericPropertyId( 'P1' ) );
 
-		$this->assertThatHamcrest(
-			$result,
-			is( htmlPiece( havingChild(
-				both( withTagName( 'a' ) )
-					->andAlso( withAttribute( 'lang' )->havingValue( $fallbackLanguage ) )
-			) ) )
+		$this->assertMatchesRegularExpression(
+			'/<a [^>]+\blang="' . preg_quote( $fallbackLanguage, '/' ) . '">[^>]+<\/a>/',
+			$result
 		);
 	}
 
@@ -417,13 +387,10 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$formatter = $this->createFormatter();
 		$result = $formatter->formatEntityId( new NumericPropertyId( 'P1' ) );
 
-		$isFullUrl = startsWith( 'http' );
-		$this->assertThatHamcrest(
-			$result,
-			is( htmlPiece( havingChild(
-				both( withAttribute( 'href' )->havingValue( $isFullUrl ) )
-					->andAlso( withAttribute( 'title' )->havingValue( 'foo:P1' ) )
-			) ) ) );
+		$this->assertMatchesRegularExpression(
+			'/<a title="foo:P1" href="http:[^"]+">[^>]+<\/a>/',
+			$result
+		);
 	}
 
 	/**
