@@ -3,6 +3,7 @@
 		"authors": [
 			"Bjarncraft",
 			"Brettchenweber",
+			"IWL04",
 			"Inkowik",
 			"Kghbln",
 			"Lucas Werkmeister",
@@ -188,5 +189,8 @@
 	"wikibase-client-data-bridge-saving-error-assertuser-publish": "Ohne Anmeldung veröffentlichen",
 	"wikibase-client-data-bridge-saving-error-assertuser-save": "Ohne Anmeldung bearbeiten",
 	"wikibase-client-data-bridge-saving-error-assertuser-login": "Anmelden (Öffnet in einer neuen Registerkarte)",
-	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Weiter bearbeiten"
+	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Weiter bearbeiten",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-label": "Änderungen der Sprachverknüpfung zu anderen Wikis",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-description": "Bearbeitungen, die die Verknüpfung einer Seite zu einem Wiki in einer anderen Sprache hinzufügen, entfernen oder ändern",
+	"wikibase-rc-hide-wikibase-othersitelinks": "Änderungen an anderen {{WBREPONAME}}-Websitelinks $1"
 }
