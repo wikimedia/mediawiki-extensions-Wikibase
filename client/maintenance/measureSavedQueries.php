@@ -4,6 +4,7 @@
  * queries according to T449153.
  */
 
+use MediaWiki\Json\FormatJson;
 use MediaWiki\Maintenance\Maintenance;
 
 require_once getenv( 'MW_INSTALL_PATH' ) . '/maintenance/Maintenance.php';
