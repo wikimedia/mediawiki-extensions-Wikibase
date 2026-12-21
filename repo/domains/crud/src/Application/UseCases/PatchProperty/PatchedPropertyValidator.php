@@ -5,8 +5,6 @@ namespace Wikibase\Repo\Domains\Crud\Application\UseCases\PatchProperty;
 use LogicException;
 use Wikibase\DataModel\Entity\NumericPropertyId;
 use Wikibase\DataModel\Entity\Property;
-use Wikibase\DataModel\Statement\Statement;
-use Wikibase\DataModel\Statement\StatementList;
 use Wikibase\DataModel\Term\Fingerprint;
 use Wikibase\DataModel\Term\Term;
 use Wikibase\DataModel\Term\TermList;
@@ -290,6 +288,10 @@ class PatchedPropertyValidator {
 						$context[StatementValidator::CONTEXT_PATH],
 						$context[StatementValidator::CONTEXT_FIELD]
 					);
+				case StatementsValidator::CODE_MODIFIED_READ_ONLY_VALUE:
+					throw UseCaseError::newPatchResultModifiedReadOnlyValue(
+						$context[ StatementsValidator::CONTEXT_PATH ]
+					);
 				case StatementsValidator::CODE_PROPERTY_ID_MISMATCH:
 					throw new UseCaseError(
 						UseCaseError::PATCHED_STATEMENT_GROUP_PROPERTY_ID_MISMATCH,
@@ -310,42 +312,5 @@ class PatchedPropertyValidator {
 					throw new LogicException( "Unknown validation error code: {$validationError->getCode()}" );
 			}
 		}
-
-		$originalStatements = $originalProperty->getStatements();
-		$patchedStatements = $this->statementsValidator->getValidatedStatements();
-		$getStatementIds = fn( StatementList $statementList ) => array_filter( array_map(
-			fn( Statement $statement ) => $statement->getGuid(),
-			iterator_to_array( $statementList )
-		) );
-
-		$originalStatementsIds = $getStatementIds( $originalStatements );
-		$patchedStatementsIds = $getStatementIds( $patchedStatements );
-
-		foreach ( array_count_values( $patchedStatementsIds ) as $id => $occurrence ) {
-			if ( $occurrence > 1 || !in_array( $id, $originalStatementsIds ) ) {
-				$path = "{$this->getStatementIdPath( $statementsSerialization, $id )}/id";
-				throw UseCaseError::newPatchResultModifiedReadOnlyValue( $path );
-
-			}
-
-			$originalPropertyId = $originalStatements->getFirstStatementWithGuid( $id )->getPropertyId();
-			if ( !$patchedStatements->getFirstStatementWithGuid( $id )->getPropertyId()->equals( $originalPropertyId ) ) {
-				$path = "{$this->getStatementIdPath( $statementsSerialization, $id )}/property/id";
-				throw UseCaseError::newPatchResultModifiedReadOnlyValue( $path );
-			}
-		}
 	}
-
-	private function getStatementIdPath( array $serialization, string $id ): string {
-		foreach ( $serialization as $propertyId => $statementGroup ) {
-			foreach ( $statementGroup as $groupIndex => $statement ) {
-				if ( isset( $statement['id'] ) && $statement['id'] === $id ) {
-					return "/statements/$propertyId/$groupIndex";
-				}
-			}
-		}
-
-		throw new LogicException( "Statement ID '$id' not found in patch result" );
-	}
-
 }

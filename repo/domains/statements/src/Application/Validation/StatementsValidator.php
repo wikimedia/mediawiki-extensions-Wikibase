@@ -3,6 +3,7 @@
 namespace Wikibase\Repo\Domains\Statements\Application\Validation;
 
 use LogicException;
+use Wikibase\DataModel\Statement\Statement;
 use Wikibase\DataModel\Statement\StatementList;
 
 /**
@@ -13,6 +14,7 @@ class StatementsValidator {
 	public const CODE_STATEMENTS_NOT_ASSOCIATIVE = 'statements-validator-code-invalid-statements-type';
 	public const CODE_STATEMENT_GROUP_NOT_SEQUENTIAL = 'statements-validator-code-invalid-statement-group-type';
 	public const CODE_STATEMENT_NOT_ARRAY = 'statements-validator-code-invalid-statement-type';
+	public const CODE_MODIFIED_READ_ONLY_VALUE = 'statements-validator-code-modified-read-only-value';
 	public const CODE_PROPERTY_ID_MISMATCH = 'statements-validator-code-property-id-mismatch';
 
 	public const CONTEXT_PATH = 'statements-validator-context-path';
@@ -101,7 +103,20 @@ class StatementsValidator {
 			}
 		}
 
-		$this->deserializedStatements = new StatementList( ...$deserializedStatements );
+		$statementList = new StatementList( ...$deserializedStatements );
+
+		$errorReadOnly = $this->validateReadOnlyStatementFields(
+			$originalStatements,
+			$statementList,
+			$serialization,
+			$basePath
+		);
+
+		if ( $errorReadOnly ) {
+			return $errorReadOnly;
+		}
+
+		$this->deserializedStatements = $statementList;
 
 		return null;
 	}
@@ -124,4 +139,55 @@ class StatementsValidator {
 		return $this->deserializedStatements;
 	}
 
+	private function validateReadOnlyStatementFields(
+		StatementList $originalStatements,
+		StatementList $statements,
+		array $serialization,
+		string $basePath
+	): ?ValidationError {
+		$originalStatementIds = $this->getStatementIds( $originalStatements );
+		foreach ( array_count_values( $this->getStatementIds( $statements ) ) as $id => $occurrences ) {
+			if ( $occurrences > 1 || !in_array( $id, $originalStatementIds, true ) ) {
+				return new ValidationError(
+					self::CODE_MODIFIED_READ_ONLY_VALUE,
+					[ self::CONTEXT_PATH => $this->getStatementPath(
+						$serialization,
+						$id,
+					$basePath ) . '/id' ]
+				);
+			}
+
+			if ( !$statements->getFirstStatementWithGuid( $id )->getPropertyId()->equals(
+				$originalStatements->getFirstStatementWithGuid( $id )->getPropertyId()
+			) ) {
+				return new ValidationError(
+					self::CODE_MODIFIED_READ_ONLY_VALUE,
+					[ self::CONTEXT_PATH => $this->getStatementPath(
+						$serialization,
+						$id,
+					$basePath ) . '/property/id' ]
+				);
+			}
+		}
+		return null;
+	}
+
+	private function getStatementIds( StatementList $statements ): array {
+		return array_filter( array_map(
+			static fn( Statement $statement ) => $statement->getGuid(),
+			iterator_to_array( $statements )
+		) );
+	}
+
+	private function getStatementPath( array $statementsSerialization, string $id, string $path ): string {
+		foreach ( $statementsSerialization as $propertyId => $statementGroup ) {
+			foreach ( $statementGroup as $groupIndex => $statement ) {
+				if ( ( $statement['id'] ?? null ) === $id ) {
+					return "$path/$propertyId/$groupIndex";
+				}
+			}
+		}
+
+		throw new LogicException( "Statement ID '$id' not found in serialized statements" );
+	}
 }
