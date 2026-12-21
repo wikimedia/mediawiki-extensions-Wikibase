@@ -69,4 +69,4 @@ function getOrCreateAuthTestUser() {
 	return getOrCreateUser( PURPOSE_AUTH_TEST );
 }
 
-module.exports = { getOrCreateBotUser, getOrCreateAuthTestUser };
+module.exports = { getOrCreateUser, getOrCreateBotUser, getOrCreateAuthTestUser };
