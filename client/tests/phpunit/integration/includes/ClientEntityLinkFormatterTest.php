@@ -36,19 +36,15 @@ class ClientEntityLinkFormatterTest extends TestCase {
 
 	public function testGetHtmlWithoutLabel() {
 		$id = new ItemId( 'Q42' );
-		$this->assertMatchesRegularExpression(
-			'/<span [^>]+>.*' . preg_quote( $id->getSerialization(), '/' ) . '.*<\/span>/',
-			$this->getNewClientEntityLinkFormatter()->getHtml( $id, $this->getNewEnLanguageMock() )
-		);
+		$html = $this->getNewClientEntityLinkFormatter()->getHtml( $id, $this->getNewEnLanguageMock() );
+		$this->assertSame( ' (Q42)', strip_tags( $html ) );
 	}
 
 	public function testGetHtmlWithLabel() {
 		$labelData = [ 'language' => 'en', 'value' => 'foobar' ];
 
-		$this->assertMatchesRegularExpression(
-			'/<span [^>]+>.*' . preg_quote( $labelData['value'], '/' ) . '.*<\/span>/',
-			$this->getNewClientEntityLinkFormatter()->getHtml( new ItemId( 'Q42' ), $this->getNewEnLanguageMock(), $labelData )
-		);
+		$html = $this->getNewClientEntityLinkFormatter()->getHtml( new ItemId( 'Q42' ), $this->getNewEnLanguageMock(), $labelData );
+		$this->assertSame( $labelData['value'] . ' (Q42)', strip_tags( $html ) );
 	}
 
 	public static function getTitleAttributeProvider(): \Generator {

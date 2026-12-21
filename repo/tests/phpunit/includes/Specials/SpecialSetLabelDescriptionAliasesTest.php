@@ -289,19 +289,13 @@ class SpecialSetLabelDescriptionAliasesTest extends SpecialWikibaseRepoPageTestB
 		$this->submitButtonMessage = 'savechanges';
 		[ $output ] = $this->executeSpecialPage( $item->getId()->getSerialization() );
 
-		$this->assertMatchesRegularExpression(
-			'/<span [^>]+>\(savechanges\)<\/span>/',
-			$output
-		);
+		$this->assertStringContainsString( '>(savechanges)<', $output );
 
 		// Submit button copy is "Publish changes"
 		$this->submitButtonMessage = 'publishchanges';
 		[ $output ] = $this->executeSpecialPage( $item->getId()->getSerialization() );
 
-		$this->assertMatchesRegularExpression(
-			'/<span [^>]+>\(publishchanges\)<\/span>/',
-			$output
-		);
+		$this->assertStringContainsString( '>(publishchanges)<', $output );
 	}
 
 	public function testFormForEditingDataInUserLanguageIsDisplayed_WhenPageRenderedWithItemIdAsFirstSubPagePart() {
@@ -457,8 +451,8 @@ class SpecialSetLabelDescriptionAliasesTest extends SpecialWikibaseRepoPageTestB
 			$output
 		);
 		// A notice that descriptions are not supported is shown.
-		$this->assertMatchesRegularExpression(
-			"/<span [^>]+>\(wikibase-setlabeldescriptionaliases-description-not-supported\)<\/span>/",
+		$this->assertStringContainsString(
+			'>(wikibase-setlabeldescriptionaliases-description-not-supported)<',
 			$output
 		);
 	}

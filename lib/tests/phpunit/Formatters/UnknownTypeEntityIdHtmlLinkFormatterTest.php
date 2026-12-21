@@ -91,10 +91,7 @@ class UnknownTypeEntityIdHtmlLinkFormatterTest extends TestCase {
 		);
 		$html = $formatter->formatEntityId( $entityId );
 
-		$this->assertMatchesRegularExpression(
-			'/<a [^>]*\bclass="mw-redirect">/',
-			$html
-		);
+		$this->assertSame( "<a class=\"mw-redirect\">$entityId</a>", $html );
 	}
 
 }
