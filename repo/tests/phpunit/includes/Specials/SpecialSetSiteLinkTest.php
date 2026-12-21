@@ -303,7 +303,6 @@ class SpecialSetSiteLinkTest extends SpecialPageTestBase {
 	 */
 	private function assertHtmlContainsTagsMatching( $html, array $tagRegex ) {
 		foreach ( $tagRegex as $key => $regex ) {
-			$regex = (string)$regex;
 			$message = "Failed to match html output with tag '{$key}'";
 			$this->assertMatchesRegularExpression(
 				$regex,

@@ -34,8 +34,8 @@ class DefaultEntityLinkFormatterTest extends TestCase {
 	public function testGetHtmlWithoutLabel() {
 		$id = new ItemId( 'Q42' );
 
-		$this->assertMatchesRegularExpression(
-			'/<span [^>]+>.*' . preg_quote( $id->getSerialization(), '/' ) . '.*<\/span>/',
+		$this->assertStringContainsString(
+			"<span class=\"wb-itemlink-id\">($id)</span>",
 			$this->newLinkFormatter()->getHtml( $id )
 		);
 	}
@@ -43,8 +43,8 @@ class DefaultEntityLinkFormatterTest extends TestCase {
 	public function testGetHtmlWithLabel() {
 		$labelData = [ 'language' => 'en', 'value' => 'foobar' ];
 
-		$this->assertMatchesRegularExpression(
-			'/<span [^>]+>.*' . preg_quote( $labelData['value'], '/' ) . '.*<\/span>/',
+		$this->assertStringContainsString(
+			'>' . $labelData['value'] . '<',
 			$this->newLinkFormatter()->getHtml( new ItemId( 'Q42' ), $labelData )
 		);
 	}

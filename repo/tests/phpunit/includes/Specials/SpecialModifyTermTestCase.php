@@ -2,7 +2,6 @@
 
 namespace Wikibase\Repo\Tests\Specials;
 
-use MediaWiki\Message\Message;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\Tests\Specials\SpecialPageTestBase;
 use Wikibase\DataModel\Entity\Item;
@@ -139,17 +138,13 @@ abstract class SpecialModifyTermTestCase extends SpecialPageTestBase {
 	public function testGivenUserHasInsufficientPermissions_errorIsShown() {
 		$this->setMwGlobals( 'wgGroupPermissions', [ '*' => [ 'read' => true, 'edit' => true, 'item-term' => false ] ] );
 
-		$id = $this->createNewItemWithTerms( $language = 'de', $termValue = 'foo' );
+		$id = $this->createNewItemWithTerms( $language = 'de', 'foo' );
 
 		$request = new FauxRequest( [ 'id' => $id, 'language' => $language, 'value' => 'test' ], true );
 
-		[ $output ] = $this->executeSpecialPage( '', $request, self::USER_LANGUAGE );
+		[ $output ] = $this->executeSpecialPage( '', $request );
 
-		$lang = $this->getServiceContainer()->getLanguageFactory()->getLanguage( self::USER_LANGUAGE );
-		$this->assertStringContainsString(
-			'<p class="error">' . ( new Message( 'permissionserrors', [], $lang ) )->escaped() . '</p>',
-			$output
-		);
+		$this->assertStringContainsString( '<p class="error">(permissionserrors)</p>', $output );
 	}
 
 	public function testEscapesLanguageAndValue(): void {

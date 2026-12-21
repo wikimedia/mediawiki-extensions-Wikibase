@@ -277,8 +277,9 @@ class ItemViewTest extends EntityViewTestCase {
 
 	/** @dataProvider provideTestVueStatementsView */
 	public function testVueRankClass( callable $viewFactory, Item $item, bool $vueStatementsExpected ) {
+		/** @var ItemView $view */
 		$view = $viewFactory( $this );
-		$output = $view->getContent( $item, null );
+		$output = $view->getContent( $item, 0 );
 		$html = $output->getHtml();
 		if ( $vueStatementsExpected ) {
 			foreach ( $item->getStatements()->getByRank( Statement::RANK_PREFERRED ) as $statement ) {
