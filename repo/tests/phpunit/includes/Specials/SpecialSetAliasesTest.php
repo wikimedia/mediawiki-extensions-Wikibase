@@ -60,10 +60,10 @@ class SpecialSetAliasesTest extends SpecialModifyTermTestCase {
 			$editRequest,
 			'qqx'
 		);
-		$this->assertThatHamcrest( $output, is( htmlPiece( havingChild(
-			both( tagMatchingOutline( "<p class='error'/>" ) )
-				->andAlso( havingTextContents( '(wikibase-wikibaserepopage-pipe-in-alias)' ) )
-		) ) ) );
+		$this->assertStringContainsString(
+			'<p class="error">(wikibase-wikibaserepopage-pipe-in-alias)</p>',
+			$output
+		);
 	}
 
 }

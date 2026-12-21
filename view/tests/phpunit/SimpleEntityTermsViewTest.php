@@ -2,7 +2,6 @@
 
 namespace Wikibase\View\Tests;
 
-use HamcrestPHPUnitIntegration;
 use Wikibase\DataModel\Entity\EntityId;
 use Wikibase\DataModel\Entity\ItemId;
 use Wikibase\DataModel\Services\Lookup\LabelDescriptionLookup;
@@ -33,8 +32,6 @@ use Wikibase\View\TermsListView;
  * @author Thiemo Kreuz
  */
 class SimpleEntityTermsViewTest extends \PHPUnit\Framework\TestCase {
-	use HamcrestPHPUnitIntegration;
-
 	private function getEntityTermsView( $editSectionCalls = 0, ?TermsListView $termsListView = null ) {
 		$editSectionGenerator = $this->createMock( EditSectionGenerator::class );
 		$editSectionGenerator->expects( $this->exactly( $editSectionCalls ) )
@@ -84,21 +81,18 @@ class SimpleEntityTermsViewTest extends \PHPUnit\Framework\TestCase {
 	}
 
 	public function testGetHtml_containsAliases() {
-		$alias1 = '<ALIAS1>';
-		$alias2 = '<ALIAS2>';
+		$aliasList = [ '<ALIAS1>', '<ALIAS2>' ];
 		$entityTermsView = $this->getEntityTermsView( 1 );
-		$aliasGroups = self::getAliasGroupList( [ $alias1, $alias2 ] );
+		$aliasGroups = self::getAliasGroupList( $aliasList );
 		$html = $entityTermsView->getHtml( 'en', new TermList(), new TermList(), $aliasGroups, null );
 
-		$matchingAliasMarkup = tagMatchingOutline(
-			'<li class="wikibase-entitytermsview-aliases-alias" data-aliases-separator="(wikibase-aliases-separator)">'
-		);
-		$this->assertThatHamcrest( $html, is( htmlPiece(
-			both( havingChild( both( $matchingAliasMarkup )->andAlso( havingTextContents( $alias1 ) ) ) )
-				->andAlso(
-					havingChild( both( $matchingAliasMarkup )->andAlso( havingTextContents( $alias2 ) ) )
-				)
-		) ) );
+		foreach ( $aliasList as $alias ) {
+			$this->assertStringContainsString(
+				'<li class="wikibase-entitytermsview-aliases-alias" data-aliases-separator="(wikibase-aliases-separator)">'
+					. htmlspecialchars( $alias ) . '</li>',
+				$html
+			);
+		}
 	}
 
 	public static function entityFingerprintProvider(): iterable {
