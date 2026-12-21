@@ -1,4 +1,7 @@
-!! Version 2
+!! options
+version=2
+parsoid-compatible=wt2html,wt2wt,html2wt
+!! end
 
 # Force the test runner to ensure Scribunto is loaded
 !! functionhooks
@@ -32,25 +35,27 @@ return p
 Test querying short description
 !! wikitext
 {{#invoke:Get shortdesc|main|page=Page with description}}
-!! html
+!! html/php
 <p>This is the short description
 </p>
+!! html/parsoid
+<p><span data-mw='{"parts":[{"template":{"target":{"wt":"#invoke:Get shortdesc","function":"invoke"},"params":{"1":{"wt":"main"},"2":{"wt":"page=Page with description"}},"i":0}}]}' typeof="mw:Transclusion">This is the short description</span></p>
 !! end
 
 !! test
 Test querying for no short description
 !! wikitext
 {{#invoke:Get shortdesc|main|page=Page with no description}}
-!! html
-<p>
-</p>
+!! html/php
+!! html/parsoid
+<span data-mw='{"parts":[{"template":{"target":{"wt":"#invoke:Get shortdesc","function":"invoke"},"params":{"1":{"wt":"main"},"2":{"wt":"page=Page with no description"}},"i":0}}]}' typeof="mw:Transclusion"></span>
 !! end
 
 !! test
 Test querying short description of a special page
 !! wikitext
 {{#invoke:Get shortdesc|main|page=Special:RecentChanges}}
-!! html
-<p>
-</p>
+!! html/php
+!! html/parsoid
+<span data-mw='{"parts":[{"template":{"target":{"wt":"#invoke:Get shortdesc","function":"invoke"},"params":{"1":{"wt":"main"},"2":{"wt":"page=Special:RecentChanges"}},"i":0}}]}' typeof="mw:Transclusion"></span>
 !! end

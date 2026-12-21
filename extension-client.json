@@ -637,7 +637,7 @@
 	},
 	"attributes": {
 		"Scribunto": {
-			"ExtraLuaTitleAttributes": {
+			"LuaExtraTitleAttributes": {
 				"shortDescription": {
 					"class": "\\Wikibase\\Client\\LuaShortDescriptionResolver",
 					"services": [

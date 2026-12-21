@@ -49,3 +49,6 @@ if ( !( $wgEnableWikibaseRepo ?? true ) ) {
 		],
 	];
 }
+
+// enable short desc to be able to test short desc
+$wgWBClientSettings['allowLocalShortDesc'] = true;
