@@ -1,10 +1,24 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
+	"valueview-expert-unsupportedvalue-unsupporteddatavalue": "\"$1\" قدراں نال نمٹݨ دی ہُݨ تئیں سہولت کائنی۔",
+	"valueview-expert-unsupportedvalue-unsupporteddatatype": "\"$1\" ڈیٹا قسم کیتے قدراں نال نمٹݨ دی ہُݨ تئیں سہولت کائنی۔",
 	"valueview-expert-emptyvalue-empty": "خالی",
+	"valueview-expert-globecoordinateinput-precision": "درستگی:",
+	"valueview-expert-globecoordinateinput-nullprecision": "غیر متعین",
+	"valueview-expert-globecoordinateinput-customprecision": "خاص ($1)",
+	"valueview-expert-globecoordinateinput-precisionlabel-arcminute": "ہک آرک منٹ تئیں",
+	"valueview-expert-globecoordinateinput-precisionlabel-arcsecond": "ہک آرک سیکنڈ تئیں",
+	"valueview-expert-globecoordinateinput-precisionlabel-tenth-of-arcsecond": "آرک سیکنڈ دے 1/10 تئیں",
+	"valueview-expert-globecoordinateinput-precisionlabel-hundredth-of-arcsecond": "آرک سیکنڈ دے 1/100 تئیں",
+	"valueview-expert-globecoordinateinput-precisionlabel-thousandth-of-arcsecond": "آرک سیکنڈ دے 1/1000 تئیں",
+	"valueview-expert-timevalue-calendar-gregorian": "گریگورین",
+	"valueview-expert-timevalue-calendar-julian": "جولین",
+	"valueview-expert-timeinput-precision": "درستگی:",
 	"valueview-expert-timeinput-precision-year1g": "ارب سال",
 	"valueview-expert-timeinput-precision-year100m": "ݙاہ کروڑ سال",
 	"valueview-expert-timeinput-precision-year10m": "ہک کروڑ سال",
@@ -19,7 +33,11 @@
 	"valueview-expert-timeinput-precision-day": "ݙینہ",
 	"valueview-expert-timeinput-precision-hour": "گھنٹہ",
 	"valueview-expert-timeinput-precision-minute": "منٹ",
+	"valueview-expert-timeinput-precision-second": "سیکنڈ",
 	"valueview-expert-timeinput-calendar": "کیلنڈر:",
 	"valueview-expertextender-languageselector-label": "زبان (ضروری):",
-	"valueview-expertextender-unitsuggester-label": "یونٹ (اختیاری)"
+	"valueview-expertextender-unitsuggester-label": "یونٹ (اختیاری)",
+	"valueview-preview-label": "ایویں نظر آرسی:",
+	"valueview-preview-novalue": "کوئی درست قدر کائنی سُنڄاݨی ڳئی",
+	"valueview-listrotator-manually": "دستی طور تے مقرر کرو"
 }

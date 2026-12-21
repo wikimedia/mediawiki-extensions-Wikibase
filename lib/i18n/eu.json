@@ -59,7 +59,7 @@
 	"datatypes-type-external-id": "Kanpoko identifikatzailea",
 	"wikibase-time-calendar-gregorian": "egutegi gregorianoa",
 	"wikibase-time-calendar-julian": "juliotar egutegia",
-	"wikibase-time-precision-CE": "o.a. $1",
+	"wikibase-time-precision-CE": "K.o. $1",
 	"wikibase-time-precision-Gannum": "o.a. $1 mila milioi urte",
 	"wikibase-time-precision-Mannum": "o.a. $1 milioi urte",
 	"wikibase-time-precision-annum": "o.a. {{PLURAL:$1|urte $1|$1 urte}}",
