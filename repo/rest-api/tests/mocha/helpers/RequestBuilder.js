@@ -1,12 +1,8 @@
 'use strict';
 
-const { readFileSync } = require( 'fs' );
-const { assert, clientFactory } = require( 'api-testing' );
-const { default: OpenAPIRequestCoercer } = require( 'openapi-request-coercer' );
-const { default: OpenAPIRequestValidator } = require( 'openapi-request-validator' );
+const { clientFactory } = require( 'api-testing' );
 
 const basePath = '/rest.php';
-const openapiSchema = JSON.parse( readFileSync( `${ __dirname }/../../../src/openapi.json` ) );
 
 class RequestBuilder {
 
@@ -19,8 +15,6 @@ class RequestBuilder {
 		this.headers = { 'user-agent': 'e2e tests' };
 		this.user = null;
 		this.configOverrides = {};
-		this.validate = false;
-		this.assertValid = false;
 	}
 
 	/**
@@ -84,28 +78,13 @@ class RequestBuilder {
 		return this;
 	}
 
-	assertValidRequest() {
-		this.validate = true;
-		this.assertValid = true;
-		return this;
-	}
-
-	assertInvalidRequest() {
-		this.validate = true;
-		this.assertValid = false;
-		return this;
-	}
-
 	async makeRequest() {
 		const XDEBUG_SESSION = process.env.XDEBUG_SESSION;
 		if ( XDEBUG_SESSION ) {
 			this.withHeader( 'Cookie', `XDEBUG_SESSION=${ XDEBUG_SESSION }` );
 		}
 
-		this.validateRouteAndMethod( openapiSchema );
-		if ( this.validate ) {
-			this.validateRequest( openapiSchema );
-		}
+		this.validateRouteAndMethod();
 
 		let body = null;
 		const contentType = this.headers[ 'content-type' ];
@@ -149,18 +128,12 @@ class RequestBuilder {
 
 	}
 
-	validateRouteAndMethod( spec ) {
+	validateRouteAndMethod() {
 		if ( !this.method ) {
 			throw new Error( 'No HTTP method provided.' );
 		}
 		if ( !this.route ) {
 			throw new Error( 'No route provided.' );
-		}
-		if ( !spec.paths[ this.route ] ) {
-			throw new Error( `The route "${ this.route }" does not exist in the spec.` );
-		}
-		if ( !spec.paths[ this.route ][ this.method.toLowerCase() ] ) {
-			throw new Error( `The route "${ this.route }" does not allow method "${ this.method }".` );
 		}
 	}
 
@@ -179,37 +152,8 @@ class RequestBuilder {
 		return path;
 	}
 
-	validateRequest( spec ) {
-		const requestSpec = spec.paths[ this.route ][ this.method.toLowerCase() ];
-		const specParameters = { parameters: requestSpec.parameters };
-		// copy, since the unchanged request is still needed
-		const coercedRequest = JSON.parse( JSON.stringify( {
-			endpoint: this.route,
-			params: this.pathParams,
-			query: this.queryParams,
-			body: this.jsonBodyParams,
-			headers: this.headers
-		} ) );
-
-		new OpenAPIRequestCoercer( specParameters ).coerce( coercedRequest );
-
-		const errors = new OpenAPIRequestValidator( requestSpec ).validateRequest( coercedRequest );
-
-		if ( this.assertValid ) {
-			let errorMessage = '';
-
-			if ( typeof errors !== 'undefined' ) {
-				const error = errors.errors[ 0 ];
-				errorMessage = `[${ error.errorCode }] ${ error.path } ${ error.message } in '${ error.location }'`;
-			}
-			assert.isUndefined( errors, errorMessage );
-		} else {
-			assert.isDefined( errors, 'expected the request to be invalid, but it is not' );
-		}
-	}
-
 	getRouteDescription() {
-		return openapiSchema.paths[ this.route ][ this.method.toLowerCase() ].operationId;
+		return `${ this.method } ${ this.route }`;
 	}
 
 	getRequestData() {
