@@ -47,7 +47,7 @@ class GetOpenApiDocRouteHandlerTest extends MediaWikiIntegrationTestCase {
 		$this->joinFragment( __DIR__ . '/data/valid-fragment.json' );
 
 		$handler = $this->newHandler( $this->newRouterWithRoutes( [
-			'' => [ self::EXAMPLE_PATH, self::EXAMPLE_PARTS_PATH ],
+			'' => [ self::EXAMPLE_PATH => [ 'GET' ], self::EXAMPLE_PARTS_PATH => [ 'GET' ] ],
 		] ) );
 		$served = json_decode( (string)$handler->execute()->getBody(), true );
 		$baseDoc = json_decode( file_get_contents( self::OPENAPI_FILE ), true );
@@ -70,7 +70,19 @@ class GetOpenApiDocRouteHandlerTest extends MediaWikiIntegrationTestCase {
 		$this->joinFragment( __DIR__ . '/data/valid-fragment.json' );
 
 		$handler = $this->newHandler( $this->newRouterWithRoutes( [
-			'' => [ self::EXAMPLE_PATH ],
+			'' => [ self::EXAMPLE_PATH => [ 'GET' ] ],
+		] ) );
+		$served = json_decode( (string)$handler->execute()->getBody(), true );
+
+		$this->assertArrayHasKey( self::EXAMPLE_PATH, $served['paths'] );
+		$this->assertArrayNotHasKey( self::EXAMPLE_PARTS_PATH, $served['paths'] );
+	}
+
+	public function testGivenPathRoutableOnlyWithOtherMethod_doesNotServeIt(): void {
+		$this->joinFragment( __DIR__ . '/data/valid-fragment.json' );
+
+		$handler = $this->newHandler( $this->newRouterWithRoutes( [
+			'' => [ self::EXAMPLE_PATH => [ 'GET' ], self::EXAMPLE_PARTS_PATH => [ 'POST' ] ],
 		] ) );
 		$served = json_decode( (string)$handler->execute()->getBody(), true );
 
@@ -82,7 +94,7 @@ class GetOpenApiDocRouteHandlerTest extends MediaWikiIntegrationTestCase {
 		$this->joinFragment( __DIR__ . '/data/valid-fragment.json' );
 
 		$handler = $this->newHandler( $this->newRouterWithRoutes( [
-			'wikibase/v1' => [ '/wikibase/v1/openapi.json' ],
+			'wikibase/v1' => [ '/wikibase/v1/openapi.json' => [ 'GET' ] ],
 		] ) );
 		$response = $handler->execute();
 
@@ -96,7 +108,7 @@ class GetOpenApiDocRouteHandlerTest extends MediaWikiIntegrationTestCase {
 		$this->expectExceptionMessage( "redefines path '/wikibase/v1/openapi.json'" );
 
 		$this->newHandler( $this->newRouterWithRoutes( [
-			'wikibase/v1' => [ '/wikibase/v1/openapi.json' ],
+			'wikibase/v1' => [ '/wikibase/v1/openapi.json' => [ 'GET' ] ],
 		] ) )->execute();
 	}
 
@@ -110,15 +122,15 @@ class GetOpenApiDocRouteHandlerTest extends MediaWikiIntegrationTestCase {
 	}
 
 	/**
-	 * @param array<string,string[]> $routesPerModule full route paths, keyed by module id
+	 * @param array<string,array<string,string[]>> $endpointsPerModule HTTP methods keyed by full route path, keyed by module id
 	 */
-	private function newRouterWithRoutes( array $routesPerModule ): Router {
+	private function newRouterWithRoutes( array $endpointsPerModule ): Router {
 		$modules = [];
-		foreach ( $routesPerModule as $moduleId => $fullPaths ) {
+		foreach ( $endpointsPerModule as $moduleId => $endpoints ) {
 			$modulePrefixLength = $moduleId === '' ? 0 : strlen( "/$moduleId" );
 			$definedPaths = [];
-			foreach ( $fullPaths as $fullPath ) {
-				$definedPaths[ substr( $fullPath, $modulePrefixLength ) ] = [ 'GET' ];
+			foreach ( $endpoints as $fullPath => $methods ) {
+				$definedPaths[ substr( $fullPath, $modulePrefixLength ) ] = $methods;
 			}
 
 			$module = $this->createStub( Module::class );

@@ -29,7 +29,7 @@ class GetOpenApiDocRouteHandler extends SimpleHandler {
 	public function run(): Response {
 		$joiner = new OpenApiDocFragmentJoiner(
 			file_get_contents( self::OPENAPI_FILE ),
-			$this->getRoutablePaths()
+			$this->getRoutableEndpoints()
 		);
 		$this->hookRunner->onWikibaseRepoOpenApiDocFragments( $joiner );
 
@@ -46,31 +46,33 @@ class GetOpenApiDocRouteHandler extends SimpleHandler {
 	}
 
 	/**
-	 * The paths the wiki's REST router can actually serve, relative to the
-	 * document's ".../rest.php" server, i.e. including their module prefix.
+	 * The endpoints the wiki's REST router can actually serve: their HTTP
+	 * methods, keyed by path. Paths are relative to the document's ".../rest.php"
+	 * server, i.e. they include their module prefix.
 	 * Restricting the join to these is what lets
 	 * extensions register their fragments unconditionally: the served
 	 * document never describes a route the wiki cannot serve, however the
 	 * extensions' routes are registered.
 	 *
-	 * @return string[]
+	 * @return array<string,string[]>
 	 */
-	private function getRoutablePaths(): array {
+	private function getRoutableEndpoints(): array {
 		$router = $this->getRouter();
 
-		$paths = [];
+		$endpoints = [];
 		foreach ( $router->getModuleIds() as $moduleId ) {
 			$module = $router->getModule( $moduleId );
 			if ( !$module ) {
 				continue;
 			}
 			$modulePrefix = $moduleId === '' ? '' : '/' . $moduleId;
-			foreach ( $module->getDefinedPaths() as $path => $_methods ) {
-				$paths[] = $modulePrefix . $path;
+			foreach ( $module->getDefinedPaths() as $path => $methods ) {
+				$fullPath = $modulePrefix . $path;
+				$endpoints[$fullPath] = array_merge( $endpoints[$fullPath] ?? [], $methods );
 			}
 		}
 
-		return $paths;
+		return $endpoints;
 	}
 
 }
