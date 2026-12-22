@@ -1,8 +1,13 @@
 'use strict';
 
 const { assert } = require( 'api-testing' );
-const { expect } = require( '../../../../../rest-api/tests/mocha/helpers/chaiHelper' );
-const { assertValidError } = require( './responseValidator' );
+
+function assertErrorResponse( response, statusCode, errorCode, context ) {
+	assert.strictEqual( response.status, statusCode );
+	assert.header( response, 'Content-Language', 'en' );
+	assert.strictEqual( response.body.code, errorCode );
+	assert.deepStrictEqual( response.body.context, context );
+}
 
 // eslint-disable-next-line mocha/no-exports
 module.exports = function testValidatesPatch( newRequestBuilder ) {
@@ -11,7 +16,7 @@ module.exports = function testValidatesPatch( newRequestBuilder ) {
 			const response = await newRequestBuilder( { foo: 'this is not a valid JSON Patch' } )
 				.assertInvalidRequest().makeRequest();
 
-			assertValidError( response, 400, 'invalid-value', { path: '/patch' } );
+			assertErrorResponse( response, 400, 'invalid-value', { path: '/patch' } );
 			assert.include( response.body.message, '/patch' );
 		} );
 
@@ -21,7 +26,7 @@ module.exports = function testValidatesPatch( newRequestBuilder ) {
 				.assertInvalidRequest()
 				.makeRequest();
 
-			expect( response ).to.have.status( 400 );
+			assert.strictEqual( response.status, 400 );
 			assert.strictEqual( response.body.code, 'missing-field' );
 			assert.deepEqual( response.body.context, { path: '', field: 'patch' } );
 			assert.strictEqual( response.body.message, 'Required field missing' );
@@ -31,7 +36,7 @@ module.exports = function testValidatesPatch( newRequestBuilder ) {
 			const response = await newRequestBuilder( [ { path: '/a/b/c', value: 'test' } ] )
 				.assertInvalidRequest().makeRequest();
 
-			assertValidError(
+			assertErrorResponse(
 				response,
 				400,
 				'missing-field',
@@ -43,7 +48,7 @@ module.exports = function testValidatesPatch( newRequestBuilder ) {
 		it( "invalid patch - missing 'path' field", async () => {
 			const response = await newRequestBuilder( [ { op: 'remove' } ] )
 				.assertInvalidRequest().makeRequest();
-			assertValidError(
+			assertErrorResponse(
 				response,
 				400,
 				'missing-field',
@@ -56,7 +61,7 @@ module.exports = function testValidatesPatch( newRequestBuilder ) {
 			const response = await newRequestBuilder( [ { op: 'add', path: '/a/b/c' } ] )
 				.makeRequest();
 
-			assertValidError(
+			assertErrorResponse(
 				response,
 				400,
 				'missing-field',
@@ -69,7 +74,7 @@ module.exports = function testValidatesPatch( newRequestBuilder ) {
 			const response = await newRequestBuilder( [ { op: 'move', path: '/a/b/c' } ] )
 				.makeRequest();
 
-			assertValidError(
+			assertErrorResponse(
 				response,
 				400,
 				'missing-field',
@@ -83,7 +88,7 @@ module.exports = function testValidatesPatch( newRequestBuilder ) {
 			const response = await newRequestBuilder( [ { op: 'foobar', path: '/a/b/c', value: 'test' } ] )
 				.assertInvalidRequest().makeRequest();
 
-			assertValidError( response, 400, 'invalid-value', { path: path } );
+			assertErrorResponse( response, 400, 'invalid-value', { path: path } );
 			assert.include( response.body.message, path );
 		} );
 
@@ -92,7 +97,7 @@ module.exports = function testValidatesPatch( newRequestBuilder ) {
 			const response = await newRequestBuilder( [ invalidOperation ] )
 				.assertInvalidRequest().makeRequest();
 
-			assertValidError( response, 400, 'invalid-value', { path: '/patch/0/op' } );
+			assertErrorResponse( response, 400, 'invalid-value', { path: '/patch/0/op' } );
 			assert.include( response.body.message, '/patch/0/op' );
 		} );
 
@@ -101,7 +106,7 @@ module.exports = function testValidatesPatch( newRequestBuilder ) {
 			const response = await newRequestBuilder( [ invalidOperation ] )
 				.assertInvalidRequest().makeRequest();
 
-			assertValidError( response, 400, 'invalid-value', { path: '/patch/0/path' } );
+			assertErrorResponse( response, 400, 'invalid-value', { path: '/patch/0/path' } );
 			assert.include( response.body.message, '/patch/0/path' );
 		} );
 
@@ -110,7 +115,7 @@ module.exports = function testValidatesPatch( newRequestBuilder ) {
 			const response = await newRequestBuilder( [ invalidOperation ] )
 				.makeRequest();
 
-			assertValidError( response, 400, 'invalid-value', { path: '/patch/0/from' } );
+			assertErrorResponse( response, 400, 'invalid-value', { path: '/patch/0/from' } );
 			assert.include( response.body.message, '/patch/0/from' );
 		} );
 	} );
