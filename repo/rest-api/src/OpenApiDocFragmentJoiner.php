@@ -10,25 +10,28 @@ use RuntimeException;
  *
  * Fragments contribute only their paths and tags: they are dereferenced, so
  * their components are redundant, and their info describes the fragment
- * rather than the joined document. Of each fragment, only the paths in the
- * joiner's routable set are joined; a fragment with no routable paths
- * contributes nothing, tags included.
+ * rather than the joined document. Of each fragment, only the endpoints
+ * (path and HTTP method) in the joiner's routable set are joined; a fragment
+ * with no routable endpoints contributes nothing, tags included.
  *
  * @license GPL-2.0-or-later
  */
 class OpenApiDocFragmentJoiner {
 
+	// path items can also hold fields other than HTTP methods, e.g. "parameters" or "servers"
+	private const HTTP_METHODS = [ 'get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace' ];
+
 	private string $baseJson;
-	private array $routablePaths;
+	private array $routableEndpoints;
 	private ?array $doc = null;
 
 	/**
 	 * @param string $baseJson the base OpenAPI document, encoded
-	 * @param string[] $routablePaths the joinable paths
+	 * @param array<string,string[]> $routableEndpoints the joinable endpoints: HTTP methods, keyed by path
 	 */
-	public function __construct( string $baseJson, array $routablePaths ) {
+	public function __construct( string $baseJson, array $routableEndpoints ) {
 		$this->baseJson = $baseJson;
-		$this->routablePaths = $routablePaths;
+		$this->routableEndpoints = $routableEndpoints;
 	}
 
 	/**
@@ -38,7 +41,7 @@ class OpenApiDocFragmentJoiner {
 	 * @throws RuntimeException if the fragment redefines an existing path
 	 */
 	public function join( array $fragment, string $sourceName ): void {
-		$paths = array_intersect_key( $fragment['paths'] ?? [], array_flip( $this->routablePaths ) );
+		$paths = $this->filterRoutable( $fragment['paths'] ?? [] );
 		if ( $paths === [] ) {
 			return;
 		}
@@ -72,6 +75,21 @@ class OpenApiDocFragmentJoiner {
 		}
 
 		return json_encode( $this->doc, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+	}
+
+	private function filterRoutable( array $paths ): array {
+		$routable = [];
+		foreach ( $paths as $path => $pathItem ) {
+			$routableMethods = array_map( 'strtolower', $this->routableEndpoints[$path] ?? [] );
+			$unroutableMethods = array_diff( self::HTTP_METHODS, $routableMethods );
+			$pathItem = array_diff_key( $pathItem, array_flip( $unroutableMethods ) );
+
+			if ( array_intersect_key( $pathItem, array_flip( self::HTTP_METHODS ) ) !== [] ) {
+				$routable[$path] = $pathItem;
+			}
+		}
+
+		return $routable;
 	}
 
 	private function getDocument(): array {

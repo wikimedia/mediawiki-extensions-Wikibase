@@ -38,7 +38,7 @@ class OpenApiDocFragmentJoinerTest extends TestCase {
 			'components' => [ 'responses' => [ 'SomethingElse' => [ 'description' => 'unused' ] ] ],
 		];
 
-		$joiner = $this->newJoiner( [ '/v0/examples/{example_id}' ] );
+		$joiner = $this->newJoiner( [ '/v0/examples/{example_id}' => [ 'GET' ] ] );
 		$joiner->join( $fragment, 'ExampleExtension' );
 		$joined = json_decode( $joiner->getDocumentJson(), true );
 
@@ -55,8 +55,43 @@ class OpenApiDocFragmentJoinerTest extends TestCase {
 		$this->assertSame( self::BASE_DOC['components'], $joined['components'] );
 	}
 
+	public function testGivenPathWithPartiallyRoutableMethods_joinsOnlyRoutableOnes(): void {
+		$parameters = [ [ 'name' => 'example_id', 'in' => 'path' ] ];
+		$getExample = [ 'operationId' => 'getExample' ];
+		$joiner = $this->newJoiner( [ '/v0/examples/{example_id}' => [ 'GET' ] ] );
+		$joiner->join( [
+			'paths' => [
+				'/v0/examples/{example_id}' => [
+					'parameters' => $parameters,
+					'get' => $getExample,
+					'patch' => [ 'operationId' => 'patchExample' ],
+				],
+			],
+		], 'ExampleExtension' );
+
+		$this->assertSame(
+			[ 'parameters' => $parameters, 'get' => $getExample ],
+			json_decode( $joiner->getDocumentJson(), true )['paths']['/v0/examples/{example_id}']
+		);
+	}
+
+	public function testGivenPathWithoutRoutableMethods_contributesNothing(): void {
+		$joiner = $this->newJoiner( [ '/v0/examples/{example_id}' => [ 'GET' ] ] );
+		$joiner->join( [
+			'tags' => [ [ 'name' => 'examples', 'description' => 'Example resources' ] ],
+			'paths' => [
+				'/v0/examples/{example_id}' => [
+					'parameters' => [ [ 'name' => 'example_id', 'in' => 'path' ] ],
+					'patch' => [ 'operationId' => 'patchExample' ],
+				],
+			],
+		], 'ExampleExtension' );
+
+		$this->assertSame( self::baseJson(), $joiner->getDocumentJson() );
+	}
+
 	public function testGivenNothingJoined_documentIsByteIdenticalToBase(): void {
-		$joiner = $this->newJoiner( [ '/v0/examples/{example_id}' ] );
+		$joiner = $this->newJoiner( [ '/v0/examples/{example_id}' => [ 'GET' ] ] );
 
 		$this->assertSame( self::baseJson(), $joiner->getDocumentJson() );
 	}
@@ -65,36 +100,38 @@ class OpenApiDocFragmentJoinerTest extends TestCase {
 		$joiner = $this->newJoiner( [] );
 		$joiner->join( [
 			'tags' => [ [ 'name' => 'examples', 'description' => 'Example resources' ] ],
-			'paths' => [ '/v0/examples/{example_id}' => [] ],
+			'paths' => [ '/v0/examples/{example_id}' => [ 'get' => [ 'operationId' => 'getExample' ] ] ],
 		], 'ExampleExtension' );
 
 		$this->assertSame( self::baseJson(), $joiner->getDocumentJson() );
 	}
 
 	public function testDoesNotDuplicateExistingTag(): void {
-		$joiner = $this->newJoiner( [ '/v0/examples/{example_id}' ] );
+		$joiner = $this->newJoiner( [ '/v0/examples/{example_id}' => [ 'GET' ] ] );
 		$joiner->join( [
 			'tags' => [ [ 'name' => 'items', 'description' => 'redefined items tag' ] ],
-			'paths' => [ '/v0/examples/{example_id}' => [] ],
+			'paths' => [ '/v0/examples/{example_id}' => [ 'get' => [ 'operationId' => 'getExample' ] ] ],
 		], 'ExampleExtension' );
 
 		$this->assertSame( self::BASE_DOC['tags'], json_decode( $joiner->getDocumentJson(), true )['tags'] );
 	}
 
 	public function testGivenFragmentRedefinesBasePath_throws(): void {
-		$joiner = $this->newJoiner( [ '/wikibase/v1/entities/items/{item_id}' ] );
+		$joiner = $this->newJoiner( [ '/wikibase/v1/entities/items/{item_id}' => [ 'GET' ] ] );
 
 		$this->expectException( RuntimeException::class );
 		$this->expectExceptionMessage(
 			"OpenAPI doc fragment 'ExampleExtension' redefines path '/wikibase/v1/entities/items/{item_id}'"
 		);
 
-		$joiner->join( [ 'paths' => [ '/wikibase/v1/entities/items/{item_id}' => [] ] ], 'ExampleExtension' );
+		$joiner->join( [
+			'paths' => [ '/wikibase/v1/entities/items/{item_id}' => [ 'get' => [ 'operationId' => 'getExample' ] ] ],
+		], 'ExampleExtension' );
 	}
 
 	public function testGivenTwoFragmentsDefineSamePath_throws(): void {
-		$fragment = [ 'paths' => [ '/v0/examples/{example_id}' => [] ] ];
-		$joiner = $this->newJoiner( [ '/v0/examples/{example_id}' ] );
+		$fragment = [ 'paths' => [ '/v0/examples/{example_id}' => [ 'get' => [ 'operationId' => 'getExample' ] ] ] ];
+		$joiner = $this->newJoiner( [ '/v0/examples/{example_id}' => [ 'GET' ] ] );
 		$joiner->join( $fragment, 'FirstExtension' );
 
 		$this->expectException( RuntimeException::class );
@@ -105,8 +142,8 @@ class OpenApiDocFragmentJoinerTest extends TestCase {
 		$joiner->join( $fragment, 'SecondExtension' );
 	}
 
-	private function newJoiner( array $routablePaths ): OpenApiDocFragmentJoiner {
-		return new OpenApiDocFragmentJoiner( self::baseJson(), $routablePaths );
+	private function newJoiner( array $routableEndpoints ): OpenApiDocFragmentJoiner {
+		return new OpenApiDocFragmentJoiner( self::baseJson(), $routableEndpoints );
 	}
 
 	private static function baseJson(): string {
