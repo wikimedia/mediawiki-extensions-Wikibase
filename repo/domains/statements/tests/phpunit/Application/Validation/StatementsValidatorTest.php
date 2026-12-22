@@ -287,6 +287,62 @@ class StatementsValidatorTest extends TestCase {
 		];
 	}
 
+	/**
+	 * @dataProvider readOnlyStatementFieldsProvider
+	 */
+	public function testReadOnlyStatementFields(
+		array $originalSerialization,
+		array $serialization,
+		string $basePath,
+		string $expectedPath
+	): void {
+		$error = $this->newValidator()->validateModifiedStatements(
+			$originalSerialization,
+			$this->deserializeStatements( $originalSerialization ),
+			$serialization,
+			$basePath
+		);
+
+		$this->assertEquals(
+			new ValidationError( StatementsValidator::CODE_MODIFIED_READ_ONLY_VALUE, [
+				StatementsValidator::CONTEXT_PATH => $expectedPath,
+			] ),
+			$error
+		);
+	}
+
+	public static function readOnlyStatementFieldsProvider(): Generator {
+		$id = 'Q1$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
+		$modifiedId = 'Q1$12345678-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
+
+		$existing = [ 'id' => $id ] + self::newSomeValueSerialization( 'P1' );
+		$modified = [ 'id' => $modifiedId ] + self::newSomeValueSerialization( 'P1' );
+		$changedProperty = [ 'id' => $id ] + self::newSomeValueSerialization( 'P2' );
+
+		$original = [ 'P1' => [ $existing ] ];
+
+		yield 'modified ID appended to an existing statement group' => [
+			$original,
+			[ 'P1' => [ $existing, $modified ] ],
+			'/statements',
+			'/statements/P1/1/id',
+		];
+
+		yield 'duplicate ID with two unchanged statements' => [
+			$original,
+			[ 'P1' => [ $existing, $existing ] ],
+			'/statements',
+			'/statements/P1/0/id',
+		];
+
+		yield 'property changed along with statement group key' => [
+			$original,
+			[ 'P2' => [ $changedProperty ] ],
+			'/statements',
+			'/statements/P2/0/property/id',
+		];
+	}
+
 	public function testGivenGetValidatedStatementsCalledBeforeValidate_throws(): void {
 		$this->expectException( LogicException::class );
 		$this->newValidator()->getValidatedStatements();
