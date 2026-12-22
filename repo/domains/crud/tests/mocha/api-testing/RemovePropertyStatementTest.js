@@ -56,10 +56,10 @@ describe( 'DELETE statement', () => {
 				} );
 
 				it( 'can remove a statement without request body', async () => {
+					const requestBuilder = newRemoveRequestBuilder( testStatement.id );
+					expect( requestBuilder ).to.be.validRequest();
 					const response =
-						await newRemoveRequestBuilder( testStatement.id )
-							.assertValidRequest()
-							.makeRequest();
+						await requestBuilder.makeRequest();
 
 					assertValid200Response( response );
 					const { comment } = await entityHelper.getLatestEditMetadata( testPropertyId );
@@ -79,14 +79,13 @@ describe( 'DELETE statement', () => {
 					const user = await getOrCreateBotUser();
 					const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 					const editSummary = 'omg look i removed a statement';
-					const response =
-						await newRemoveRequestBuilder( testStatement.id )
-							.withJsonBodyParam( 'tags', [ tag ] )
-							.withJsonBodyParam( 'bot', true )
-							.withJsonBodyParam( 'comment', editSummary )
-							.withUser( user )
-							.assertValidRequest()
-							.makeRequest();
+					const requestBuilder = newRemoveRequestBuilder( testStatement.id )
+						.withJsonBodyParam( 'tags', [ tag ] )
+						.withJsonBodyParam( 'bot', true )
+						.withJsonBodyParam( 'comment', editSummary )
+						.withUser( user );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValid200Response( response );
 					await verifyStatementDeleted( testStatement.id );
@@ -109,9 +108,9 @@ describe( 'DELETE statement', () => {
 
 			describe( '400 error response', () => {
 				it( 'statement ID contains invalid entity ID', async () => {
-					const response = await newRemoveRequestBuilder( 'X123$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE' )
-						.assertInvalidRequest()
-						.makeRequest();
+					const requestBuilder = newRemoveRequestBuilder( 'X123$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE' );
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError(
 						response,
@@ -122,9 +121,9 @@ describe( 'DELETE statement', () => {
 				} );
 
 				it( 'statement ID is invalid format', async () => {
-					const response = await newRemoveRequestBuilder( 'not-a-valid-format' )
-						.assertInvalidRequest()
-						.makeRequest();
+					const requestBuilder = newRemoveRequestBuilder( 'not-a-valid-format' );
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError(
 						response,
@@ -138,9 +137,9 @@ describe( 'DELETE statement', () => {
 			describe( '404 statement not found', () => {
 				it( 'responds 404 statement not found for nonexistent statement', async () => {
 					const statementId = testPropertyId + '$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
-					const response = await newRemoveRequestBuilder( statementId )
-						.assertValidRequest()
-						.makeRequest();
+					const requestBuilder = newRemoveRequestBuilder( statementId );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError( response, 404, 'resource-not-found', { resource_type: 'statement' } );
 					assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -152,9 +151,9 @@ describe( 'DELETE statement', () => {
 	describe( 'long route specific errors', () => {
 		it( 'responds 400 for invalid property ID', async () => {
 			const statementId = 'P123$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
-			const response = await newRemovePropertyStatementRequestBuilder( 'X123', statementId )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newRemovePropertyStatementRequestBuilder( 'X123', statementId );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -167,9 +166,9 @@ describe( 'DELETE statement', () => {
 		it( 'responds 400 if property and statement do not match', async () => {
 			const requestedPropertyId = ( await entityHelper.createUniqueStringProperty() ).body.id;
 			const statementId = testStatementPropertyId + '$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
-			const response = await newRemovePropertyStatementRequestBuilder( requestedPropertyId, statementId )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRemovePropertyStatementRequestBuilder( requestedPropertyId, statementId );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { property_id: requestedPropertyId, statement_id: statementId };
 			assertValidError( response, 400, 'property-statement-id-mismatch', context );
@@ -178,9 +177,9 @@ describe( 'DELETE statement', () => {
 		it( 'responds 404 property-not-found for nonexistent property', async () => {
 			const propertyId = 'P999999';
 			const statementId = `${ propertyId }$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE`;
-			const response = await newRemovePropertyStatementRequestBuilder( propertyId, statementId )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRemovePropertyStatementRequestBuilder( propertyId, statementId );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -189,9 +188,9 @@ describe( 'DELETE statement', () => {
 
 	describe( 'short route specific errors', () => {
 		it( 'responds 400 invalid-statement-id if statement is not on a supported entity', async () => {
-			const response = await newRemoveStatementRequestBuilder( 'L123$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE' )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newRemoveStatementRequestBuilder( 'L123$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE' );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -203,9 +202,9 @@ describe( 'DELETE statement', () => {
 
 		it( 'responds 404 statement not found for nonexistent property', async () => {
 			const statementId = 'P999999$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
-			const response = await newRemoveStatementRequestBuilder( statementId )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRemoveStatementRequestBuilder( statementId );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'statement' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );

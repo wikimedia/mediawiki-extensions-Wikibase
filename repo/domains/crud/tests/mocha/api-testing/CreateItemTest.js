@@ -23,7 +23,9 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 
 	describe( '201 success response ', () => {
 		it( 'can create an empty item', async () => {
-			const response = await newCreateItemRequestBuilder( {} ).assertValidRequest().makeRequest();
+			const requestBuilder = newCreateItemRequestBuilder( {} );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 201 );
 			assert.header( response, 'Location', `${ response.request.url }/${ response.body.id }` );
@@ -54,9 +56,11 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 			await entityHelper.createWikiPage( linkedArticle );
 			const sitelinks = { [ localWikiId ]: { title: linkedArticle } };
 
-			const response = await newCreateItemRequestBuilder(
+			const requestBuilder = newCreateItemRequestBuilder(
 				{ labels, descriptions, aliases, statements, sitelinks }
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 201 );
 			assert.deepEqual( response.body.labels, labels );
@@ -71,13 +75,13 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 			const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 			const editSummary = 'omg look i made an edit';
 
-			const response = await newCreateItemRequestBuilder( { labels: { en: `test ${ utils.uniq() }` } } )
+			const requestBuilder = newCreateItemRequestBuilder( { labels: { en: `test ${ utils.uniq() }` } } )
 				.withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', editSummary )
-				.withUser( user )
-				.assertValidRequest()
-				.makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 201 );
 			const editMetadata = await entityHelper.getLatestEditMetadata( response.body.id );
@@ -92,7 +96,7 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 
 		it( 'ignores IDs of statements that the item is created with', async () => {
 			const someStatementId = 'Q1$F834AC3F-F984-408C-8726-EFB563181709';
-			const response = await newCreateItemRequestBuilder( {
+			const requestBuilder = newCreateItemRequestBuilder( {
 				statements: {
 					[ predicatePropertyId ]: [ {
 						id: someStatementId, // this should be ignored
@@ -100,10 +104,9 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 						value: { type: 'novalue' }
 					} ]
 				}
-			} )
-				// OpenAPI validation considers this invalid because the ID field is read-only
-				.assertInvalidRequest()
-				.makeRequest();
+			} );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const newStatementId = response.body.statements[ predicatePropertyId ][ 0 ].id;
 			assert.notStrictEqual( newStatementId, someStatementId );
@@ -117,7 +120,9 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 			const invalidValue = 'not an object';
 			const invalidItem = { [ fieldWithInvalidValue ]: invalidValue };
 
-			const response = await newCreateItemRequestBuilder( invalidItem ).assertInvalidRequest().makeRequest();
+			const requestBuilder = newCreateItemRequestBuilder( invalidItem );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/item/${ fieldWithInvalidValue }` };
 			assertValidError( response, 400, 'invalid-value', context );
@@ -126,9 +131,9 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 
 		it( 'invalid labels field', async () => {
 			const invalidLabels = [ 'not a valid labels object' ];
-			const response = await newCreateItemRequestBuilder( { labels: invalidLabels } )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newCreateItemRequestBuilder( { labels: invalidLabels } );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/item/labels' } );
 			assert.strictEqual( response.body.message, "Invalid value at '/item/labels'" );
@@ -136,9 +141,9 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 
 		it( 'invalid descriptions field', async () => {
 			const invalidDescriptions = [ 'not a valid descriptions object' ];
-			const response = await newCreateItemRequestBuilder( { descriptions: invalidDescriptions } )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newCreateItemRequestBuilder( { descriptions: invalidDescriptions } );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -152,9 +157,9 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 		it( 'invalid aliases field', async () => {
 			const labels = { en: 'item label' };
 			const invalidAliases = [ 'not a valid aliases object' ];
-			const response = await newCreateItemRequestBuilder( { labels, aliases: invalidAliases } )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newCreateItemRequestBuilder( { labels, aliases: invalidAliases } );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/item/aliases' } );
 			assert.strictEqual( response.body.message, "Invalid value at '/item/aliases'" );
@@ -163,27 +168,27 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 		it( 'invalid statements field', async () => {
 			const labels = { en: 'item label' };
 			const invalidStatements = [ 'not a valid statements object' ];
-			const response = await newCreateItemRequestBuilder( { labels, statements: invalidStatements } )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newCreateItemRequestBuilder( { labels, statements: invalidStatements } );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/item/statements' } );
 			assert.strictEqual( response.body.message, "Invalid value at '/item/statements'" );
 		} );
 
 		it( 'invalid label language code', async () => {
-			const response = await newCreateItemRequestBuilder( { labels: { xyz: 'label' } } )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newCreateItemRequestBuilder( { labels: { xyz: 'label' } } );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-key', { path: '/item/labels', key: 'xyz' } );
 			assert.strictEqual( response.body.message, "Invalid key 'xyz' in '/item/labels'" );
 		} );
 
 		it( 'invalid description language code', async () => {
-			const response = await newCreateItemRequestBuilder( { descriptions: { xyz: 'description' } } )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newCreateItemRequestBuilder( { descriptions: { xyz: 'description' } } );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-key', { path: '/item/descriptions', key: 'xyz' } );
 			assert.strictEqual( response.body.message, "Invalid key 'xyz' in '/item/descriptions'" );
@@ -191,9 +196,9 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 
 		it( 'invalid label', async () => {
 			const invalidLabel = 'tab characters \t not allowed';
-			const response = await newCreateItemRequestBuilder( { labels: { en: invalidLabel } } )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newCreateItemRequestBuilder( { labels: { en: invalidLabel } } );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/item/labels/en' } );
 			assert.strictEqual( response.body.message, "Invalid value at '/item/labels/en'" );
@@ -201,25 +206,27 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 
 		it( 'invalid description', async () => {
 			const invalidDescription = 'tab characters \t not allowed';
-			const response = await newCreateItemRequestBuilder( { descriptions: { en: invalidDescription } } )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newCreateItemRequestBuilder( { descriptions: { en: invalidDescription } } );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/item/descriptions/en' } );
 			assert.strictEqual( response.body.message, "Invalid value at '/item/descriptions/en'" );
 		} );
 
 		it( 'empty label', async () => {
-			const response = await newCreateItemRequestBuilder( { labels: { en: '' } } )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newCreateItemRequestBuilder( { labels: { en: '' } } );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/item/labels/en' } );
 			assert.strictEqual( response.body.message, "Invalid value at '/item/labels/en'" );
 		} );
 
 		it( 'empty description', async () => {
-			const response = await newCreateItemRequestBuilder( { descriptions: { en: '' } } )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newCreateItemRequestBuilder( { descriptions: { en: '' } } );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/item/descriptions/en' };
 			assertValidError( response, 400, 'invalid-value', context );
@@ -231,8 +238,9 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 			// may fail if $wgWBRepoSettings['string-limits']['multilang']['length'] is overwritten
 			const maxLabelLength = 250;
 			const labelTooLong = 'x'.repeat( maxLabelLength + 1 );
-			const response = await newCreateItemRequestBuilder( { labels: { en: labelTooLong } } )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newCreateItemRequestBuilder( { labels: { en: labelTooLong } } );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'value-too-long', { path: '/item/labels/en', limit: maxLabelLength } );
 			assert.strictEqual( response.body.message, 'The input value is too long' );
@@ -243,8 +251,9 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 			// may fail if $wgWBRepoSettings['string-limits']['multilang']['length'] is overwritten
 			const maxDescriptionLength = 250;
 			const descriptionTooLong = 'x'.repeat( maxDescriptionLength + 1 );
-			const response = await newCreateItemRequestBuilder( { descriptions: { en: descriptionTooLong } } )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newCreateItemRequestBuilder( { descriptions: { en: descriptionTooLong } } );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -265,9 +274,9 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 			itemToCreate.labels[ languageCode ] = sameValueForLabelAndDescription;
 			itemToCreate.descriptions[ languageCode ] = sameValueForLabelAndDescription;
 
-			const response = await newCreateItemRequestBuilder( itemToCreate )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newCreateItemRequestBuilder( itemToCreate );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -295,9 +304,9 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 			itemToCreate.labels[ languageCode ] = label;
 			itemToCreate.descriptions[ languageCode ] = description;
 
-			const response = await newCreateItemRequestBuilder( itemToCreate )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newCreateItemRequestBuilder( itemToCreate );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = {
 				violation: 'item-label-description-duplicate',
@@ -312,36 +321,36 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'invalid aliases language code', async () => {
-			const response = await newCreateItemRequestBuilder( {
+			const requestBuilder = newCreateItemRequestBuilder( {
 				labels: { en: 'en-label' },
 				aliases: { xyz: [ 'alias' ] }
-			} )
-				.assertValidRequest()
-				.makeRequest();
+			} );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-key', { path: '/item/aliases', key: 'xyz' } );
 			assert.strictEqual( response.body.message, "Invalid key 'xyz' in '/item/aliases'" );
 		} );
 
 		it( 'alias is empty', async () => {
-			const response = await newCreateItemRequestBuilder( {
+			const requestBuilder = newCreateItemRequestBuilder( {
 				labels: { en: 'en-label' },
 				aliases: { en: [ 'en-alias-1', '' ] }
-			} )
-				.assertValidRequest()
-				.makeRequest();
+			} );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/item/aliases/en/1' } );
 			assert.strictEqual( response.body.message, "Invalid value at '/item/aliases/en/1'" );
 		} );
 
 		it( 'alias list is empty', async () => {
-			const response = await newCreateItemRequestBuilder( {
+			const requestBuilder = newCreateItemRequestBuilder( {
 				labels: { en: 'en-label' },
 				aliases: { en: [] }
-			} )
-				.assertValidRequest()
-				.makeRequest();
+			} );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const path = '/item/aliases/en';
 			assertValidError( response, 400, 'invalid-value', { path: path } );
@@ -349,12 +358,12 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'alias list is invalid', async () => {
-			const response = await newCreateItemRequestBuilder( {
+			const requestBuilder = newCreateItemRequestBuilder( {
 				labels: { en: 'en-label' },
 				aliases: { en: 'not a list' }
-			} )
-				.assertInvalidRequest()
-				.makeRequest();
+			} );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const path = '/item/aliases/en';
 			assertValidError( response, 400, 'invalid-value', { path } );
@@ -366,12 +375,12 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 			// may fail if $wgWBRepoSettings['string-limits']['multilang']['length'] is overwritten
 			const maxLength = 250;
 			const aliasTooLong = 'x'.repeat( maxLength + 1 );
-			const response = await newCreateItemRequestBuilder( {
+			const requestBuilder = newCreateItemRequestBuilder( {
 				labels: { en: 'en-label' },
 				aliases: { en: [ aliasTooLong ] }
-			} )
-				.assertValidRequest()
-				.makeRequest();
+			} );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'value-too-long', { path: '/item/aliases/en/0', limit: maxLength } );
 			assert.strictEqual( response.body.message, 'The input value is too long' );
@@ -379,12 +388,12 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'alias contains invalid characters', async () => {
-			const response = await newCreateItemRequestBuilder( {
+			const requestBuilder = newCreateItemRequestBuilder( {
 				labels: { en: 'en-label' },
 				aliases: { en: [ 'tab characters \t not allowed' ] }
-			} )
-				.assertValidRequest()
-				.makeRequest();
+			} );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const path = '/item/aliases/en/0';
 			assertValidError( response, 400, 'invalid-value', { path } );
@@ -398,10 +407,12 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 			};
 			const invalidStatementGroupType = { 1: validStatement };
 
-			const response = await newCreateItemRequestBuilder( {
+			const requestBuilder = newCreateItemRequestBuilder( {
 				labels: { en: 'en-label' },
 				statements: { [ predicatePropertyId ]: invalidStatementGroupType }
-			} ).assertInvalidRequest().makeRequest();
+			} );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const path = '/item/statements/' + predicatePropertyId;
 			assertValidError( response, 400, 'invalid-value', { path: path } );
@@ -414,10 +425,12 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 				value: { type: 'value', content: 'some-value' }
 			} ];
 
-			const response = await newCreateItemRequestBuilder( {
+			const requestBuilder = newCreateItemRequestBuilder( {
 				labels: { en: 'en-label' },
 				statements: { [ predicatePropertyId ]: [ invalidStatement ] }
-			} ).assertInvalidRequest().makeRequest();
+			} );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const path = `/item/statements/${ predicatePropertyId }/0`;
 
@@ -431,10 +444,12 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 				value: { type: 'invalid', content: 'some value' }
 			};
 
-			const response = await newCreateItemRequestBuilder( {
+			const requestBuilder = newCreateItemRequestBuilder( {
 				labels: { en: 'en-label' },
 				statements: { [ predicatePropertyId ]: [ invalidStatement ] }
-			} ).assertInvalidRequest().makeRequest();
+			} );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const path = `/item/statements/${ predicatePropertyId }/0/value/type`;
 			assertValidError( response, 400, 'invalid-value', { path } );
@@ -442,10 +457,10 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'missing top-level field', async () => {
-			const response = await newCreateItemRequestBuilder( {} )
-				.withEmptyJsonBody()
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newCreateItemRequestBuilder( {} )
+				.withEmptyJsonBody();
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 400 );
 			assert.strictEqual( response.body.code, 'missing-field' );
@@ -460,9 +475,9 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 				statements: { [ predicatePropertyId ]: [ statementWthMissingField ] }
 			};
 
-			const response = await newCreateItemRequestBuilder( itemToCreate )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newCreateItemRequestBuilder( itemToCreate );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/item/statements/${ predicatePropertyId }/0/value`, field: 'content' };
 			assertValidError( response, 400, 'missing-field', context );
@@ -475,10 +490,12 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 				property: { id: predicatePropertyId },
 				value: { type: 'value', content: 'some-value' }
 			};
-			const response = await newCreateItemRequestBuilder( {
+			const requestBuilder = newCreateItemRequestBuilder( {
 				labels: { en: 'en-label' },
 				statements: { [ propertyIdKey ]: [ validStatement ] }
-			} ).assertValidRequest().makeRequest();
+			} );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -497,9 +514,11 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 			const nonExistentProperty = 'P9999999';
 			const statement = entityHelper.newStatementWithRandomStringValue( nonExistentProperty );
 
-			const response = await newCreateItemRequestBuilder( {
+			const requestBuilder = newCreateItemRequestBuilder( {
 				statements: { [ nonExistentProperty ]: [ statement ] }
-			} ).assertValidRequest().makeRequest();
+			} );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -519,9 +538,11 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 				{ property: { id: nonExistentProperty }, value: { type: 'novalue' } }
 			];
 
-			const response = await newCreateItemRequestBuilder( {
+			const requestBuilder = newCreateItemRequestBuilder( {
 				statements: { [ predicatePropertyId ]: [ statement ] }
-			} ).assertValidRequest().makeRequest();
+			} );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -542,9 +563,11 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 				parts: [ { property: { id: nonExistentProperty }, value: { type: 'novalue' } } ]
 			};
 
-			const response = await newCreateItemRequestBuilder( {
+			const requestBuilder = newCreateItemRequestBuilder( {
 				statements: { [ predicatePropertyId ]: [ statement ] }
-			} ).assertValidRequest().makeRequest();
+			} );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -561,7 +584,7 @@ describe( newCreateItemRequestBuilder().getRouteDescription(), () => {
 				labels: { en: 'en-label' },
 				sitelinks: { [ invalidSiteId ]: { title: testWikiPage } }
 			} )
-				// .assertInvalidRequest() - valid per OAS because it only checks whether it is a string
+				// not asserting an invalid request - valid per OAS because it only checks whether it is a string
 				.makeRequest();
 
 			assertValidError( response, 400, 'invalid-key', { path: '/item/sitelinks', key: invalidSiteId } );

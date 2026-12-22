@@ -55,7 +55,9 @@ describe( newSetSitelinkRequestBuilder().getRouteDescription(), () => {
 
 	describe( '201', () => {
 		afterEach( async () => {
-			await newRemoveSitelinkRequestBuilder( testItemId, siteId ).assertValidRequest().makeRequest();
+			const requestBuilder = newRemoveSitelinkRequestBuilder( testItemId, siteId );
+			expect( requestBuilder ).to.be.validRequest();
+			await requestBuilder.makeRequest();
 		} );
 
 		it( 'can add a sitelink with badges and edit metadata', async () => {
@@ -64,13 +66,13 @@ describe( newSetSitelinkRequestBuilder().getRouteDescription(), () => {
 			const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 			const comment = 'omg – i created a sitelink!';
 
-			const response = await newSetSitelinkRequestBuilder( testItemId, siteId, { title: testTitle1, badges } )
+			const requestBuilder = newSetSitelinkRequestBuilder( testItemId, siteId, { title: testTitle1, badges } )
 				.withJsonBodyParam( 'comment', comment )
 				.withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
-				.withUser( user )
-				.assertValidRequest()
-				.makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidSuccessResponse( response, 201, testTitle1, badges );
 
@@ -88,9 +90,9 @@ describe( newSetSitelinkRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'can add a sitelink without badges (edit metadata omitted)', async () => {
-			const response = await newSetSitelinkRequestBuilder( testItemId, siteId, { title: testTitle1 } )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetSitelinkRequestBuilder( testItemId, siteId, { title: testTitle1 } );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidSuccessResponse( response, 201, testTitle1, [] );
 
@@ -113,9 +115,9 @@ describe( newSetSitelinkRequestBuilder().getRouteDescription(), () => {
 
 		it( 'can replace a sitelink with badges (edit metadata omitted)', async () => {
 			const badges = [ allowedBadges[ 0 ] ];
-			const response = await newSetSitelinkRequestBuilder( testItemId, siteId, { title: testTitle2, badges } )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetSitelinkRequestBuilder( testItemId, siteId, { title: testTitle2, badges } );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidSuccessResponse( response, 200, testTitle2, badges );
 			const editMetadata = await entityHelper.getLatestEditMetadata( testItemId );
@@ -131,9 +133,9 @@ describe( newSetSitelinkRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'can replace a sitelink without badges (edit metadata omitted)', async () => {
-			const response = await newSetSitelinkRequestBuilder( testItemId, siteId, { title: testTitle2 } )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetSitelinkRequestBuilder( testItemId, siteId, { title: testTitle2 } );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidSuccessResponse( response, 200, testTitle2, [] );
 			const editMetadata = await entityHelper.getLatestEditMetadata( testItemId );
@@ -149,9 +151,9 @@ describe( newSetSitelinkRequestBuilder().getRouteDescription(), () => {
 
 		it( 'can add/replace only the badges of a sitelink (edit metadata omitted)', async () => {
 			const badges = [ allowedBadges[ 0 ] ];
-			const response = await newSetSitelinkRequestBuilder( testItemId, siteId, { title: testTitle1, badges } )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetSitelinkRequestBuilder( testItemId, siteId, { title: testTitle1, badges } );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidSuccessResponse( response, 200, testTitle1, badges );
 			const editMetadata = await entityHelper.getLatestEditMetadata( testItemId );
@@ -168,8 +170,8 @@ describe( newSetSitelinkRequestBuilder().getRouteDescription(), () => {
 
 		it( 'idempotency check: can set the same sitelink twice', async () => {
 			const newSitelink = { title: testTitle2, badges: [ allowedBadges[ 1 ] ] };
-			const reqBuilder = await newSetSitelinkRequestBuilder( testItemId, siteId, newSitelink )
-				.assertValidRequest();
+			const reqBuilder = newSetSitelinkRequestBuilder( testItemId, siteId, newSitelink );
+			expect( reqBuilder ).to.be.validRequest();
 
 			assertValidSuccessResponse( await reqBuilder.makeRequest(), 200, newSitelink.title, newSitelink.badges );
 			assertValidSuccessResponse( await reqBuilder.makeRequest(), 200, newSitelink.title, newSitelink.badges );
@@ -182,16 +184,16 @@ describe( newSetSitelinkRequestBuilder().getRouteDescription(), () => {
 			} );
 
 			it( 'resolves title redirects without a redirect badge', async () => {
-				const response = await newSetSitelinkRequestBuilder( testItemId, siteId, { title: redirectTitle } )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newSetSitelinkRequestBuilder( testItemId, siteId, { title: redirectTitle } );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValidSuccessResponse( response, 200, testTitle1, [] );
 			} );
 
 			it( 'does not resolve redirects if the sitelink contains a redirect badge', async () => {
 				const redirectBadge = allowedBadges[ 1 ];
-				const response = await newSetSitelinkRequestBuilder(
+				const requestBuilder = newSetSitelinkRequestBuilder(
 					testItemId,
 					siteId,
 					{ title: redirectTitle, badges: [ redirectBadge ] }
@@ -199,9 +201,9 @@ describe( newSetSitelinkRequestBuilder().getRouteDescription(), () => {
 					.withConfigOverride( 'wgWBRepoSettings', {
 						badgeItems: { [ redirectBadge ]: '' },
 						redirectBadgeItems: [ redirectBadge ]
-					} )
-					.assertValidRequest()
-					.makeRequest();
+					} );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValidSuccessResponse( response, 200, redirectTitle, [ redirectBadge ] );
 			} );
@@ -211,9 +213,9 @@ describe( newSetSitelinkRequestBuilder().getRouteDescription(), () => {
 	describe( '400', () => {
 		it( 'invalid item ID', async () => {
 			const invalidItemId = 'X123';
-			const response = await newSetSitelinkRequestBuilder( invalidItemId, siteId, { title: testTitle1 } )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newSetSitelinkRequestBuilder( invalidItemId, siteId, { title: testTitle1 } );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -226,7 +228,7 @@ describe( newSetSitelinkRequestBuilder().getRouteDescription(), () => {
 		it( 'invalid site ID', async () => {
 			const invalidSiteId = 'not-a-valid-site-id';
 			const response = await newSetSitelinkRequestBuilder( testItemId, invalidSiteId, { title: testTitle1 } )
-				// .assertInvalidRequest() - valid per OAS because it only checks whether it is a string
+				// not asserting an invalid request - valid per OAS because it only checks whether it is a string
 				.makeRequest();
 
 			assertValidError(
@@ -238,10 +240,10 @@ describe( newSetSitelinkRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'missing top-level field', async () => {
-			const response = await newSetSitelinkRequestBuilder( testItemId, siteId, {} )
-				.withEmptyJsonBody()
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newSetSitelinkRequestBuilder( testItemId, siteId, {} )
+				.withEmptyJsonBody();
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 400 );
 			assert.strictEqual( response.body.code, 'missing-field' );
@@ -341,9 +343,9 @@ describe( newSetSitelinkRequestBuilder().getRouteDescription(), () => {
 	describe( '404', () => {
 		it( 'item not found', async () => {
 			const itemId = 'Q999999';
-			const response = await newSetSitelinkRequestBuilder( itemId, siteId, { title: testTitle2 } )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetSitelinkRequestBuilder( itemId, siteId, { title: testTitle2 } );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'item' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -355,9 +357,9 @@ describe( newSetSitelinkRequestBuilder().getRouteDescription(), () => {
 			const redirectTarget = testItemId;
 			const redirectSource = await entityHelper.createRedirectForItem( redirectTarget );
 
-			const response = await newSetSitelinkRequestBuilder( redirectSource, siteId, { title: testTitle2 } )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetSitelinkRequestBuilder( redirectSource, siteId, { title: testTitle2 } );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 409, 'resource-redirected', { redirect_target: redirectTarget } );
 			assert.include( response.body.message, redirectSource );
@@ -367,14 +369,14 @@ describe( newSetSitelinkRequestBuilder().getRouteDescription(), () => {
 
 	describe( '422', () => {
 		it( 'sitelink conflict', async () => {
-			await newSetSitelinkRequestBuilder( testItemId, siteId, { title: testTitle1 } )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetSitelinkRequestBuilder( testItemId, siteId, { title: testTitle1 } );
+			expect( requestBuilder ).to.be.validRequest();
+			await requestBuilder.makeRequest();
 
 			const newItem = await newCreateItemRequestBuilder( {} ).makeRequest();
-			const response = await newSetSitelinkRequestBuilder( newItem.body.id, siteId, { title: testTitle1 } )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder2 = newSetSitelinkRequestBuilder( newItem.body.id, siteId, { title: testTitle1 } );
+			expect( requestBuilder2 ).to.be.validRequest();
+			const response = await requestBuilder2.makeRequest();
 
 			const context = {
 				violation: 'sitelink-conflict',

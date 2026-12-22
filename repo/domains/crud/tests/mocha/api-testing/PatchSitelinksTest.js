@@ -63,14 +63,15 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 			const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 			const editSummary = 'I made a patch';
 
-			const response = await newPatchSitelinksRequestBuilder(
+			const requestBuilder = newPatchSitelinksRequestBuilder(
 				testItemId,
 				[ { op: 'add', path: `/${ siteId }`, value: sitelink } ]
 			).withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', editSummary )
-				.withUser( user )
-				.assertValidRequest().makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidResponse( response, 200, sitelink.title, sitelink.badges );
 
@@ -84,8 +85,9 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 	describe( '400 error response', () => {
 		it( 'invalid item id', async () => {
 			const itemId = testItemId.replace( 'Q', 'P' );
-			const response = await newPatchSitelinksRequestBuilder( itemId, [] )
-				.assertInvalidRequest().makeRequest();
+			const requestBuilder = newPatchSitelinksRequestBuilder( itemId, [] );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -102,9 +104,9 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 
 		it( 'item not found', async () => {
 			const itemId = 'Q999999';
-			const response = await newPatchSitelinksRequestBuilder( itemId, [] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newPatchSitelinksRequestBuilder( itemId, [] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'item' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -118,9 +120,9 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 			const redirectTarget = testItemId;
 			const redirectSource = await entityHelper.createRedirectForItem( redirectTarget );
 
-			const response = await newPatchSitelinksRequestBuilder( redirectSource, [] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newPatchSitelinksRequestBuilder( redirectSource, [] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 409, 'resource-redirected', { redirect_target: redirectTarget } );
 			assert.include( response.body.message, redirectSource );
@@ -130,9 +132,9 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 		it( '"path" field target does not exist', async () => {
 			const operation = { op: 'remove', path: '/path/does/not/exist' };
 
-			const response = await newPatchSitelinksRequestBuilder( testItemId, [ operation ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newPatchSitelinksRequestBuilder( testItemId, [ operation ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/patch/0/path' };
 			assertValidError( response, 409, 'patch-target-not-found', context );
@@ -142,9 +144,9 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 		it( '"from" field target does not exist', async () => {
 			const operation = { op: 'copy', from: '/path/does/not/exist', path: `/${ siteId }` };
 
-			const response = await newPatchSitelinksRequestBuilder( testItemId, [ operation ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newPatchSitelinksRequestBuilder( testItemId, [ operation ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/patch/0/from' };
 			assertValidError( response, 409, 'patch-target-not-found', context );
@@ -153,9 +155,9 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 
 		it( 'patch test condition failed', async () => {
 			const operation = { op: 'test', path: `/${ siteId }/title`, value: 'potato' };
-			const response = await newPatchSitelinksRequestBuilder( testItemId, [ operation ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newPatchSitelinksRequestBuilder( testItemId, [ operation ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 409, 'patch-test-failed', { path: '/patch/0', actual_value: linkedArticle } );
 			assert.strictEqual( response.body.message, 'Test operation in the provided patch failed' );
@@ -173,10 +175,12 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 		it( 'sitelink is not an object', async () => {
 			const invalidSitelinkType = 'not-valid-sitelink-type';
 
-			const response = await newPatchSitelinksRequestBuilder(
+			const requestBuilder = newPatchSitelinksRequestBuilder(
 				testItemId,
 				[ { op: 'add', path: `/${ siteId }`, value: invalidSitelinkType } ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ siteId }`, value: invalidSitelinkType };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -186,10 +190,12 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 		it( 'sitelinks not an object', async () => {
 			const invalidSitelinks = [ { title: linkedArticle } ];
 
-			const response = await newPatchSitelinksRequestBuilder(
+			const requestBuilder = newPatchSitelinksRequestBuilder(
 				testItemId,
 				[ { op: 'add', path: '', value: invalidSitelinks } ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '', value: invalidSitelinks };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -200,10 +206,12 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 			const invalidSiteId = 'not-valid-site-id';
 			const sitelink = { title: linkedArticle, badges: [ allowedBadges[ 0 ] ] };
 
-			const response = await newPatchSitelinksRequestBuilder(
+			const requestBuilder = newPatchSitelinksRequestBuilder(
 				testItemId,
 				[ { op: 'add', path: `/${ invalidSiteId }`, value: sitelink } ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 422, 'patch-result-invalid-key', { path: '', key: invalidSiteId } );
 		} );
@@ -211,10 +219,12 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 		it( 'missing title', async () => {
 			const sitelink = { badges: [ allowedBadges[ 0 ] ] };
 
-			const response = await newPatchSitelinksRequestBuilder(
+			const requestBuilder = newPatchSitelinksRequestBuilder(
 				testItemId,
 				[ makeReplaceExistingSitelinkPatchOperation( sitelink ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ siteId }`, field: 'title' };
 			assertValidError( response, 422, 'patch-result-missing-field', context );
@@ -223,10 +233,12 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 		it( 'empty title', async () => {
 			const sitelink = { title: '', badges: [ allowedBadges[ 0 ] ] };
 
-			const response = await newPatchSitelinksRequestBuilder(
+			const requestBuilder = newPatchSitelinksRequestBuilder(
 				testItemId,
 				[ makeReplaceExistingSitelinkPatchOperation( sitelink ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ siteId }/title`, value: '' };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -235,10 +247,12 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 
 		it( 'invalid title', async () => {
 			const title = 'invalid??%00';
-			const response = await newPatchSitelinksRequestBuilder(
+			const requestBuilder = newPatchSitelinksRequestBuilder(
 				testItemId,
 				[ makeReplaceExistingSitelinkPatchOperation( { title } ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ siteId }/title`, value: title };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -249,10 +263,12 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 			const title = 'this_title_does_not_exist';
 			const sitelink = { title, badges: [ allowedBadges[ 0 ] ] };
 
-			const response = await newPatchSitelinksRequestBuilder(
+			const requestBuilder = newPatchSitelinksRequestBuilder(
 				testItemId,
 				[ makeReplaceExistingSitelinkPatchOperation( sitelink ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ siteId }/title`, value: title };
 			assertValidError( response, 422, 'patch-result-referenced-resource-not-found', context );
@@ -263,10 +279,12 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 			const badge = 'not-an-item-id';
 			const sitelink = { title: linkedArticle, badges: [ badge ] };
 
-			const response = await newPatchSitelinksRequestBuilder(
+			const requestBuilder = newPatchSitelinksRequestBuilder(
 				testItemId,
 				[ makeReplaceExistingSitelinkPatchOperation( sitelink ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ siteId }/badges/0`, value: badge };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -277,10 +295,12 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 			const notBadgeItemId = 'Q999113';
 			const sitelink = { title: linkedArticle, badges: [ notBadgeItemId ] };
 
-			const response = await newPatchSitelinksRequestBuilder(
+			const requestBuilder = newPatchSitelinksRequestBuilder(
 				testItemId,
 				[ makeReplaceExistingSitelinkPatchOperation( sitelink ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ siteId }/badges/0`, value: notBadgeItemId };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -290,10 +310,12 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 			const badgesWithInvalidFormat = 'Q113, Q232, Q444';
 			const sitelink = { title: linkedArticle, badges: badgesWithInvalidFormat };
 
-			const response = await newPatchSitelinksRequestBuilder(
+			const requestBuilder = newPatchSitelinksRequestBuilder(
 				testItemId,
 				[ makeReplaceExistingSitelinkPatchOperation( sitelink ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ siteId }/badges`, value: badgesWithInvalidFormat };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -301,16 +323,20 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'sitelink conflict', async () => {
-			await newPatchSitelinksRequestBuilder(
+			const requestBuilder = newPatchSitelinksRequestBuilder(
 				testItemId,
 				[ { op: 'add', path: `/${ siteId }`, value: { title: linkedArticle } } ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			await requestBuilder.makeRequest();
 
 			const newItem = await newCreateItemRequestBuilder( {} ).makeRequest();
-			const response = await newPatchSitelinksRequestBuilder(
+			const requestBuilder2 = newPatchSitelinksRequestBuilder(
 				newItem.body.id,
 				[ { op: 'add', path: `/${ siteId }`, value: { title: linkedArticle } } ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder2 ).to.be.validRequest();
+			const response = await requestBuilder2.makeRequest();
 
 			const context = {
 				violation: 'sitelink-conflict',
@@ -322,7 +348,7 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'url is modified', async () => {
-			const response = await newPatchSitelinksRequestBuilder(
+			const requestBuilder = newPatchSitelinksRequestBuilder(
 				testItemId,
 				[
 					{
@@ -331,7 +357,9 @@ describe( newPatchSitelinksRequestBuilder().getRouteDescription(), () => {
 						value: { title: linkedArticle, url: 'https://en.wikipedia.org/wiki/Example.com' }
 					}
 				]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const path = `/${ siteId }/url`;
 			assertValidError( response, 422, 'patch-result-modified-read-only-value', { path } );

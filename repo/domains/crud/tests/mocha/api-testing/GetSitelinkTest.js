@@ -28,9 +28,9 @@ describe( newGetSitelinkRequestBuilder().getRouteDescription(), () => {
 	} );
 
 	it( 'can GET a single sitelink of an item', async () => {
-		const response = await newGetSitelinkRequestBuilder( testItemId, siteId )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetSitelinkRequestBuilder( testItemId, siteId );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.equal( response.body.title, linkedArticle );
@@ -41,9 +41,9 @@ describe( newGetSitelinkRequestBuilder().getRouteDescription(), () => {
 	describe( '400 invalid request', () => {
 		it( 'invalid item ID', async () => {
 			const invalidItemId = 'X123';
-			const response = await newGetSitelinkRequestBuilder( invalidItemId, siteId )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newGetSitelinkRequestBuilder( invalidItemId, siteId );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -55,7 +55,7 @@ describe( newGetSitelinkRequestBuilder().getRouteDescription(), () => {
 
 		it( 'invalid site ID', async () => {
 			const response = await newGetSitelinkRequestBuilder( testItemId, 'not-a-valid-site-id' )
-				// .assertInvalidRequest() - valid per OAS because it only checks whether it is a string
+				// not asserting an invalid request - valid per OAS because it only checks whether it is a string
 				.makeRequest();
 
 			assertValidError(
@@ -70,9 +70,9 @@ describe( newGetSitelinkRequestBuilder().getRouteDescription(), () => {
 	describe( '404 resource not found', () => {
 		it( 'item does not exist', async () => {
 			const nonExistentItem = 'Q99999999';
-			const response = await newGetSitelinkRequestBuilder( nonExistentItem, siteId )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newGetSitelinkRequestBuilder( nonExistentItem, siteId );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'item' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -80,9 +80,9 @@ describe( newGetSitelinkRequestBuilder().getRouteDescription(), () => {
 
 		it( 'item has no sitelink with the requested site id', async () => {
 			const item = await newCreateItemRequestBuilder( {} ).makeRequest();
-			const response = await newGetSitelinkRequestBuilder( item.body.id, siteId )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newGetSitelinkRequestBuilder( item.body.id, siteId );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'sitelink' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -93,9 +93,9 @@ describe( newGetSitelinkRequestBuilder().getRouteDescription(), () => {
 		const redirectTarget = testItemId;
 		const redirectSource = await createRedirectForItem( redirectTarget );
 
-		const response = await newGetSitelinkRequestBuilder( redirectSource, siteId )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetSitelinkRequestBuilder( redirectSource, siteId );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 308 );
 		assert.isTrue(

@@ -63,7 +63,7 @@ describe( newPatchPropertyLabelsRequestBuilder().getRouteDescription(), () => {
 			const user = await getOrCreateBotUser();
 			const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 			const editSummary = 'I made a patch';
-			const response = await newPatchPropertyLabelsRequestBuilder(
+			const requestBuilder = newPatchPropertyLabelsRequestBuilder(
 				testPropertyId,
 				[
 					{
@@ -75,8 +75,9 @@ describe( newPatchPropertyLabelsRequestBuilder().getRouteDescription(), () => {
 			).withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', editSummary )
-				.withUser( user )
-				.assertValidRequest().makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid200Response( response );
 			assert.strictEqual( response.body.ar, label );
@@ -93,8 +94,9 @@ describe( newPatchPropertyLabelsRequestBuilder().getRouteDescription(), () => {
 
 	describe( '400 error response', () => {
 		it( 'invalid property id', async () => {
-			const response = await newPatchPropertyLabelsRequestBuilder( testPropertyId.replace( 'P', 'L' ), [] )
-				.assertInvalidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyLabelsRequestBuilder( testPropertyId.replace( 'P', 'L' ), [] );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -110,7 +112,7 @@ describe( newPatchPropertyLabelsRequestBuilder().getRouteDescription(), () => {
 	describe( '404 error response', () => {
 		it( 'property not found', async () => {
 			const propertyId = 'P99999';
-			const response = await newPatchPropertyLabelsRequestBuilder(
+			const requestBuilder = newPatchPropertyLabelsRequestBuilder(
 				propertyId,
 				[
 					{
@@ -119,7 +121,9 @@ describe( newPatchPropertyLabelsRequestBuilder().getRouteDescription(), () => {
 						value: utils.uniq()
 					}
 				]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -130,8 +134,9 @@ describe( newPatchPropertyLabelsRequestBuilder().getRouteDescription(), () => {
 		it( '"path" field target does not exist', async () => {
 			const operation = { op: 'remove', path: '/path/does/not/exist' };
 
-			const response = await newPatchPropertyLabelsRequestBuilder( testPropertyId, [ operation ] )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyLabelsRequestBuilder( testPropertyId, [ operation ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/patch/0/path' };
 			assertValidError( response, 409, 'patch-target-not-found', context );
@@ -141,8 +146,9 @@ describe( newPatchPropertyLabelsRequestBuilder().getRouteDescription(), () => {
 		it( '"from" field target does not exist', async () => {
 			const operation = { op: 'copy', from: '/path/does/not/exist', path: `/${ languageWithExistingLabel }` };
 
-			const response = await newPatchPropertyLabelsRequestBuilder( testPropertyId, [ operation ] )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyLabelsRequestBuilder( testPropertyId, [ operation ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/patch/0/from' };
 			assertValidError( response, 409, 'patch-target-not-found', context );
@@ -153,8 +159,9 @@ describe( newPatchPropertyLabelsRequestBuilder().getRouteDescription(), () => {
 			const operation = { op: 'test', path: `/${ languageWithExistingLabel }`, value: 'instance of' };
 			const enLabel = ( await newGetPropertyLabelRequestBuilder( testPropertyId, 'en' ).makeRequest() ).body;
 
-			const response = await newPatchPropertyLabelsRequestBuilder( testPropertyId, [ operation ] )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyLabelsRequestBuilder( testPropertyId, [ operation ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 409, 'patch-test-failed', { path: '/patch/0', actual_value: enLabel } );
 			assert.strictEqual( response.body.message, 'Test operation in the provided patch failed' );
@@ -170,12 +177,12 @@ describe( newPatchPropertyLabelsRequestBuilder().getRouteDescription(), () => {
 
 		it( 'invalid labels type', async () => {
 			const invalidLabels = 'foo';
-			const response = await newPatchPropertyLabelsRequestBuilder(
+			const requestBuilder = newPatchPropertyLabelsRequestBuilder(
 				testPropertyId,
 				[ { op: 'replace', path: '', value: invalidLabels } ]
-			)
-				.assertValidRequest()
-				.makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '', value: invalidLabels };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -184,12 +191,12 @@ describe( newPatchPropertyLabelsRequestBuilder().getRouteDescription(), () => {
 
 		it( 'labels is not an object', async () => {
 			const invalidLabels = [ 'list, not an object' ];
-			const response = await newPatchPropertyLabelsRequestBuilder(
+			const requestBuilder = newPatchPropertyLabelsRequestBuilder(
 				testPropertyId,
 				[ { op: 'replace', path: '', value: invalidLabels } ]
-			)
-				.assertValidRequest()
-				.makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '', value: invalidLabels };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -198,12 +205,12 @@ describe( newPatchPropertyLabelsRequestBuilder().getRouteDescription(), () => {
 
 		it( 'invalid label', async () => {
 			const invalidLabel = 'tab characters \t not allowed';
-			const response = await newPatchPropertyLabelsRequestBuilder(
+			const requestBuilder = newPatchPropertyLabelsRequestBuilder(
 				testPropertyId,
 				[ makeReplaceExistingLabelPatchOp( invalidLabel ) ]
-			)
-				.assertValidRequest()
-				.makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ languageWithExistingLabel }`, value: invalidLabel };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -212,12 +219,12 @@ describe( newPatchPropertyLabelsRequestBuilder().getRouteDescription(), () => {
 
 		it( 'invalid label type', async () => {
 			const invalidLabel = { object: 'not allowed' };
-			const response = await newPatchPropertyLabelsRequestBuilder(
+			const requestBuilder = newPatchPropertyLabelsRequestBuilder(
 				testPropertyId,
 				[ makeReplaceExistingLabelPatchOp( invalidLabel ) ]
-			)
-				.assertValidRequest()
-				.makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ languageWithExistingLabel }`, value: invalidLabel };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -225,12 +232,12 @@ describe( newPatchPropertyLabelsRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'empty label', async () => {
-			const response = await newPatchPropertyLabelsRequestBuilder(
+			const requestBuilder = newPatchPropertyLabelsRequestBuilder(
 				testPropertyId,
 				[ makeReplaceExistingLabelPatchOp( '' ) ]
-			)
-				.assertValidRequest()
-				.makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ languageWithExistingLabel }`, value: '' };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -241,13 +248,13 @@ describe( newPatchPropertyLabelsRequestBuilder().getRouteDescription(), () => {
 			// may fail if $wgWBRepoSettings['string-limits']['multilang']['length'] is overwritten
 			const maxLength = 250;
 			const comment = 'Label too long';
-			const response = await newPatchPropertyLabelsRequestBuilder(
+			const requestBuilder = newPatchPropertyLabelsRequestBuilder(
 				testPropertyId,
 				[ makeReplaceExistingLabelPatchOp( 'x'.repeat( maxLength + 1 ) ) ]
 			)
-				.withJsonBodyParam( 'comment', comment )
-				.assertValidRequest()
-				.makeRequest();
+				.withJsonBodyParam( 'comment', comment );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/en', limit: maxLength };
 			assertValidError( response, 422, 'patch-result-value-too-long', context );
@@ -256,16 +263,16 @@ describe( newPatchPropertyLabelsRequestBuilder().getRouteDescription(), () => {
 
 		it( 'invalid language code', async () => {
 			const invalidLanguage = 'invalid-language-code';
-			const response = await newPatchPropertyLabelsRequestBuilder(
+			const requestBuilder = newPatchPropertyLabelsRequestBuilder(
 				testPropertyId,
 				[ {
 					op: 'add',
 					path: `/${ invalidLanguage }`,
 					value: 'potato'
 				} ]
-			)
-				.assertValidRequest()
-				.makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 422, 'patch-result-invalid-key', { path: '', key: invalidLanguage } );
 		} );
@@ -281,12 +288,12 @@ describe( newPatchPropertyLabelsRequestBuilder().getRouteDescription(), () => {
 			} ).makeRequest();
 			testPropertyId = createEntityResponse.body.id;
 
-			const response = await newPatchPropertyLabelsRequestBuilder(
+			const requestBuilder = newPatchPropertyLabelsRequestBuilder(
 				testPropertyId,
 				[ makeReplaceExistingLabelPatchOp( descriptionText ) ]
-			)
-				.assertValidRequest()
-				.makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -312,15 +319,16 @@ describe( newPatchPropertyLabelsRequestBuilder().getRouteDescription(), () => {
 			} ).makeRequest();
 			testPropertyId = createEntityResponse.body.id;
 
-			const response = await newPatchPropertyLabelsRequestBuilder(
+			const requestBuilder = newPatchPropertyLabelsRequestBuilder(
 				testPropertyId,
 				[ {
 					op: 'replace',
 					path: `/${ languageWithExistingLabel }`,
 					value: label
 				} ]
-			)
-				.assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = {
 				violation: 'property-label-duplicate',

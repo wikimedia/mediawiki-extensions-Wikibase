@@ -36,18 +36,17 @@ describeWithTestData( 'User-Agent requests', (
 		it( 'No User-Agent header provided', async () => {
 			const requestBuilder = newRequestBuilder();
 			delete requestBuilder.headers[ 'user-agent' ];
-			const response = await requestBuilder
-				.assertValidRequest()
-				.makeRequest();
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid400Response( response );
 		} );
 
 		it( 'Empty User-Agent header provided', async () => {
-			const response = await newRequestBuilder()
-				.withHeader( 'user-agent', '' )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRequestBuilder()
+				.withHeader( 'user-agent', '' );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid400Response( response );
 		} );

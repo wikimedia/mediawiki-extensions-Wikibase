@@ -51,67 +51,67 @@ describeWithTestData( 'Conditional requests', (
 
 		describe( 'If-None-Match - 200 response', () => {
 			it( 'if the current revision is newer than the ETag provided', async () => {
-				const response = await newRequestBuilder()
-					.withHeader( 'If-None-Match', makeEtag( requestInputs.latestRevId - 1 ) )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-None-Match', makeEtag( requestInputs.latestRevId - 1 ) );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid200Response( response, requestInputs.latestRevId, requestInputs.latestRevTimestamp );
 			} );
 
 			it( 'if the current revision is newer than any of the ETags provided', async () => {
 				const ifNoneMatchHeader = makeEtag( requestInputs.latestRevId - 1, requestInputs.latestRevId - 2 );
-				const response = await newRequestBuilder()
-					.withHeader( 'If-None-Match', ifNoneMatchHeader )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-None-Match', ifNoneMatchHeader );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid200Response( response, requestInputs.latestRevId, requestInputs.latestRevTimestamp );
 			} );
 
 			it( 'if the provided ETag is not a valid revision ID', async () => {
-				const response = await newRequestBuilder()
-					.withHeader( 'If-None-Match', '"foo"' )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-None-Match', '"foo"' );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid200Response( response, requestInputs.latestRevId, requestInputs.latestRevTimestamp );
 			} );
 
 			it( 'if all the provided ETags are not valid revision IDs', async () => {
-				const response = await newRequestBuilder()
-					.withHeader( 'If-None-Match', makeEtag( 'foo', 'bar' ) )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-None-Match', makeEtag( 'foo', 'bar' ) );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid200Response( response, requestInputs.latestRevId, requestInputs.latestRevTimestamp );
 			} );
 
 			it( 'if the current revision is newer than an ETag (while other ETags are invalid)', async () => {
-				const response = await newRequestBuilder()
-					.withHeader( 'If-None-Match', makeEtag( 'foo', requestInputs.latestRevId - 1, 'bar' ) )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-None-Match', makeEtag( 'foo', requestInputs.latestRevId - 1, 'bar' ) );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid200Response( response, requestInputs.latestRevId, requestInputs.latestRevTimestamp );
 			} );
 
 			it( 'if the header is invalid', async () => {
-				const response = await newRequestBuilder()
-					.withHeader( 'If-None-Match', 'not in spec for an If-None-Match header - 200 response' )
-					.assertInvalidRequest()
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-None-Match', 'not in spec for an If-None-Match header - 200 response' );
+				expect( requestBuilder ).not.to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid200Response( response, requestInputs.latestRevId, requestInputs.latestRevTimestamp );
 			} );
 
 			it( 'If-None-Match takes precedence over If-Modified-Since', async () => {
-				const response = await newRequestBuilder()
+				const requestBuilder = newRequestBuilder()
 					.withHeader( 'If-Modified-Since', requestInputs.latestRevTimestamp )
 					// the If-None-Match header on its own would return 304
-					.withHeader( 'If-None-Match', makeEtag( requestInputs.latestRevId - 1 ) )
-					.assertValidRequest()
-					.makeRequest();
+					.withHeader( 'If-None-Match', makeEtag( requestInputs.latestRevId - 1 ) );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid200Response( response, requestInputs.latestRevId, requestInputs.latestRevTimestamp );
 			} );
@@ -119,49 +119,49 @@ describeWithTestData( 'Conditional requests', (
 
 		describe( 'If-None-Match - 304 response', () => {
 			it( 'if the current revision ID matches the ETag provided', async () => {
-				const response = await newRequestBuilder()
-					.withHeader( 'If-None-Match', makeEtag( requestInputs.latestRevId ) )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-None-Match', makeEtag( requestInputs.latestRevId ) );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid304Response( response, requestInputs.latestRevId );
 			} );
 
 			it( 'if the current revision ID matches one of the ETags provided', async () => {
 				const ifNoneMatchHeader = makeEtag( requestInputs.latestRevId - 1, requestInputs.latestRevId );
-				const response = await newRequestBuilder()
-					.withHeader( 'If-None-Match', ifNoneMatchHeader )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-None-Match', ifNoneMatchHeader );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid304Response( response, requestInputs.latestRevId );
 			} );
 
 			it( 'if the current revision matches one of the ETags (while other ETags are invalid)', async () => {
-				const response = await newRequestBuilder()
-					.withHeader( 'If-None-Match', makeEtag( 'foo', requestInputs.latestRevId ) )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-None-Match', makeEtag( 'foo', requestInputs.latestRevId ) );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid304Response( response, requestInputs.latestRevId, requestInputs.latestRevTimestamp );
 			} );
 
 			it( 'if the header is *', async () => {
-				const response = await newRequestBuilder()
-					.withHeader( 'If-None-Match', '*' )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-None-Match', '*' );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid304Response( response, requestInputs.latestRevId, requestInputs.latestRevTimestamp );
 			} );
 
 			it( 'If-None-Match takes precedence over If-Modified-Since', async () => {
-				const response = await newRequestBuilder()
+				const requestBuilder = newRequestBuilder()
 					// the If-Modified-Since header on its own would return 200
 					.withHeader( 'If-Modified-Since', 'Fri, 1 Apr 2022 12:00:00 GMT' )
-					.withHeader( 'If-None-Match', makeEtag( requestInputs.latestRevId ) )
-					.assertValidRequest()
-					.makeRequest();
+					.withHeader( 'If-None-Match', makeEtag( requestInputs.latestRevId ) );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid304Response( response, requestInputs.latestRevId, requestInputs.latestRevTimestamp );
 			} );
@@ -169,28 +169,28 @@ describeWithTestData( 'Conditional requests', (
 
 		describe( 'If-Match - 200 response', () => {
 			it( 'if the current revision matches the ETag provided', async () => {
-				const response = await newRequestBuilder()
-					.withHeader( 'If-Match', makeEtag( requestInputs.latestRevId ) )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-Match', makeEtag( requestInputs.latestRevId ) );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid200Response( response, requestInputs.latestRevId, requestInputs.latestRevTimestamp );
 			} );
 
 			it( 'if the header is *', async () => {
-				const response = await newRequestBuilder()
-					.withHeader( 'If-Match', '*' )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-Match', '*' );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid200Response( response, requestInputs.latestRevId, requestInputs.latestRevTimestamp );
 			} );
 
 			it( 'if the current revision matches one of the ETags provided', async () => {
-				const response = await newRequestBuilder()
-					.withHeader( 'If-Match', makeEtag( requestInputs.latestRevId - 1, requestInputs.latestRevId ) )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-Match', makeEtag( requestInputs.latestRevId - 1, requestInputs.latestRevId ) );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid200Response( response, requestInputs.latestRevId, requestInputs.latestRevTimestamp );
 			} );
@@ -198,29 +198,29 @@ describeWithTestData( 'Conditional requests', (
 
 		describe( 'If-Match - 412 response', () => {
 			it( 'if the provided ETag is a previous revision ID', async () => {
-				const response = await newRequestBuilder()
-					.withHeader( 'If-Match', makeEtag( requestInputs.latestRevId - 1 ) )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-Match', makeEtag( requestInputs.latestRevId - 1 ) );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid412Response( response );
 			} );
 
 			it( 'if all the provided ETags are previous revision IDs', async () => {
 				const ifMatchHeader = makeEtag( requestInputs.latestRevId - 1, requestInputs.latestRevId - 2 );
-				const response = await newRequestBuilder()
-					.withHeader( 'If-Match', ifMatchHeader )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-Match', ifMatchHeader );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid412Response( response );
 			} );
 
 			it( 'if the provided ETag is not a valid revision ID', async () => {
-				const response = await newRequestBuilder()
-					.withHeader( 'If-Match', '"foo"' )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-Match', '"foo"' );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid412Response( response );
 			} );
@@ -228,10 +228,10 @@ describeWithTestData( 'Conditional requests', (
 
 		describe( 'If-Modified-Since - 200 response', () => {
 			it( 'If-Modified-Since header is older than current revision', async () => {
-				const response = await newRequestBuilder()
-					.assertValidRequest()
-					.withHeader( 'If-Modified-Since', 'Fri, 1 Apr 2022 12:00:00 GMT' )
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-Modified-Since', 'Fri, 1 Apr 2022 12:00:00 GMT' );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid200Response( response, requestInputs.latestRevId, requestInputs.latestRevTimestamp );
 			} );
@@ -239,10 +239,10 @@ describeWithTestData( 'Conditional requests', (
 
 		describe( 'If-Modified-Since - 304 response', () => {
 			it( 'If-Modified-Since header is same as current revision', async () => {
-				const response = await newRequestBuilder()
-					.assertValidRequest()
-					.withHeader( 'If-Modified-Since', requestInputs.latestRevTimestamp )
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-Modified-Since', requestInputs.latestRevTimestamp );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid304Response( response, requestInputs.latestRevId );
 			} );
@@ -251,10 +251,10 @@ describeWithTestData( 'Conditional requests', (
 				const futureDate = new Date(
 					new Date( requestInputs.latestRevTimestamp ).getTime() + 5000
 				).toUTCString();
-				const response = await newRequestBuilder()
-					.assertValidRequest()
-					.withHeader( 'If-Modified-Since', futureDate )
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-Modified-Since', futureDate );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid304Response( response, requestInputs.latestRevId );
 			} );
@@ -262,10 +262,10 @@ describeWithTestData( 'Conditional requests', (
 
 		describe( 'If-Unmodified-Since - 200 response', () => {
 			it( 'If-Unmodified-Since header is same as current revision', async () => {
-				const response = await newRequestBuilder()
-					.assertValidRequest()
-					.withHeader( 'If-Unmodified-Since', requestInputs.latestRevTimestamp )
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-Unmodified-Since', requestInputs.latestRevTimestamp );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid200Response( response, requestInputs.latestRevId, requestInputs.latestRevTimestamp );
 			} );
@@ -274,10 +274,10 @@ describeWithTestData( 'Conditional requests', (
 				const futureDate = new Date(
 					new Date( requestInputs.latestRevTimestamp ).getTime() + 5000
 				).toUTCString();
-				const response = await newRequestBuilder()
-					.assertValidRequest()
-					.withHeader( 'If-Unmodified-Since', futureDate )
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-Unmodified-Since', futureDate );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValid200Response( response, requestInputs.latestRevId, requestInputs.latestRevTimestamp );
 			} );
@@ -285,10 +285,10 @@ describeWithTestData( 'Conditional requests', (
 
 		it( 'responds 412 given If-Unmodified-Since is before current revision', async () => {
 			const yesterday = new Date( Date.now() - 24 * 60 * 60 * 1000 ).toUTCString();
-			const response = await newRequestBuilder()
-				.withHeader( 'If-Unmodified-Since', yesterday )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRequestBuilder()
+				.withHeader( 'If-Unmodified-Since', yesterday );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid412Response( response );
 		} );
@@ -345,20 +345,20 @@ describeWithTestData( 'Conditional requests', (
 
 		describe( 'If-None-Match', () => {
 			it( 'responds 2xx if the ETag does not match the current revision id', async () => {
-				const response = await newRequestBuilder()
-					.assertValidRequest()
-					.withHeader( 'If-None-Match', makeEtag( requestInputs.latestRevId - 1 ) )
-					.makeRequest();
+				const requestBuilder = newRequestBuilder()
+					.withHeader( 'If-None-Match', makeEtag( requestInputs.latestRevId - 1 ) );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				expect( response ).status.to.be.within( 200, 299 );
 			} );
 
 			describe( '412 response', () => {
 				it( 'If-None-Match header matches the current revision id', async () => {
-					const response = await newRequestBuilder()
-						.assertValidRequest()
-						.withHeader( 'If-None-Match', makeEtag( requestInputs.latestRevId ) )
-						.makeRequest();
+					const requestBuilder = newRequestBuilder()
+						.withHeader( 'If-None-Match', makeEtag( requestInputs.latestRevId ) );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValid412Response( response );
 				} );
@@ -376,30 +376,30 @@ describeWithTestData( 'Conditional requests', (
 		describe( 'If-Modified-Since', () => {
 			describe( 'header ignored - 2xx response', () => {
 				it( 'If-Modified-Since header is same as current revision', async () => {
-					const response = await newRequestBuilder()
-						.assertValidRequest()
-						.withHeader( 'If-Modified-Since', requestInputs.latestRevTimestamp )
-						.makeRequest();
+					const requestBuilder = newRequestBuilder()
+						.withHeader( 'If-Modified-Since', requestInputs.latestRevTimestamp );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					expect( response ).status.to.be.within( 200, 299 );
 				} );
 
 				it( 'If-Modified-Since header is after current revision', async () => {
 					const tomorrow = new Date( Date.now() + 24 * 60 * 60 * 1000 ).toUTCString();
-					const response = await newRequestBuilder()
-						.assertValidRequest()
-						.withHeader( 'If-Modified-Since', tomorrow )
-						.makeRequest();
+					const requestBuilder = newRequestBuilder()
+						.withHeader( 'If-Modified-Since', tomorrow );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					expect( response ).status.to.be.within( 200, 299 );
 				} );
 
 				it( 'If-Modified-Since header is before the current revision', async () => {
 					const yesterday = new Date( Date.now() - 24 * 60 * 60 * 1000 ).toUTCString();
-					const response = await newRequestBuilder()
-						.assertValidRequest()
-						.withHeader( 'If-Modified-Since', yesterday )
-						.makeRequest();
+					const requestBuilder = newRequestBuilder()
+						.withHeader( 'If-Modified-Since', yesterday );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					expect( response ).status.to.be.within( 200, 299 );
 				} );

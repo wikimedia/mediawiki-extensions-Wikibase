@@ -21,12 +21,12 @@ describeWithTestData(
 		];
 		describeEachRouteWithReset( requestsToTest, ( newRequestBuilder ) => {
 			it( `${ newRequestBuilder().getRouteDescription() } responds 415 for an unsupported media type`, async () => {
-				const response = await newRequestBuilder()
+				const requestBuilder = newRequestBuilder()
 					// The following line is here to ensure a non-empty body for DELETE requests.
 					.withJsonBodyParam( 'comment', '...' )
-					.withHeader( 'content-type', 'application/x-www-form-urlencoded' )
-					.assertInvalidRequest()
-					.makeRequest();
+					.withHeader( 'content-type', 'application/x-www-form-urlencoded' );
+				expect( requestBuilder ).not.to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				expect( response ).to.have.status( 415 );
 				assert.strictEqual( response.body.errorKey, 'rest-unsupported-content-type' );

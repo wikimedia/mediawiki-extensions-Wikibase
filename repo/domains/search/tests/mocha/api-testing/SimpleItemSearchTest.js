@@ -56,9 +56,9 @@ describe( 'Simple item search', () => {
 	describe( '200 success response', () => {
 		it( 'finds items matching the search term', async () => {
 			const language = 'en';
-			const response = await newSearchRequest( language, englishTermMatchingAllItems )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSearchRequest( language, englishTermMatchingAllItems );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 
@@ -84,9 +84,9 @@ describe( 'Simple item search', () => {
 
 		it( 'finds items matching the search term in another language', async () => {
 			const language = 'de';
-			const response = await newSearchRequest( language, item1GermanLabel )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSearchRequest( language, item1GermanLabel );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 			assert.deepEqual( response.body.results, [ {
@@ -99,9 +99,9 @@ describe( 'Simple item search', () => {
 
 		it( 'finds item without a label by alias', async () => {
 			const language = 'en';
-			const response = await newSearchRequest( language, item3Alias )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSearchRequest( language, item3Alias );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 
@@ -120,9 +120,9 @@ describe( 'Simple item search', () => {
 		it( 'finds an item by a label in a fallback language', async () => {
 			const language = 'de-ch';
 			const expectedFallbackLanguage = 'de';
-			const response = await newSearchRequest( language, item1GermanLabel )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSearchRequest( language, item1GermanLabel );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 			assert.deepEqual( response.body.results, [ {
@@ -134,9 +134,9 @@ describe( 'Simple item search', () => {
 		} );
 
 		it( 'finds an item by Q-ID', async () => {
-			const response = await newSearchRequest( 'en', item1.id )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSearchRequest( 'en', item1.id );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 			assert.deepEqual( response.body.results, [ {
@@ -148,9 +148,9 @@ describe( 'Simple item search', () => {
 		} );
 
 		it( 'finds nothing if no items match', async () => {
-			const response = await newSearchRequest( 'en', utils.uniq( 40 ) )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSearchRequest( 'en', utils.uniq( 40 ) );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 
@@ -163,9 +163,9 @@ describe( 'Simple item search', () => {
 			const searchLanguage = 'en';
 
 			before( async () => {
-				const response = await newSearchRequest( searchLanguage, englishTermMatchingAllItems )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newSearchRequest( searchLanguage, englishTermMatchingAllItems );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				expect( response ).to.have.status( 200 );
 				allMatchingResults = response.body.results;
@@ -192,7 +192,9 @@ describe( 'Simple item search', () => {
 						request.withQueryParam( key, value );
 					} );
 
-					const response = await request.assertValidRequest().makeRequest();
+					const requestBuilder = request;
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 					expect( response ).to.have.status( 200 );
 
 					const results = response.body.results;
@@ -204,9 +206,9 @@ describe( 'Simple item search', () => {
 
 	describe( '400 error response', () => {
 		it( 'invalid language code', async () => {
-			const response = await newSearchRequest( 'not_a_language', 'search term' )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newSearchRequest( 'not_a_language', 'search term' );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-query-parameter', { parameter: 'language' } );
 		} );

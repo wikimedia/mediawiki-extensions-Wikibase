@@ -25,10 +25,12 @@ describe( 'PATCH property statement', () => {
 	before( async function () {
 		const testStatementPropertyId = await entityHelper.getStringPropertyId();
 		testPropertyId = ( await entityHelper.createUniqueStringProperty() ).body.id;
-		const addStatementResponse = await newAddPropertyStatementRequestBuilder(
+		const requestBuilder = newAddPropertyStatementRequestBuilder(
 			testPropertyId,
 			entityHelper.newStatementWithRandomStringValue( testStatementPropertyId )
-		).assertValidRequest().makeRequest();
+		);
+		expect( requestBuilder ).to.be.validRequest();
+		const addStatementResponse = await requestBuilder.makeRequest();
 
 		expect( addStatementResponse ).to.have.status( 201 );
 		testStatement = addStatementResponse.body;
@@ -79,13 +81,15 @@ describe( 'PATCH property statement', () => {
 
 				it( 'can patch a statement', async () => {
 					const expectedValue = 'i been patched!!';
-					const response = await newPatchRequestBuilder( testStatementId, [
+					const requestBuilder = newPatchRequestBuilder( testStatementId, [
 						{
 							op: 'replace',
 							path: '/value/content',
 							value: expectedValue
 						}
-					] ).assertValidRequest().makeRequest();
+					] );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValid200Response( response );
 					assert.strictEqual( response.body.value.content, expectedValue );
@@ -96,7 +100,7 @@ describe( 'PATCH property statement', () => {
 					const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 					const editSummary = 'i made a patch';
 					const expectedValue = `${ user.username } was here`;
-					const response = await newPatchRequestBuilder( testStatementId, [
+					const requestBuilder = newPatchRequestBuilder( testStatementId, [
 						{
 							op: 'replace',
 							path: '/value/content',
@@ -105,8 +109,9 @@ describe( 'PATCH property statement', () => {
 					] ).withJsonBodyParam( 'tags', [ tag ] )
 						.withJsonBodyParam( 'bot', true )
 						.withJsonBodyParam( 'comment', editSummary )
-						.withUser( user )
-						.assertValidRequest().makeRequest();
+						.withUser( user );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValid200Response( response );
 					assert.strictEqual( response.body.value.content, expectedValue );
@@ -131,8 +136,9 @@ describe( 'PATCH property statement', () => {
 
 			describe( '400 error response', () => {
 				it( 'statement ID contains invalid entity ID', async () => {
-					const response = await newPatchRequestBuilder( testStatementId.replace( 'P', 'X' ), [] )
-						.assertInvalidRequest().makeRequest();
+					const requestBuilder = newPatchRequestBuilder( testStatementId.replace( 'P', 'X' ), [] );
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError(
 						response,
@@ -143,8 +149,9 @@ describe( 'PATCH property statement', () => {
 				} );
 
 				it( 'statement ID is invalid format', async () => {
-					const response = await newPatchRequestBuilder( 'not-a-valid-format', [] )
-						.assertInvalidRequest().makeRequest();
+					const requestBuilder = newPatchRequestBuilder( 'not-a-valid-format', [] );
+					expect( requestBuilder ).not.to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError(
 						response,
@@ -160,9 +167,9 @@ describe( 'PATCH property statement', () => {
 			describe( '404 statement not found', () => {
 				it( 'responds 404 statement not found for nonexistent statement', async () => {
 					const statementId = `${ testPropertyId }$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE`;
-					const response = await newPatchRequestBuilder( statementId, [] )
-						.assertValidRequest()
-						.makeRequest();
+					const requestBuilder = newPatchRequestBuilder( statementId, [] );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError( response, 404, 'resource-not-found', { resource_type: 'statement' } );
 					assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -175,9 +182,9 @@ describe( 'PATCH property statement', () => {
 						op: 'remove',
 						path: '/this/path/does/not/exist'
 					};
-					const response = await newPatchRequestBuilder( testStatementId, [ operation ] )
-						.assertValidRequest()
-						.makeRequest();
+					const requestBuilder = newPatchRequestBuilder( testStatementId, [ operation ] );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					const context = { path: '/patch/0/path' };
 					assertValidError( response, 409, 'patch-target-not-found', context );
@@ -190,9 +197,9 @@ describe( 'PATCH property statement', () => {
 						from: '/this/path/does/not/exist',
 						path: '/somewhere'
 					};
-					const response = await newPatchRequestBuilder( testStatementId, [ operation ] )
-						.assertValidRequest()
-						.makeRequest();
+					const requestBuilder = newPatchRequestBuilder( testStatementId, [ operation ] );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					const context = { path: '/patch/0/from' };
 					assertValidError( response, 409, 'patch-target-not-found', context );
@@ -205,9 +212,9 @@ describe( 'PATCH property statement', () => {
 						path: '/value/content',
 						value: { vegetable: 'potato' }
 					};
-					const response = await newPatchRequestBuilder( testStatementId, [ operation ] )
-						.assertValidRequest()
-						.makeRequest();
+					const requestBuilder = newPatchRequestBuilder( testStatementId, [ operation ] );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					const context = { path: '/patch/0', actual_value: testStatement.value.content };
 					assertValidError( response, 409, 'patch-test-failed', context );
@@ -221,9 +228,9 @@ describe( 'PATCH property statement', () => {
 						{ op: 'replace', path: '', value: '' }
 					];
 
-					const response = await newPatchRequestBuilder( testStatementId, patch )
-						.assertValidRequest()
-						.makeRequest();
+					const requestBuilder = newPatchRequestBuilder( testStatementId, patch );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError( response, 422, 'patch-result-invalid-value', { path: '', value: '' } );
 				} );
@@ -234,9 +241,9 @@ describe( 'PATCH property statement', () => {
 						{ op: 'replace', path: '', value }
 					];
 
-					const response = await newPatchRequestBuilder( testStatementId, patch )
-						.assertValidRequest()
-						.makeRequest();
+					const requestBuilder = newPatchRequestBuilder( testStatementId, patch );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError( response, 422, 'patch-result-invalid-value', { path: '', value } );
 				} );
@@ -246,9 +253,9 @@ describe( 'PATCH property statement', () => {
 						op: 'remove',
 						path: '/value'
 					} ];
-					const response = await newPatchRequestBuilder( testStatementId, patch )
-						.assertValidRequest()
-						.makeRequest();
+					const requestBuilder = newPatchRequestBuilder( testStatementId, patch );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					const context = { path: '', field: 'value' };
 					assertValidError( response, 422, 'patch-result-missing-field', context );
@@ -268,9 +275,9 @@ describe( 'PATCH property statement', () => {
 						{ op: 'replace', path: '/value/content', value }
 					];
 
-					const response = await newPatchRequestBuilder( testStatementId, patch )
-						.assertValidRequest()
-						.makeRequest();
+					const requestBuilder = newPatchRequestBuilder( testStatementId, patch );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError( response, 422, 'patch-result-invalid-value', { path: '/value/content', value } );
 				} );
@@ -285,8 +292,9 @@ describe( 'PATCH property statement', () => {
 						value: otherStringPropertyId
 					} ];
 
-					const response = await newPatchRequestBuilder( testStatementId, patch )
-						.assertValidRequest().makeRequest();
+					const requestBuilder = newPatchRequestBuilder( testStatementId, patch );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError( response, 422, 'patch-result-modified-read-only-value', { path: '/property/id' } );
 					assert.strictEqual( response.body.message, 'Read only value in patch result cannot be modified' );
@@ -298,8 +306,9 @@ describe( 'PATCH property statement', () => {
 						path: '/id',
 						value: `${ testPropertyId }$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE`
 					} ];
-					const response = await newPatchRequestBuilder( testStatementId, patch )
-						.assertValidRequest().makeRequest();
+					const requestBuilder = newPatchRequestBuilder( testStatementId, patch );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					assertValidError( response, 422, 'patch-result-modified-read-only-value', { path: '/id' } );
 					assert.strictEqual( response.body.message, 'Read only value in patch result cannot be modified' );
@@ -313,8 +322,9 @@ describe( 'PATCH property statement', () => {
 					path: '/qualifiers',
 					value: [ { property: { id: nonExistentProperty }, value: { type: 'novalue' } } ]
 				} ];
-				const response = await newPatchRequestBuilder( testStatementId, patch )
-					.assertValidRequest().makeRequest();
+				const requestBuilder = newPatchRequestBuilder( testStatementId, patch );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValidError(
 					response,
@@ -332,8 +342,9 @@ describe( 'PATCH property statement', () => {
 					path: '/references/0',
 					value: { parts: [ { property: { id: nonExistentProperty }, value: { type: 'novalue' } } ] }
 				} ];
-				const response = await newPatchRequestBuilder( testStatementId, patch )
-					.assertValidRequest().makeRequest();
+				const requestBuilder = newPatchRequestBuilder( testStatementId, patch );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValidError(
 					response,
@@ -351,9 +362,9 @@ describe( 'PATCH property statement', () => {
 	describe( 'long route specific errors', () => {
 
 		it( 'responds 400 for invalid property ID', async () => {
-			const response = await newPatchPropertyStatementRequestBuilder( 'X123', testStatementId, [] )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newPatchPropertyStatementRequestBuilder( 'X123', testStatementId, [] );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -365,9 +376,9 @@ describe( 'PATCH property statement', () => {
 
 		it( 'responds 400 if property and statement do not match', async () => {
 			const requestedPropertyId = ( await entityHelper.createUniqueStringProperty() ).body.id;
-			const response = await newPatchPropertyStatementRequestBuilder( requestedPropertyId, testStatementId, [] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newPatchPropertyStatementRequestBuilder( requestedPropertyId, testStatementId, [] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { property_id: requestedPropertyId, statement_id: testStatementId };
 			assertValidError( response, 400, 'property-statement-id-mismatch', context );
@@ -376,9 +387,9 @@ describe( 'PATCH property statement', () => {
 		it( 'responds 404 property-not-found for nonexistent property', async () => {
 			const propertyId = 'P999999999';
 			const statementId = 'P999999999$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
-			const response = await newPatchPropertyStatementRequestBuilder( propertyId, statementId, [] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newPatchPropertyStatementRequestBuilder( propertyId, statementId, [] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -388,8 +399,9 @@ describe( 'PATCH property statement', () => {
 
 	describe( 'short route specific errors', () => {
 		it( 'responds 400 invalid-statement-id if statement is not on a supported entity type', async () => {
-			const response = await newPatchStatementRequestBuilder( testStatementId.replace( 'P', 'L' ), [] )
-				.assertInvalidRequest().makeRequest();
+			const requestBuilder = newPatchStatementRequestBuilder( testStatementId.replace( 'P', 'L' ), [] );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -401,9 +413,9 @@ describe( 'PATCH property statement', () => {
 
 		it( 'responds 404 statement not found for nonexistent property', async () => {
 			const statementId = 'P999999999$AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE';
-			const response = await newPatchStatementRequestBuilder( statementId, [] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newPatchStatementRequestBuilder( statementId, [] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'statement' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );

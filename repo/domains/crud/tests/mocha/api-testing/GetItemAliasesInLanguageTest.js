@@ -21,9 +21,9 @@ describe( newGetItemAliasesInLanguageRequestBuilder().getRouteDescription(), () 
 	it( 'can get language specific aliases of an item', async () => {
 		const testItemCreationMetadata = await getLatestEditMetadata( itemId );
 
-		const response = await newGetItemAliasesInLanguageRequestBuilder( itemId, 'en' )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemAliasesInLanguageRequestBuilder( itemId, 'en' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.deepEqual( response.body, [ 'Douglas Noël Adams', 'DNA' ] );
@@ -35,9 +35,9 @@ describe( newGetItemAliasesInLanguageRequestBuilder().getRouteDescription(), () 
 		const redirectTarget = itemId;
 		const redirectSource = await createRedirectForItem( redirectTarget );
 
-		const response = await newGetItemAliasesInLanguageRequestBuilder( redirectSource, 'en' )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemAliasesInLanguageRequestBuilder( redirectSource, 'en' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 308 );
 		assert.isTrue(
@@ -48,9 +48,9 @@ describe( newGetItemAliasesInLanguageRequestBuilder().getRouteDescription(), () 
 
 	it( '400 error - bad request, invalid item ID', async () => {
 		const invalidItemId = 'X123';
-		const response = await newGetItemAliasesInLanguageRequestBuilder( invalidItemId, 'en' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemAliasesInLanguageRequestBuilder( invalidItemId, 'en' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -61,9 +61,9 @@ describe( newGetItemAliasesInLanguageRequestBuilder().getRouteDescription(), () 
 	} );
 
 	it( '400 error - bad request, invalid language code', async () => {
-		const response = await newGetItemAliasesInLanguageRequestBuilder( 'Q123', '1e' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemAliasesInLanguageRequestBuilder( 'Q123', '1e' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -75,9 +75,9 @@ describe( newGetItemAliasesInLanguageRequestBuilder().getRouteDescription(), () 
 
 	it( 'responds 404 in case the item does not exist', async () => {
 		const nonExistentItem = 'Q99999999';
-		const response = await newGetItemAliasesInLanguageRequestBuilder( nonExistentItem, 'en' )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemAliasesInLanguageRequestBuilder( nonExistentItem, 'en' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'item' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -85,9 +85,9 @@ describe( newGetItemAliasesInLanguageRequestBuilder().getRouteDescription(), () 
 
 	it( 'responds 404 in case the item has no aliases in the requested language', async () => {
 		const languageCode = 'de';
-		const response = await newGetItemAliasesInLanguageRequestBuilder( itemId, languageCode )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemAliasesInLanguageRequestBuilder( itemId, languageCode );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'aliases' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );

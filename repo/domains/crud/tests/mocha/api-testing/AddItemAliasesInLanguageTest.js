@@ -54,17 +54,17 @@ describe( newRequest().getRouteDescription(), () => {
 	describe( '20x success response ', () => {
 		it( 'can create a new list of aliases with edit metadata omitted', async () => {
 			const newAliases = [ 'first new alias', 'second new alias' ];
-			const response = await newRequest( testItemId, 'de', newAliases )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( testItemId, 'de', newAliases );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid201Response( response, newAliases );
 		} );
 
 		it( 'can add to an existing list of aliases with edit metadata omitted', async () => {
-			const response = await newRequest( testItemId, 'en', [ 'next english alias', existingEnglishAlias ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( testItemId, 'en', [ 'next english alias', existingEnglishAlias ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid200Response( response, [ existingEnglishAlias, 'next english alias' ] );
 		} );
@@ -77,13 +77,13 @@ describe( newRequest().getRouteDescription(), () => {
 			const language = 'fr';
 			const newAlias = 'fr-alias';
 
-			const response = await newRequest( testItemId, language, [ newAlias ] )
+			const requestBuilder = newRequest( testItemId, language, [ newAlias ] )
 				.withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', editSummary )
-				.withUser( user )
-				.assertValidRequest()
-				.makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid200Response( response, [ existingFrenchAlias, newAlias ] );
 			const editMetadata = await entityHelper.getLatestEditMetadata( testItemId );
@@ -97,10 +97,10 @@ describe( newRequest().getRouteDescription(), () => {
 		} );
 
 		it( 'can add a "mul" alias', async () => {
-			const response = await newRequest( testItemId, 'mul', [ 'mul alias' ] )
-				.withConfigOverride( 'wgWBRepoSettings', { enableMulLanguageCode: true } )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( testItemId, 'mul', [ 'mul alias' ] )
+				.withConfigOverride( 'wgWBRepoSettings', { enableMulLanguageCode: true } );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid201Response( response, [ 'mul alias' ] );
 		} );
@@ -109,9 +109,9 @@ describe( newRequest().getRouteDescription(), () => {
 	describe( '400 error response', () => {
 		it( 'invalid item id', async () => {
 			const itemId = 'X123';
-			const response = await newRequest( itemId, 'en', [ 'new alias' ] )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( itemId, 'en', [ 'new alias' ] );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -122,9 +122,9 @@ describe( newRequest().getRouteDescription(), () => {
 		} );
 
 		it( 'invalid language code', async () => {
-			const response = await newRequest( testItemId, '1e', [ 'new alias' ] )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( testItemId, '1e', [ 'new alias' ] );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -135,10 +135,10 @@ describe( newRequest().getRouteDescription(), () => {
 		} );
 
 		it( 'missing top-level field', async () => {
-			const response = await newRequest( testItemId, '1e', [ 'new alias' ] )
-				.withEmptyJsonBody()
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( testItemId, '1e', [ 'new alias' ] )
+				.withEmptyJsonBody();
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 400 );
 			assert.strictEqual( response.body.code, 'missing-field' );
@@ -147,18 +147,18 @@ describe( newRequest().getRouteDescription(), () => {
 		} );
 
 		it( 'alias is empty', async () => {
-			const response = await newRequest( testItemId, 'en', [ '' ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( testItemId, 'en', [ '' ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/aliases/0' } );
 			assert.strictEqual( response.body.message, "Invalid value at '/aliases/0'" );
 		} );
 
 		it( 'alias list is empty', async () => {
-			const response = await newRequest( testItemId, 'en', [] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( testItemId, 'en', [] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const path = '/aliases';
 			assertValidError( response, 400, 'invalid-value', { path: path } );
@@ -170,18 +170,18 @@ describe( newRequest().getRouteDescription(), () => {
 			// may fail if $wgWBRepoSettings['string-limits']['multilang']['length'] is overwritten
 			const maxLength = 250;
 			const alias = 'x'.repeat( maxLength + 1 );
-			const response = await newRequest( testItemId, 'en', [ alias ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( testItemId, 'en', [ alias ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'value-too-long', { path: '/aliases/0', limit: maxLength } );
 			assert.strictEqual( response.body.message, 'The input value is too long' );
 		} );
 
 		it( 'alias contains invalid characters', async () => {
-			const response = await newRequest( testItemId, 'en', [ 'tab characters \t not allowed' ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newRequest( testItemId, 'en', [ 'tab characters \t not allowed' ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const path = '/aliases/0';
 			assertValidError( response, 400, 'invalid-value', { path } );
@@ -191,7 +191,9 @@ describe( newRequest().getRouteDescription(), () => {
 
 	it( 'responds 404 if the item does not exist', async () => {
 		const itemId = 'Q9999999';
-		const response = await newRequest( itemId, 'en', [ 'potato' ] ).assertValidRequest().makeRequest();
+		const requestBuilder = newRequest( itemId, 'en', [ 'potato' ] );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'item' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -201,7 +203,9 @@ describe( newRequest().getRouteDescription(), () => {
 		const redirectTarget = testItemId;
 		const redirectSource = await entityHelper.createRedirectForItem( redirectTarget );
 
-		const response = await newRequest( redirectSource, 'en', [ 'potato' ] ).assertValidRequest().makeRequest();
+		const requestBuilder = newRequest( redirectSource, 'en', [ 'potato' ] );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 409, 'resource-redirected', { redirect_target: redirectTarget } );
 		assert.include( response.body.message, redirectSource );

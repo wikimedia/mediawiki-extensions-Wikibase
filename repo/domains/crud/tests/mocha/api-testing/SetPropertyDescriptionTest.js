@@ -57,9 +57,9 @@ describe( newSetPropertyDescriptionRequestBuilder().getRouteDescription(), () =>
 		it( 'can add a description with edit metadata omitted', async () => {
 			const description = `neue Beschreibung ${ utils.uniq() }`;
 			const languageCode = 'de';
-			const response = await newSetPropertyDescriptionRequestBuilder( testPropertyId, languageCode, description )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetPropertyDescriptionRequestBuilder( testPropertyId, languageCode, description );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid201Response( response, description );
 		} );
@@ -71,13 +71,13 @@ describe( newSetPropertyDescriptionRequestBuilder().getRouteDescription(), () =>
 			const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 			const comment = 'omg i added a description!!1';
 
-			const response = await newSetPropertyDescriptionRequestBuilder( testPropertyId, languageCode, description )
+			const requestBuilder = newSetPropertyDescriptionRequestBuilder( testPropertyId, languageCode, description )
 				.withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', comment )
-				.withUser( user )
-				.assertValidRequest()
-				.makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid201Response( response, description );
 
@@ -99,9 +99,9 @@ describe( newSetPropertyDescriptionRequestBuilder().getRouteDescription(), () =>
 		it( 'can replace a description with edit metadata omitted', async () => {
 			const description = `new description ${ utils.uniq() }`;
 			const languageCode = 'en';
-			const response = await newSetPropertyDescriptionRequestBuilder( testPropertyId, languageCode, description )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetPropertyDescriptionRequestBuilder( testPropertyId, languageCode, description );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid200Response( response, description );
 		} );
@@ -113,13 +113,13 @@ describe( newSetPropertyDescriptionRequestBuilder().getRouteDescription(), () =>
 			const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 			const comment = 'omg i replaced a description!!1';
 
-			const response = await newSetPropertyDescriptionRequestBuilder( testPropertyId, languageCode, description )
+			const requestBuilder = newSetPropertyDescriptionRequestBuilder( testPropertyId, languageCode, description )
 				.withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', comment )
-				.withUser( user )
-				.assertValidRequest()
-				.makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid200Response( response, description );
 
@@ -142,17 +142,17 @@ describe( newSetPropertyDescriptionRequestBuilder().getRouteDescription(), () =>
 			const languageCode = 'en';
 			const newDescription = `new English description ${ utils.uniq() }`;
 			const comment = 'omg look, i can set a new description';
-			let response = await newSetPropertyDescriptionRequestBuilder( testPropertyId, languageCode, newDescription )
-				.withJsonBodyParam( 'comment', comment )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetPropertyDescriptionRequestBuilder( testPropertyId, languageCode, newDescription )
+				.withJsonBodyParam( 'comment', comment );
+			expect( requestBuilder ).to.be.validRequest();
+			let response = await requestBuilder.makeRequest();
 
 			assertValid200Response( response, newDescription );
 
-			response = await newSetPropertyDescriptionRequestBuilder( testPropertyId, languageCode, newDescription )
-				.withJsonBodyParam( 'comment', 'omg look, i can set the same description again' )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder2 = newSetPropertyDescriptionRequestBuilder( testPropertyId, languageCode, newDescription )
+				.withJsonBodyParam( 'comment', 'omg look, i can set the same description again' );
+			expect( requestBuilder2 ).to.be.validRequest();
+			response = await requestBuilder2.makeRequest();
 
 			assertValid200Response( response, newDescription );
 		} );
@@ -161,8 +161,9 @@ describe( newSetPropertyDescriptionRequestBuilder().getRouteDescription(), () =>
 
 	describe( '400 error response', () => {
 		it( 'invalid property ID', async () => {
-			const response = await newSetPropertyDescriptionRequestBuilder( 'X11', 'en', 'description' )
-				.assertInvalidRequest().makeRequest();
+			const requestBuilder = newSetPropertyDescriptionRequestBuilder( 'X11', 'en', 'description' );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -173,8 +174,9 @@ describe( newSetPropertyDescriptionRequestBuilder().getRouteDescription(), () =>
 		} );
 
 		it( 'invalid language code', async () => {
-			const response = await newSetPropertyDescriptionRequestBuilder( testPropertyId, 'xyz', 'description' )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newSetPropertyDescriptionRequestBuilder( testPropertyId, 'xyz', 'description' );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -185,10 +187,10 @@ describe( newSetPropertyDescriptionRequestBuilder().getRouteDescription(), () =>
 		} );
 
 		it( 'missing top-level field', async () => {
-			const response = await newSetPropertyDescriptionRequestBuilder( testPropertyId, 'en', 'description' )
-				.withEmptyJsonBody()
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newSetPropertyDescriptionRequestBuilder( testPropertyId, 'en', 'description' )
+				.withEmptyJsonBody();
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 400 );
 			assert.strictEqual( response.body.code, 'missing-field' );
@@ -198,16 +200,18 @@ describe( newSetPropertyDescriptionRequestBuilder().getRouteDescription(), () =>
 
 		it( 'invalid description', async () => {
 			const invalidDescription = 'tab characters \t not allowed';
-			const response = await newSetPropertyDescriptionRequestBuilder( testPropertyId, 'en', invalidDescription )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newSetPropertyDescriptionRequestBuilder( testPropertyId, 'en', invalidDescription );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/description' } );
 			assert.strictEqual( response.body.message, "Invalid value at '/description'" );
 		} );
 
 		it( 'description empty', async () => {
-			const response = await newSetPropertyDescriptionRequestBuilder( testPropertyId, 'en', '' )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newSetPropertyDescriptionRequestBuilder( testPropertyId, 'en', '' );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/description' } );
 			assert.strictEqual( response.body.message, "Invalid value at '/description'" );
@@ -217,16 +221,18 @@ describe( newSetPropertyDescriptionRequestBuilder().getRouteDescription(), () =>
 			// this assumes the default value of 250 from Wikibase.default.php is in place and
 			// may fail if $wgWBRepoSettings['string-limits']['multilang']['length'] is overwritten
 			const limit = 250;
-			const response = await newSetPropertyDescriptionRequestBuilder( testPropertyId, 'en', 'a'.repeat( limit + 1 ) )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newSetPropertyDescriptionRequestBuilder( testPropertyId, 'en', 'a'.repeat( limit + 1 ) );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'value-too-long', { path: '/description', limit: limit } );
 			assert.strictEqual( response.body.message, 'The input value is too long' );
 		} );
 
 		it( 'description is the same as the label', async () => {
-			const response = await newSetPropertyDescriptionRequestBuilder( testPropertyId, 'en', testEnLabel )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newSetPropertyDescriptionRequestBuilder( testPropertyId, 'en', testEnLabel );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -241,8 +247,9 @@ describe( newSetPropertyDescriptionRequestBuilder().getRouteDescription(), () =>
 	describe( '404 error response', () => {
 		it( 'property not found', async () => {
 			const propertyId = 'P99999';
-			const response = await newSetPropertyDescriptionRequestBuilder( propertyId, 'en', 'test description' )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newSetPropertyDescriptionRequestBuilder( propertyId, 'en', 'test description' );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );

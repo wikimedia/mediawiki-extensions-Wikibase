@@ -26,8 +26,9 @@ describe( newGetPropertyDescriptionWithFallbackRequestBuilder().getRouteDescript
 
 	it( '200 - can get a language specific description of a property', async () => {
 		const testPropertyCreationMetadata = await getLatestEditMetadata( propertyId );
-		const response = await newGetPropertyDescriptionWithFallbackRequestBuilder( propertyId, 'de' )
-			.assertValidRequest().makeRequest();
+		const requestBuilder = newGetPropertyDescriptionWithFallbackRequestBuilder( propertyId, 'de' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.strictEqual( response.body, propertyDeDescription );
@@ -36,9 +37,9 @@ describe( newGetPropertyDescriptionWithFallbackRequestBuilder().getRouteDescript
 	} );
 
 	it( '307 - language fallback redirect', async () => {
-		const response = await newGetPropertyDescriptionWithFallbackRequestBuilder( propertyId, 'bar' )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyDescriptionWithFallbackRequestBuilder( propertyId, 'bar' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 307 );
 		assert.isTrue(
@@ -50,9 +51,9 @@ describe( newGetPropertyDescriptionWithFallbackRequestBuilder().getRouteDescript
 	} );
 
 	it( '400 - invalid property ID', async () => {
-		const response = await newGetPropertyDescriptionWithFallbackRequestBuilder( 'X123', 'de' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyDescriptionWithFallbackRequestBuilder( 'X123', 'de' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -63,9 +64,9 @@ describe( newGetPropertyDescriptionWithFallbackRequestBuilder().getRouteDescript
 	} );
 
 	it( '400 - invalid language code', async () => {
-		const response = await newGetPropertyDescriptionWithFallbackRequestBuilder( propertyId, '1e' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyDescriptionWithFallbackRequestBuilder( propertyId, '1e' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -77,9 +78,9 @@ describe( newGetPropertyDescriptionWithFallbackRequestBuilder().getRouteDescript
 
 	it( '404 - in case the property does not exist', async () => {
 		const nonExistentProperty = 'P99999999';
-		const response = await newGetPropertyDescriptionWithFallbackRequestBuilder( nonExistentProperty, 'de' )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyDescriptionWithFallbackRequestBuilder( nonExistentProperty, 'de' );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -87,9 +88,9 @@ describe( newGetPropertyDescriptionWithFallbackRequestBuilder().getRouteDescript
 
 	it( '404 - in case the property has no description in the requested language', async () => {
 		const languageCode = 'ko';
-		const response = await newGetPropertyDescriptionWithFallbackRequestBuilder( propertyId, languageCode )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetPropertyDescriptionWithFallbackRequestBuilder( propertyId, languageCode );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'description' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );

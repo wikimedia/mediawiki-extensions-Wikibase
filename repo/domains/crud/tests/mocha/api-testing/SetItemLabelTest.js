@@ -55,10 +55,10 @@ describe( newSetItemLabelRequestBuilder().getRouteDescription(), () => {
 			const languageCode = 'de';
 			const newLabel = `neues deutsches Label ${ utils.uniq() }`;
 			const comment = 'omg look, i added a new label';
-			const response = await newSetItemLabelRequestBuilder( testItemId, languageCode, newLabel )
-				.withJsonBodyParam( 'comment', comment )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetItemLabelRequestBuilder( testItemId, languageCode, newLabel )
+				.withJsonBodyParam( 'comment', comment );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid201Response( response, newLabel );
 
@@ -81,13 +81,13 @@ describe( newSetItemLabelRequestBuilder().getRouteDescription(), () => {
 			const user = await getOrCreateBotUser();
 			const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 			const comment = 'omg look, an edit i made';
-			const response = await newSetItemLabelRequestBuilder( testItemId, languageCode, newLabel )
+			const requestBuilder = newSetItemLabelRequestBuilder( testItemId, languageCode, newLabel )
 				.withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', comment )
-				.withUser( user )
-				.assertValidRequest()
-				.makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid200Response( response, newLabel );
 
@@ -110,10 +110,10 @@ describe( newSetItemLabelRequestBuilder().getRouteDescription(), () => {
 		it( 'can add a "mul" label', async () => {
 			const languageCode = 'mul';
 			const newLabel = `new mul label ${ utils.uniq() }`;
-			const response = await newSetItemLabelRequestBuilder( testItemId, languageCode, newLabel )
-				.withConfigOverride( 'wgWBRepoSettings', { enableMulLanguageCode: true } )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetItemLabelRequestBuilder( testItemId, languageCode, newLabel )
+				.withConfigOverride( 'wgWBRepoSettings', { enableMulLanguageCode: true } );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid201Response( response, newLabel );
 		} );
@@ -123,17 +123,17 @@ describe( newSetItemLabelRequestBuilder().getRouteDescription(), () => {
 		const languageCode = 'en';
 		const newLabel = `new English Label ${ utils.uniq() }`;
 		const comment = 'omg look, i can set a new label';
-		let response = await newSetItemLabelRequestBuilder( testItemId, languageCode, newLabel )
-			.withJsonBodyParam( 'comment', comment )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newSetItemLabelRequestBuilder( testItemId, languageCode, newLabel )
+			.withJsonBodyParam( 'comment', comment );
+		expect( requestBuilder ).to.be.validRequest();
+		let response = await requestBuilder.makeRequest();
 
 		assertValid200Response( response, newLabel );
 
-		response = await newSetItemLabelRequestBuilder( testItemId, languageCode, newLabel )
-			.withJsonBodyParam( 'comment', 'omg look, i can set the same label again' )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder2 = newSetItemLabelRequestBuilder( testItemId, languageCode, newLabel )
+			.withJsonBodyParam( 'comment', 'omg look, i can set the same label again' );
+		expect( requestBuilder2 ).to.be.validRequest();
+		response = await requestBuilder2.makeRequest();
 
 		assertValid200Response( response, newLabel );
 	} );
@@ -141,9 +141,9 @@ describe( newSetItemLabelRequestBuilder().getRouteDescription(), () => {
 	describe( '400 error response', () => {
 		it( 'invalid item id', async () => {
 			const itemId = 'X123';
-			const response = await newSetItemLabelRequestBuilder( itemId, 'en', 'test label' )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newSetItemLabelRequestBuilder( itemId, 'en', 'test label' );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -154,9 +154,9 @@ describe( newSetItemLabelRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'invalid language code', async () => {
-			const response = await newSetItemLabelRequestBuilder( testItemId, '1e', 'test label' )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newSetItemLabelRequestBuilder( testItemId, '1e', 'test label' );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -167,10 +167,10 @@ describe( newSetItemLabelRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'missing top-level field', async () => {
-			const response = await newSetItemLabelRequestBuilder( testItemId, 'en', 'new label' )
-				.withEmptyJsonBody()
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newSetItemLabelRequestBuilder( testItemId, 'en', 'new label' )
+				.withEmptyJsonBody();
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 400 );
 			assert.strictEqual( response.body.code, 'missing-field' );
@@ -180,9 +180,9 @@ describe( newSetItemLabelRequestBuilder().getRouteDescription(), () => {
 
 		it( 'invalid label', async () => {
 			const invalidLabel = 'tab characters \t not allowed';
-			const response = await newSetItemLabelRequestBuilder( testItemId, 'en', invalidLabel )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetItemLabelRequestBuilder( testItemId, 'en', invalidLabel );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/label' } );
 			assert.strictEqual( response.body.message, "Invalid value at '/label'" );
@@ -191,10 +191,10 @@ describe( newSetItemLabelRequestBuilder().getRouteDescription(), () => {
 		it( 'label empty', async () => {
 			const comment = 'Empty label';
 			const emptyLabel = '';
-			const response = await newSetItemLabelRequestBuilder( testItemId, 'en', emptyLabel )
-				.withJsonBodyParam( 'comment', comment )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetItemLabelRequestBuilder( testItemId, 'en', emptyLabel )
+				.withJsonBodyParam( 'comment', comment );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/label' } );
 			assert.strictEqual( response.body.message, "Invalid value at '/label'" );
@@ -206,10 +206,10 @@ describe( newSetItemLabelRequestBuilder().getRouteDescription(), () => {
 			const limit = 250;
 			const labelTooLong = 'x'.repeat( limit + 1 );
 			const comment = 'Label too long';
-			const response = await newSetItemLabelRequestBuilder( testItemId, 'en', labelTooLong )
-				.withJsonBodyParam( 'comment', comment )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetItemLabelRequestBuilder( testItemId, 'en', labelTooLong )
+				.withJsonBodyParam( 'comment', comment );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'value-too-long', { path: '/label', limit: limit } );
 			assert.strictEqual( response.body.message, 'The input value is too long' );
@@ -225,10 +225,10 @@ describe( newSetItemLabelRequestBuilder().getRouteDescription(), () => {
 			testItemId = createEntityResponse.body.id;
 
 			const comment = 'Label equals description';
-			const response = await newSetItemLabelRequestBuilder( testItemId, language, description )
-				.withJsonBodyParam( 'comment', comment )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetItemLabelRequestBuilder( testItemId, language, description )
+				.withJsonBodyParam( 'comment', comment );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -253,8 +253,9 @@ describe( newSetItemLabelRequestBuilder().getRouteDescription(), () => {
 		).makeRequest();
 		testItemId = createEntityResponse.body.id;
 
-		const response = await newSetItemLabelRequestBuilder( testItemId, language, label )
-			.assertValidRequest().makeRequest();
+		const requestBuilder = newSetItemLabelRequestBuilder( testItemId, language, label );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		const context = {
 			violation: 'item-label-description-duplicate',
@@ -271,9 +272,9 @@ describe( newSetItemLabelRequestBuilder().getRouteDescription(), () => {
 	describe( '404 error response', () => {
 		it( 'item not found', async () => {
 			const itemId = 'Q999999';
-			const response = await newSetItemLabelRequestBuilder( itemId, 'en', 'test label' )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetItemLabelRequestBuilder( itemId, 'en', 'test label' );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'item' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -285,9 +286,9 @@ describe( newSetItemLabelRequestBuilder().getRouteDescription(), () => {
 			const redirectTarget = testItemId;
 			const redirectSource = await entityHelper.createRedirectForItem( redirectTarget );
 
-			const response = await newSetItemLabelRequestBuilder( redirectSource, 'en', 'test label' )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetItemLabelRequestBuilder( redirectSource, 'en', 'test label' );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 409, 'resource-redirected', { redirect_target: redirectTarget } );
 			assert.include( response.body.message, redirectSource );
@@ -298,9 +299,9 @@ describe( newSetItemLabelRequestBuilder().getRouteDescription(), () => {
 			const redirectTarget = testItemId;
 			const redirectSource = await entityHelper.createRedirectForItem( redirectTarget );
 
-			const response = await newSetItemLabelRequestBuilder( redirectSource, 'en', testEnDescription )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetItemLabelRequestBuilder( redirectSource, 'en', testEnDescription );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 409, 'resource-redirected', { redirect_target: redirectTarget } );
 			assert.include( response.body.message, redirectSource );

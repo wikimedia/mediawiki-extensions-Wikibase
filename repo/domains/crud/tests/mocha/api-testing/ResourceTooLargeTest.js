@@ -1,5 +1,6 @@
 'use strict';
 
+const { expect } = require( '../../../../../rest-api/tests/mocha/helpers/chaiHelper' );
 const { assert } = require( 'api-testing' );
 const { assertValidError } = require( '../helpers/responseValidator' );
 const { newStatementWithRandomStringValue, createUniqueStringProperty } = require( '../helpers/entityHelper' );
@@ -44,25 +45,25 @@ describe( 'resource too large', () => {
 	} );
 
 	it( 'resource (item) is too large', async () => {
-		const response = await newPatchItemRequestBuilder(
+		const requestBuilder = newPatchItemRequestBuilder(
 			itemId,
 			[ { op: 'add', path: `/statements/${ propertyId }`, value: fiveThousandStatements } ]
 		)
-			.withConfigOverride( 'wgWBRepoSettings', { maxSerializedEntitySize: maxSizeInKb } )
-			.assertValidRequest()
-			.makeRequest();
+			.withConfigOverride( 'wgWBRepoSettings', { maxSerializedEntitySize: maxSizeInKb } );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertResourceTooLargeResponse( response, maxSizeInKb );
 	} );
 
 	it( 'resource (property) is too large', async () => {
-		const response = await newPatchPropertyRequestBuilder(
+		const requestBuilder = newPatchPropertyRequestBuilder(
 			propertyId,
 			[ { op: 'add', path: `/statements/${ propertyId }`, value: fiveThousandStatements } ]
 		)
-			.withConfigOverride( 'wgWBRepoSettings', { maxSerializedEntitySize: maxSizeInKb } )
-			.assertValidRequest()
-			.makeRequest();
+			.withConfigOverride( 'wgWBRepoSettings', { maxSerializedEntitySize: maxSizeInKb } );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertResourceTooLargeResponse( response, maxSizeInKb );
 	} );

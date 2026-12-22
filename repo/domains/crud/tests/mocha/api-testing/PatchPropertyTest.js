@@ -109,10 +109,12 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 
 			const label = `some-label-${ utils.uniq() }`;
 
-			const response = await newPatchPropertyRequestBuilder(
+			const requestBuilder = newPatchPropertyRequestBuilder(
 				testPropertyId,
 				[ { op: 'add', path: '/labels/de', value: label } ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 			assert.strictEqual( response.body.labels.de, label );
@@ -122,8 +124,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 	describe( '400 Bad Request', () => {
 
 		it( 'property ID is invalid', async () => {
-			const response = await newPatchPropertyRequestBuilder( 'X123', [] )
-				.assertInvalidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( 'X123', [] );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -140,8 +143,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 		it( 'property not found', async () => {
 			const propertyId = 'P99999';
 
-			const response = await newPatchPropertyRequestBuilder( propertyId, [] )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( propertyId, [] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -154,8 +158,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 		it( '"path" field target does not exist', async () => {
 			const operation = { op: 'remove', path: '/path/does/not/exist' };
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, [ operation ] )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, [ operation ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/patch/0/path' };
 			assertValidError( response, 409, 'patch-target-not-found', context );
@@ -165,8 +170,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 		it( '"from" field target does not exist', async () => {
 			const operation = { op: 'copy', from: '/path/does/not/exist', path: '/labels/en' };
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, [ operation ] )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, [ operation ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/patch/0/from' };
 			assertValidError( response, 409, 'patch-target-not-found', context );
@@ -177,8 +183,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 			const operation = { op: 'test', path: '/labels/en', value: 'german-label' };
 			const enLabel = ( await newGetPropertyLabelRequestBuilder( testPropertyId, 'en' ).makeRequest() ).body;
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, [ operation ] )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, [ operation ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 409, 'patch-test-failed', { path: '/patch/0', actual_value: enLabel } );
 			assert.strictEqual( response.body.message, 'Test operation in the provided patch failed' );
@@ -191,8 +198,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 				{ op: 'replace', path: '/id', value: 'P666' }
 			];
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, patch )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, patch );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 422, 'patch-result-modified-read-only-value', { path: '/id' } );
 			assert.strictEqual( response.body.message, 'Read only value in patch result cannot be modified' );
@@ -203,8 +211,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 				{ op: 'replace', path: '/data_type', value: 'wikibase-item' }
 			];
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, patch )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, patch );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 422, 'patch-result-modified-read-only-value', { path: '/data_type' } );
 			assert.strictEqual( response.body.message, 'Read only value in patch result cannot be modified' );
@@ -213,8 +222,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 		it( 'missing mandatory field', async () => {
 			const patch = [ { op: 'remove', path: '/data_type' } ];
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, patch )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, patch );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '', field: 'data_type' };
 			assertValidError( response, 422, 'patch-result-missing-field', context );
@@ -229,10 +239,12 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 		it( 'invalid labels type', async () => {
 			const invalidLabels = [ 'not', 'an', 'object' ];
 
-			const response = await newPatchPropertyRequestBuilder(
+			const requestBuilder = newPatchPropertyRequestBuilder(
 				testPropertyId,
 				[ { op: 'replace', path: '/labels', value: invalidLabels } ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/labels', value: invalidLabels };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -242,10 +254,12 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 		it( 'invalid label', async () => {
 			const invalidLabel = 'tab characters \t not allowed';
 
-			const response = await newPatchPropertyRequestBuilder(
+			const requestBuilder = newPatchPropertyRequestBuilder(
 				testPropertyId,
 				[ makeReplaceExistingLabelPatchOp( invalidLabel ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/labels/${ languageWithExistingLabel }`, value: invalidLabel };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -255,10 +269,12 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 		it( 'invalid label type', async () => {
 			const invalidLabel = { object: 'not allowed' };
 
-			const response = await newPatchPropertyRequestBuilder(
+			const requestBuilder = newPatchPropertyRequestBuilder(
 				testPropertyId,
 				[ makeReplaceExistingLabelPatchOp( invalidLabel ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/labels/${ languageWithExistingLabel }`, value: invalidLabel };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -266,10 +282,12 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'empty label', async () => {
-			const response = await newPatchPropertyRequestBuilder(
+			const requestBuilder = newPatchPropertyRequestBuilder(
 				testPropertyId,
 				[ makeReplaceExistingLabelPatchOp( '' ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/labels/${ languageWithExistingLabel }`, value: '' };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -280,10 +298,12 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 			// may fail if $wgWBRepoSettings['string-limits']['multilang']['length'] is overwritten
 			const maxLength = 250;
 
-			const response = await newPatchPropertyRequestBuilder(
+			const requestBuilder = newPatchPropertyRequestBuilder(
 				testPropertyId,
 				[ makeReplaceExistingLabelPatchOp( 'x'.repeat( maxLength + 1 ) ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/labels/en', limit: maxLength };
 			assertValidError( response, 422, 'patch-result-value-too-long', context );
@@ -293,14 +313,16 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 		it( 'invalid label language code', async () => {
 			const invalidLanguage = 'invalid-language-code';
 
-			const response = await newPatchPropertyRequestBuilder(
+			const requestBuilder = newPatchPropertyRequestBuilder(
 				testPropertyId,
 				[ {
 					op: 'add',
 					path: `/labels/${ invalidLanguage }`,
 					value: 'potato'
 				} ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 422, 'patch-result-invalid-key', { path: '/labels', key: invalidLanguage } );
 		} );
@@ -313,10 +335,12 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 			).makeRequest();
 			const existingPropertyId = existingEntityResponse.body.id;
 
-			const response = await newPatchPropertyRequestBuilder(
+			const requestBuilder = newPatchPropertyRequestBuilder(
 				testPropertyId,
 				[ makeReplaceExistingLabelPatchOp( label ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = {
 				violation: 'property-label-duplicate',
@@ -338,10 +362,12 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 		it( 'invalid descriptions type', async () => {
 			const invalidDescriptions = [ 'not', 'an', 'object' ];
 
-			const response = await newPatchPropertyRequestBuilder(
+			const requestBuilder = newPatchPropertyRequestBuilder(
 				testPropertyId,
 				[ { op: 'replace', path: '/descriptions', value: invalidDescriptions } ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/descriptions', value: invalidDescriptions };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -351,10 +377,12 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 		it( 'invalid description', async () => {
 			const invalidDescription = 'tab characters \t not allowed';
 
-			const response = await newPatchPropertyRequestBuilder(
+			const requestBuilder = newPatchPropertyRequestBuilder(
 				testPropertyId,
 				[ makeReplaceExistingDescriptionPatchOperation( invalidDescription ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/descriptions/${ languageWithExistingDescription }`, value: invalidDescription };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -364,10 +392,12 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 		it( 'invalid description type', async () => {
 			const invalidDescription = { object: 'not allowed' };
 
-			const response = await newPatchPropertyRequestBuilder(
+			const requestBuilder = newPatchPropertyRequestBuilder(
 				testPropertyId,
 				[ makeReplaceExistingDescriptionPatchOperation( invalidDescription ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -379,20 +409,24 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'empty description', async () => {
-			const response = await newPatchPropertyRequestBuilder(
+			const requestBuilder = newPatchPropertyRequestBuilder(
 				testPropertyId,
 				[ makeReplaceExistingDescriptionPatchOperation( '' ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/descriptions/${ languageWithExistingDescription }`, value: '' };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
 		} );
 
 		it( 'empty description after trimming whitespace in the input', async () => {
-			const response = await newPatchPropertyRequestBuilder(
+			const requestBuilder = newPatchPropertyRequestBuilder(
 				testPropertyId,
 				[ makeReplaceExistingDescriptionPatchOperation( ' \t ' ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/descriptions/${ languageWithExistingDescription }`, value: '' };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -403,10 +437,12 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 			// may fail if $wgWBRepoSettings['string-limits']['multilang']['length'] is overwritten
 			const maxLength = 250;
 
-			const response = await newPatchPropertyRequestBuilder(
+			const requestBuilder = newPatchPropertyRequestBuilder(
 				testPropertyId,
 				[ makeReplaceExistingDescriptionPatchOperation( 'x'.repeat( maxLength + 1 ) ) ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/descriptions/en', limit: maxLength };
 			assertValidError( response, 422, 'patch-result-value-too-long', context );
@@ -416,10 +452,12 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 		it( 'invalid description language code', async () => {
 			const invalidLanguage = 'invalid-language-code';
 
-			const response = await newPatchPropertyRequestBuilder(
+			const requestBuilder = newPatchPropertyRequestBuilder(
 				testPropertyId,
 				[ { op: 'add', path: `/descriptions/${ invalidLanguage }`, value: 'potato' } ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 422, 'patch-result-invalid-key', { path: '/descriptions', key: invalidLanguage } );
 		} );
@@ -428,13 +466,15 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 			const language = languageWithExistingLabel;
 			const text = `label-and-description-text-${ utils.uniq() }`;
 
-			const response = await newPatchPropertyRequestBuilder(
+			const requestBuilder = newPatchPropertyRequestBuilder(
 				testPropertyId,
 				[
 					{ op: 'replace', path: '/labels/en', value: text },
 					{ op: 'replace', path: '/descriptions/en', value: text }
 				]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -448,9 +488,11 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 		it( 'empty alias', async () => {
 			const language = 'de';
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, [
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, [
 				{ op: 'add', path: `/aliases/${ language }`, value: [ '' ] }
-			] ).assertValidRequest().makeRequest();
+			] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/aliases/${ language }/0`, value: '' };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -463,9 +505,11 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 			// may fail if $wgWBRepoSettings['string-limits']['multilang']['length'] is overwritten
 			const maxLength = 250;
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, [
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, [
 				{ op: 'add', path: `/aliases/${ language }`, value: [ 'x'.repeat( maxLength + 1 ) ] }
-			] ).assertValidRequest().makeRequest();
+			] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/aliases/${ language }/0`, limit: maxLength };
 			assertValidError( response, 422, 'patch-result-value-too-long', context );
@@ -476,9 +520,11 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 			const language = 'en';
 			const invalidAliasesValue = { 'aliases in language': 'not a list' };
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, [
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, [
 				{ op: 'add', path: `/aliases/${ language }`, value: invalidAliasesValue }
-			] ).assertValidRequest().makeRequest();
+			] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -491,9 +537,11 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 		it( 'aliases is not an object', async () => {
 			const invalidAliases = [ 'not', 'an', 'object' ];
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, [
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, [
 				{ op: 'add', path: '/aliases', value: invalidAliases }
-			] ).assertValidRequest().makeRequest();
+			] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 422, 'patch-result-invalid-value', { path: '/aliases', value: invalidAliases } );
 			assert.strictEqual( response.body.message, 'Invalid value in patch result' );
@@ -503,9 +551,11 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 			const language = 'en';
 			const invalidAlias = 'tab\t tab\t tab';
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, [
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, [
 				{ op: 'add', path: `/aliases/${ language }`, value: [ invalidAlias ] }
-			] ).assertValidRequest().makeRequest();
+			] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -518,9 +568,11 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 		it( 'invalid aliases language code', async () => {
 			const invalidLanguage = 'not-a-valid-language';
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, [
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, [
 				{ op: 'add', path: `/aliases/${ invalidLanguage }`, value: [ 'alias' ] }
-			] ).assertValidRequest().makeRequest();
+			] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 422, 'patch-result-invalid-key', { path: '/aliases', key: invalidLanguage } );
 		} );
@@ -541,8 +593,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 			const invalidStatementGroupType = { [ predicatePropertyId ]: validStatement };
 			const patch = [ { op: 'add', path: '/statements', value: invalidStatementGroupType } ];
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, patch )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, patch );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/statements/${ predicatePropertyId }`, value: validStatement };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -557,8 +610,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 			} ];
 			const patch = makeStatementPatchOperation( predicatePropertyId, invalidStatement );
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, patch )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, patch );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/statements/${ predicatePropertyId }/0`, value: invalidStatement };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -569,8 +623,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 			const invalidStatements = [ 'invalid statements type' ];
 			const patch = [ { op: 'add', path: '/statements', value: invalidStatements } ];
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, patch )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, patch );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/statements', value: invalidStatements };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -582,8 +637,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 			const invalidStatement = { rank: invalidRankValue };
 			const patch = makeStatementPatchOperation( predicatePropertyId, invalidStatement );
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, patch )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, patch );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/statements/${ predicatePropertyId }/0/rank`, value: invalidRankValue };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -595,8 +651,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 
 			const patch = makeStatementPatchOperation( predicatePropertyId, invalidStatement );
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, patch )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, patch );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/statements/${ predicatePropertyId }/0`, field: 'property' };
 			assertValidError( response, 422, 'patch-result-missing-field', context );
@@ -610,8 +667,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 			};
 			const patch = makeStatementPatchOperation( propertyIdKey, validStatement );
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, patch )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, patch );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = {
 				path: `/statements/${ propertyIdKey }/0/property/id`,
@@ -633,8 +691,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 			};
 			const patch = makeStatementPatchOperation( predicatePropertyId, invalidStatement );
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, patch )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, patch );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/statements/${ predicatePropertyId }/0/id` };
 			assertValidError( response, 422, 'patch-result-modified-read-only-value', context );
@@ -654,8 +713,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 				value: { [ predicatePropertyId ]: invalidStatementGroup }
 			} ];
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, patch )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, patch );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/statements/${ predicatePropertyId }/0/id` };
 			assertValidError( response, 422, 'patch-result-modified-read-only-value', context );
@@ -676,8 +736,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 
 			const patch = makeStatementPatchOperation( newPropertyId, invalidStatement );
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, patch )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, patch );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/statements/${ newPropertyId }/0/property/id` };
 			assertValidError( response, 422, 'patch-result-modified-read-only-value', context );
@@ -692,8 +753,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 				value: [ { property: { id: nonExistentProperty }, value: { type: 'novalue' } } ]
 			} ];
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, patch )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, patch );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -717,8 +779,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 				value: [ { property: { id: nonExistentProperty }, value: { type: 'novalue' } } ]
 			} ];
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, patch )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, patch );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -742,8 +805,9 @@ describe( newPatchPropertyRequestBuilder().getRouteDescription(), () => {
 				value: { parts: [ { property: { id: nonExistentProperty }, value: { type: 'novalue' } } ] }
 			} ];
 
-			const response = await newPatchPropertyRequestBuilder( testPropertyId, patch )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newPatchPropertyRequestBuilder( testPropertyId, patch );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,

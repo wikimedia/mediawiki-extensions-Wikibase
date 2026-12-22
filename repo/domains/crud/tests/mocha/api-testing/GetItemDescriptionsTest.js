@@ -22,9 +22,9 @@ describe( newGetItemDescriptionsRequestBuilder().getRouteDescription(), () => {
 	it( 'can get the descriptions of an item', async () => {
 		const testItemCreationMetadata = await getLatestEditMetadata( itemId );
 
-		const response = await newGetItemDescriptionsRequestBuilder( itemId )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemDescriptionsRequestBuilder( itemId );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.deepEqual( response.body, { en: 'English science fiction writer and humorist' } );
@@ -34,8 +34,9 @@ describe( newGetItemDescriptionsRequestBuilder().getRouteDescription(), () => {
 
 	it( '400 error - bad request, invalid item ID', async () => {
 		const invalidItemId = 'X123';
-		const response = await newGetItemDescriptionsRequestBuilder( invalidItemId )
-			.assertInvalidRequest().makeRequest();
+		const requestBuilder = newGetItemDescriptionsRequestBuilder( invalidItemId );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -47,8 +48,9 @@ describe( newGetItemDescriptionsRequestBuilder().getRouteDescription(), () => {
 
 	it( 'responds 404 in case the item does not exist', async () => {
 		const nonExistentItemId = 'Q99999999';
-		const response = await newGetItemDescriptionsRequestBuilder( nonExistentItemId )
-			.assertValidRequest().makeRequest();
+		const requestBuilder = newGetItemDescriptionsRequestBuilder( nonExistentItemId );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'item' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -58,9 +60,9 @@ describe( newGetItemDescriptionsRequestBuilder().getRouteDescription(), () => {
 		const redirectTarget = itemId;
 		const redirectSource = await createRedirectForItem( redirectTarget );
 
-		const response = await newGetItemDescriptionsRequestBuilder( redirectSource )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemDescriptionsRequestBuilder( redirectSource );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 308 );
 		assert.isTrue(

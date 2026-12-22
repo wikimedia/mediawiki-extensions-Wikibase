@@ -55,10 +55,10 @@ describe( newSetPropertyLabelRequestBuilder().getRouteDescription(), () => {
 			const languageCode = 'de';
 			const newLabel = `neues deutsches Label ${ utils.uniq() }`;
 			const comment = 'omg look, i added a new label';
-			const response = await newSetPropertyLabelRequestBuilder( testPropertyId, languageCode, newLabel )
-				.withJsonBodyParam( 'comment', comment )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetPropertyLabelRequestBuilder( testPropertyId, languageCode, newLabel )
+				.withJsonBodyParam( 'comment', comment );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid201Response( response, newLabel );
 
@@ -81,13 +81,13 @@ describe( newSetPropertyLabelRequestBuilder().getRouteDescription(), () => {
 			const user = await getOrCreateBotUser();
 			const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 			const comment = 'omg look, an edit i made';
-			const response = await newSetPropertyLabelRequestBuilder( testPropertyId, languageCode, newLabel )
+			const requestBuilder = newSetPropertyLabelRequestBuilder( testPropertyId, languageCode, newLabel )
 				.withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', comment )
-				.withUser( user )
-				.assertValidRequest()
-				.makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid201Response( response, newLabel );
 
@@ -111,10 +111,10 @@ describe( newSetPropertyLabelRequestBuilder().getRouteDescription(), () => {
 			const languageCode = 'en';
 			const newLabel = `new label ${ utils.uniq() }`;
 			const comment = 'omg look, i replaced a new label';
-			const response = await newSetPropertyLabelRequestBuilder( testPropertyId, languageCode, newLabel )
-				.withJsonBodyParam( 'comment', comment )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetPropertyLabelRequestBuilder( testPropertyId, languageCode, newLabel )
+				.withJsonBodyParam( 'comment', comment );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid200Response( response, newLabel );
 
@@ -137,13 +137,13 @@ describe( newSetPropertyLabelRequestBuilder().getRouteDescription(), () => {
 			const user = await getOrCreateBotUser();
 			const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 			const comment = 'omg look, an edit i made';
-			const response = await newSetPropertyLabelRequestBuilder( testPropertyId, languageCode, newLabel )
+			const requestBuilder = newSetPropertyLabelRequestBuilder( testPropertyId, languageCode, newLabel )
 				.withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', comment )
-				.withUser( user )
-				.assertValidRequest()
-				.makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid200Response( response, newLabel );
 
@@ -167,17 +167,17 @@ describe( newSetPropertyLabelRequestBuilder().getRouteDescription(), () => {
 			const languageCode = 'en';
 			const newLabel = `new English Label ${ utils.uniq() }`;
 			const comment = 'omg look, i can set a new label';
-			let response = await newSetPropertyLabelRequestBuilder( testPropertyId, languageCode, newLabel )
-				.withJsonBodyParam( 'comment', comment )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetPropertyLabelRequestBuilder( testPropertyId, languageCode, newLabel )
+				.withJsonBodyParam( 'comment', comment );
+			expect( requestBuilder ).to.be.validRequest();
+			let response = await requestBuilder.makeRequest();
 
 			assertValid200Response( response, newLabel );
 
-			response = await newSetPropertyLabelRequestBuilder( testPropertyId, languageCode, newLabel )
-				.withJsonBodyParam( 'comment', 'omg look, i can set the same label again' )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder2 = newSetPropertyLabelRequestBuilder( testPropertyId, languageCode, newLabel )
+				.withJsonBodyParam( 'comment', 'omg look, i can set the same label again' );
+			expect( requestBuilder2 ).to.be.validRequest();
+			response = await requestBuilder2.makeRequest();
 
 			assertValid200Response( response, newLabel );
 		} );
@@ -185,9 +185,9 @@ describe( newSetPropertyLabelRequestBuilder().getRouteDescription(), () => {
 
 	describe( '400 error response', () => {
 		it( 'invalid property id', async () => {
-			const response = await newSetPropertyLabelRequestBuilder( 'X123', 'en', 'test label' )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newSetPropertyLabelRequestBuilder( 'X123', 'en', 'test label' );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -198,9 +198,9 @@ describe( newSetPropertyLabelRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'invalid language code', async () => {
-			const response = await newSetPropertyLabelRequestBuilder( testPropertyId, '1e', 'new label' )
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newSetPropertyLabelRequestBuilder( testPropertyId, '1e', 'new label' );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -211,10 +211,10 @@ describe( newSetPropertyLabelRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'missing top-level field', async () => {
-			const response = await newSetPropertyLabelRequestBuilder( testPropertyId, 'en', 'new label' )
-				.withEmptyJsonBody()
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newSetPropertyLabelRequestBuilder( testPropertyId, 'en', 'new label' )
+				.withEmptyJsonBody();
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 400 );
 			assert.strictEqual( response.body.code, 'missing-field' );
@@ -224,9 +224,9 @@ describe( newSetPropertyLabelRequestBuilder().getRouteDescription(), () => {
 
 		it( 'invalid label', async () => {
 			const invalidLabel = 'tab characters \t not allowed';
-			const response = await newSetPropertyLabelRequestBuilder( testPropertyId, 'en', invalidLabel )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetPropertyLabelRequestBuilder( testPropertyId, 'en', invalidLabel );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/label' } );
 			assert.strictEqual( response.body.message, "Invalid value at '/label'" );
@@ -235,10 +235,10 @@ describe( newSetPropertyLabelRequestBuilder().getRouteDescription(), () => {
 		it( 'label empty', async () => {
 			const comment = 'Empty label';
 			const emptyLabel = '';
-			const response = await newSetPropertyLabelRequestBuilder( testPropertyId, 'en', emptyLabel )
-				.withJsonBodyParam( 'comment', comment )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetPropertyLabelRequestBuilder( testPropertyId, 'en', emptyLabel )
+				.withJsonBodyParam( 'comment', comment );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/label' } );
 			assert.strictEqual( response.body.message, "Invalid value at '/label'" );
@@ -250,10 +250,10 @@ describe( newSetPropertyLabelRequestBuilder().getRouteDescription(), () => {
 			const limit = 250;
 			const labelTooLong = 'x'.repeat( limit + 1 );
 			const comment = 'Label too long';
-			const response = await newSetPropertyLabelRequestBuilder( testPropertyId, 'en', labelTooLong )
-				.withJsonBodyParam( 'comment', comment )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetPropertyLabelRequestBuilder( testPropertyId, 'en', labelTooLong )
+				.withJsonBodyParam( 'comment', comment );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'value-too-long', { path: '/label', limit: limit } );
 			assert.strictEqual( response.body.message, 'The input value is too long' );
@@ -271,8 +271,9 @@ describe( newSetPropertyLabelRequestBuilder().getRouteDescription(), () => {
 			).makeRequest();
 			testPropertyId = createEntityResponse.body.id;
 
-			const response = await newSetPropertyLabelRequestBuilder( testPropertyId, languageCode, label )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newSetPropertyLabelRequestBuilder( testPropertyId, languageCode, label );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = {
 				violation: 'property-label-duplicate',
@@ -296,10 +297,10 @@ describe( newSetPropertyLabelRequestBuilder().getRouteDescription(), () => {
 			testPropertyId = createEntityResponse.body.id;
 
 			const comment = 'Label equals description';
-			const response = await newSetPropertyLabelRequestBuilder( testPropertyId, language, description )
-				.withJsonBodyParam( 'comment', comment )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetPropertyLabelRequestBuilder( testPropertyId, language, description )
+				.withJsonBodyParam( 'comment', comment );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -314,9 +315,9 @@ describe( newSetPropertyLabelRequestBuilder().getRouteDescription(), () => {
 	describe( '404 error response', () => {
 		it( 'property not found', async () => {
 			const propertyId = 'P999999';
-			const response = await newSetPropertyLabelRequestBuilder( propertyId, 'en', 'test label' )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetPropertyLabelRequestBuilder( propertyId, 'en', 'test label' );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'property' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );

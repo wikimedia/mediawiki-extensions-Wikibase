@@ -74,7 +74,7 @@ describe( newPatchItemLabelsRequestBuilder().getRouteDescription(), () => {
 			const user = await getOrCreateBotUser();
 			const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 			const editSummary = 'I made a patch';
-			const response = await newPatchItemLabelsRequestBuilder(
+			const requestBuilder = newPatchItemLabelsRequestBuilder(
 				testItemId,
 				[
 					{
@@ -86,8 +86,9 @@ describe( newPatchItemLabelsRequestBuilder().getRouteDescription(), () => {
 			).withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', editSummary )
-				.withUser( user )
-				.assertValidRequest().makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 200 );
 			assert.strictEqual( response.body.ar, label );
@@ -125,12 +126,12 @@ describe( newPatchItemLabelsRequestBuilder().getRouteDescription(), () => {
 
 		it( 'invalid labels type', async () => {
 			const invalidLabels = 'foo';
-			const response = await newPatchItemLabelsRequestBuilder(
+			const requestBuilder = newPatchItemLabelsRequestBuilder(
 				testItemId,
 				[ { op: 'replace', path: '', value: invalidLabels } ]
-			)
-				.assertValidRequest()
-				.makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '', value: invalidLabels };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -139,12 +140,12 @@ describe( newPatchItemLabelsRequestBuilder().getRouteDescription(), () => {
 
 		it( 'labels is not an object', async () => {
 			const invalidLabels = [ 'list, not an object' ];
-			const response = await newPatchItemLabelsRequestBuilder(
+			const requestBuilder = newPatchItemLabelsRequestBuilder(
 				testItemId,
 				[ { op: 'replace', path: '', value: invalidLabels } ]
-			)
-				.assertValidRequest()
-				.makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '', value: invalidLabels };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -153,12 +154,12 @@ describe( newPatchItemLabelsRequestBuilder().getRouteDescription(), () => {
 
 		it( 'invalid label', async () => {
 			const invalidLabel = 'tab characters \t not allowed';
-			const response = await newPatchItemLabelsRequestBuilder(
+			const requestBuilder = newPatchItemLabelsRequestBuilder(
 				testItemId,
 				[ makeReplaceExistingLabelPatchOp( invalidLabel ) ]
-			)
-				.assertValidRequest()
-				.makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ languageWithExistingLabel }`, value: invalidLabel };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -167,12 +168,12 @@ describe( newPatchItemLabelsRequestBuilder().getRouteDescription(), () => {
 
 		it( 'invalid label type', async () => {
 			const invalidLabel = { object: 'not allowed' };
-			const response = await newPatchItemLabelsRequestBuilder(
+			const requestBuilder = newPatchItemLabelsRequestBuilder(
 				testItemId,
 				[ makeReplaceExistingLabelPatchOp( invalidLabel ) ]
-			)
-				.assertValidRequest()
-				.makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ languageWithExistingLabel }`, value: invalidLabel };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -180,24 +181,24 @@ describe( newPatchItemLabelsRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'empty label', async () => {
-			const response = await newPatchItemLabelsRequestBuilder(
+			const requestBuilder = newPatchItemLabelsRequestBuilder(
 				testItemId,
 				[ makeReplaceExistingLabelPatchOp( '' ) ]
-			)
-				.assertValidRequest()
-				.makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ languageWithExistingLabel }`, value: '' };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
 		} );
 
 		it( 'empty label after trimming whitespace in the input', async () => {
-			const response = await newPatchItemLabelsRequestBuilder(
+			const requestBuilder = newPatchItemLabelsRequestBuilder(
 				testItemId,
 				[ makeReplaceExistingLabelPatchOp( ' ' ) ]
-			)
-				.assertValidRequest()
-				.makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: `/${ languageWithExistingLabel }`, value: '' };
 			assertValidError( response, 422, 'patch-result-invalid-value', context );
@@ -208,13 +209,13 @@ describe( newPatchItemLabelsRequestBuilder().getRouteDescription(), () => {
 			// may fail if $wgWBRepoSettings['string-limits']['multilang']['length'] is overwritten
 			const maxLength = 250;
 			const comment = 'Label too long';
-			const response = await newPatchItemLabelsRequestBuilder(
+			const requestBuilder = newPatchItemLabelsRequestBuilder(
 				testItemId,
 				[ makeReplaceExistingLabelPatchOp( 'x'.repeat( maxLength + 1 ) ) ]
 			)
-				.withJsonBodyParam( 'comment', comment )
-				.assertValidRequest()
-				.makeRequest();
+				.withJsonBodyParam( 'comment', comment );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/en', limit: maxLength };
 			assertValidError( response, 422, 'patch-result-value-too-long', context );
@@ -223,16 +224,16 @@ describe( newPatchItemLabelsRequestBuilder().getRouteDescription(), () => {
 
 		it( 'invalid language code', async () => {
 			const invalidLanguage = 'invalid-language-code';
-			const response = await newPatchItemLabelsRequestBuilder(
+			const requestBuilder = newPatchItemLabelsRequestBuilder(
 				testItemId,
 				[ {
 					op: 'add',
 					path: `/${ invalidLanguage }`,
 					value: 'potato'
 				} ]
-			)
-				.assertValidRequest()
-				.makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 422, 'patch-result-invalid-key', { path: '', key: invalidLanguage } );
 		} );
@@ -251,14 +252,16 @@ describe( newPatchItemLabelsRequestBuilder().getRouteDescription(), () => {
 			} ).makeRequest();
 			const itemIdToBePatched = createEntityResponse.body.id;
 
-			const response = await newPatchItemLabelsRequestBuilder(
+			const requestBuilder = newPatchItemLabelsRequestBuilder(
 				itemIdToBePatched,
 				[ {
 					op: 'replace',
 					path: `/${ languageCode }`,
 					value: label
 				} ]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = {
 				violation: 'item-label-description-duplicate',
@@ -273,12 +276,12 @@ describe( newPatchItemLabelsRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'label-description-same-value', async () => {
-			const response = await newPatchItemLabelsRequestBuilder(
+			const requestBuilder = newPatchItemLabelsRequestBuilder(
 				testItemId,
 				[ makeReplaceExistingLabelPatchOp( testEnDescription ) ]
-			)
-				.assertValidRequest()
-				.makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -293,7 +296,7 @@ describe( newPatchItemLabelsRequestBuilder().getRouteDescription(), () => {
 	describe( '404 error response', () => {
 		it( 'item not found', async () => {
 			const itemId = 'Q999999';
-			const response = await newPatchItemLabelsRequestBuilder(
+			const requestBuilder = newPatchItemLabelsRequestBuilder(
 				itemId,
 				[
 					{
@@ -302,7 +305,9 @@ describe( newPatchItemLabelsRequestBuilder().getRouteDescription(), () => {
 						value: utils.uniq()
 					}
 				]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'item' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -314,7 +319,7 @@ describe( newPatchItemLabelsRequestBuilder().getRouteDescription(), () => {
 			const redirectTarget = testItemId;
 			const redirectSource = await entityHelper.createRedirectForItem( redirectTarget );
 
-			const response = await newPatchItemLabelsRequestBuilder(
+			const requestBuilder = newPatchItemLabelsRequestBuilder(
 				redirectSource,
 				[
 					{
@@ -323,7 +328,9 @@ describe( newPatchItemLabelsRequestBuilder().getRouteDescription(), () => {
 						value: utils.uniq()
 					}
 				]
-			).assertValidRequest().makeRequest();
+			);
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 409, 'resource-redirected', { redirect_target: redirectTarget } );
 			assert.include( response.body.message, redirectSource );
@@ -333,9 +340,9 @@ describe( newPatchItemLabelsRequestBuilder().getRouteDescription(), () => {
 		it( '"path" field target does not exist', async () => {
 			const operation = { op: 'remove', path: '/path/does/not/exist' };
 
-			const response = await newPatchItemLabelsRequestBuilder( testItemId, [ operation ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newPatchItemLabelsRequestBuilder( testItemId, [ operation ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/patch/0/path' };
 			assertValidError( response, 409, 'patch-target-not-found', context );
@@ -345,9 +352,9 @@ describe( newPatchItemLabelsRequestBuilder().getRouteDescription(), () => {
 		it( '"from" field target does not exist', async () => {
 			const operation = { op: 'copy', from: '/path/does/not/exist', path: '/en' };
 
-			const response = await newPatchItemLabelsRequestBuilder( testItemId, [ operation ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newPatchItemLabelsRequestBuilder( testItemId, [ operation ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = { path: '/patch/0/from' };
 			assertValidError( response, 409, 'patch-target-not-found', context );
@@ -356,9 +363,9 @@ describe( newPatchItemLabelsRequestBuilder().getRouteDescription(), () => {
 
 		it( 'patch test condition failed', async () => {
 			const operation = { op: 'test', path: '/en', value: 'potato' };
-			const response = await newPatchItemLabelsRequestBuilder( testItemId, [ operation ] )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newPatchItemLabelsRequestBuilder( testItemId, [ operation ] );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 409, 'patch-test-failed', { path: '/patch/0', actual_value: testEnLabel } );
 			assert.strictEqual( response.body.message, 'Test operation in the provided patch failed' );
@@ -368,8 +375,9 @@ describe( newPatchItemLabelsRequestBuilder().getRouteDescription(), () => {
 	describe( '400 error response', () => {
 		it( 'invalid item id', async () => {
 			const itemId = testItemId.replace( 'Q', 'P' );
-			const response = await newPatchItemLabelsRequestBuilder( itemId, [] )
-				.assertInvalidRequest().makeRequest();
+			const requestBuilder = newPatchItemLabelsRequestBuilder( itemId, [] );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,

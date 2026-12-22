@@ -56,9 +56,9 @@ describe( newSetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 		it( 'can add a description with edit metadata omitted', async () => {
 			const description = `neue Beschreibung ${ utils.uniq() }`;
 			const languageCode = 'de';
-			const response = await newSetItemDescriptionRequestBuilder( testItemId, languageCode, description )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetItemDescriptionRequestBuilder( testItemId, languageCode, description );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid201Response( response, description );
 		} );
@@ -70,13 +70,13 @@ describe( newSetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 			const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 			const comment = 'omg i added a description!!1';
 
-			const response = await newSetItemDescriptionRequestBuilder( testItemId, languageCode, description )
+			const requestBuilder = newSetItemDescriptionRequestBuilder( testItemId, languageCode, description )
 				.withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', comment )
-				.withUser( user )
-				.assertValidRequest()
-				.makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid201Response( response, description );
 
@@ -98,9 +98,9 @@ describe( newSetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 		it( 'can replace a description with edit metadata omitted', async () => {
 			const description = `new description ${ utils.uniq() }`;
 			const languageCode = 'en';
-			const response = await newSetItemDescriptionRequestBuilder( testItemId, languageCode, description )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetItemDescriptionRequestBuilder( testItemId, languageCode, description );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid200Response( response, description );
 		} );
@@ -112,13 +112,13 @@ describe( newSetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 			const tag = await action.makeTag( 'e2e test tag', 'Created during e2e test', true );
 			const comment = 'omg i replaced a description!!1';
 
-			const response = await newSetItemDescriptionRequestBuilder( testItemId, languageCode, description )
+			const requestBuilder = newSetItemDescriptionRequestBuilder( testItemId, languageCode, description )
 				.withJsonBodyParam( 'tags', [ tag ] )
 				.withJsonBodyParam( 'bot', true )
 				.withJsonBodyParam( 'comment', comment )
-				.withUser( user )
-				.assertValidRequest()
-				.makeRequest();
+				.withUser( user );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValid200Response( response, description );
 
@@ -141,17 +141,17 @@ describe( newSetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 			const languageCode = 'en';
 			const newDescription = `new English description ${ utils.uniq() }`;
 			const comment = 'omg look, i can set a new description';
-			let response = await newSetItemDescriptionRequestBuilder( testItemId, languageCode, newDescription )
-				.withJsonBodyParam( 'comment', comment )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder = newSetItemDescriptionRequestBuilder( testItemId, languageCode, newDescription )
+				.withJsonBodyParam( 'comment', comment );
+			expect( requestBuilder ).to.be.validRequest();
+			let response = await requestBuilder.makeRequest();
 
 			assertValid200Response( response, newDescription );
 
-			response = await newSetItemDescriptionRequestBuilder( testItemId, languageCode, newDescription )
-				.withJsonBodyParam( 'comment', 'omg look, i can set the same description again' )
-				.assertValidRequest()
-				.makeRequest();
+			const requestBuilder2 = newSetItemDescriptionRequestBuilder( testItemId, languageCode, newDescription )
+				.withJsonBodyParam( 'comment', 'omg look, i can set the same description again' );
+			expect( requestBuilder2 ).to.be.validRequest();
+			response = await requestBuilder2.makeRequest();
 
 			assertValid200Response( response, newDescription );
 		} );
@@ -161,9 +161,10 @@ describe( newSetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 	describe( '400 error response', () => {
 		it( 'invalid item ID', async () => {
 			const invalidItemId = 'X11';
-			const response = await newSetItemDescriptionRequestBuilder(
-				invalidItemId, 'en', 'item description' )
-				.assertInvalidRequest().makeRequest();
+			const requestBuilder = newSetItemDescriptionRequestBuilder(
+				invalidItemId, 'en', 'item description' );
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -175,10 +176,10 @@ describe( newSetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 
 		[ 'xyz', 'mul' ].forEach( ( invalidLanguage ) => {
 			it( `invalid language code: "${ invalidLanguage }"`, async () => {
-				const response = await newSetItemDescriptionRequestBuilder( testItemId, invalidLanguage, 'description' )
-					.withConfigOverride( 'wgWBRepoSettings', { enableMulLanguageCode: true } )
-					.assertValidRequest()
-					.makeRequest();
+				const requestBuilder = newSetItemDescriptionRequestBuilder( testItemId, invalidLanguage, 'description' )
+					.withConfigOverride( 'wgWBRepoSettings', { enableMulLanguageCode: true } );
+				expect( requestBuilder ).to.be.validRequest();
+				const response = await requestBuilder.makeRequest();
 
 				assertValidError(
 					response,
@@ -190,10 +191,10 @@ describe( newSetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 		} );
 
 		it( 'missing top-level field', async () => {
-			const response = await newSetItemDescriptionRequestBuilder( testItemId, 'en', 'description' )
-				.withEmptyJsonBody()
-				.assertInvalidRequest()
-				.makeRequest();
+			const requestBuilder = newSetItemDescriptionRequestBuilder( testItemId, 'en', 'description' )
+				.withEmptyJsonBody();
+			expect( requestBuilder ).not.to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			expect( response ).to.have.status( 400 );
 			assert.strictEqual( response.body.code, 'missing-field' );
@@ -203,16 +204,18 @@ describe( newSetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 
 		it( 'invalid description', async () => {
 			const invalidDescription = 'tab characters \t not allowed';
-			const response = await newSetItemDescriptionRequestBuilder( testItemId, 'en', invalidDescription )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newSetItemDescriptionRequestBuilder( testItemId, 'en', invalidDescription );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/description' } );
 			assert.strictEqual( response.body.message, "Invalid value at '/description'" );
 		} );
 
 		it( 'description empty', async () => {
-			const response = await newSetItemDescriptionRequestBuilder( testItemId, 'en', '' )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newSetItemDescriptionRequestBuilder( testItemId, 'en', '' );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'invalid-value', { path: '/description' } );
 			assert.strictEqual( response.body.message, "Invalid value at '/description'" );
@@ -222,16 +225,18 @@ describe( newSetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 			// this assumes the default value of 250 from Wikibase.default.php is in place and
 			// may fail if $wgWBRepoSettings['string-limits']['multilang']['length'] is overwritten
 			const limit = 250;
-			const response = await newSetItemDescriptionRequestBuilder( testItemId, 'en', 'a'.repeat( limit + 1 ) )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newSetItemDescriptionRequestBuilder( testItemId, 'en', 'a'.repeat( limit + 1 ) );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 400, 'value-too-long', { path: '/description', limit: limit } );
 			assert.strictEqual( response.body.message, 'The input value is too long' );
 		} );
 
 		it( 'description is the same as the label', async () => {
-			const response = await newSetItemDescriptionRequestBuilder( testItemId, 'en', testEnLabel )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newSetItemDescriptionRequestBuilder( testItemId, 'en', testEnLabel );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError(
 				response,
@@ -251,8 +256,9 @@ describe( newSetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 			} ).makeRequest();
 			const conflictingItemId = createEntityResponse.body.id;
 
-			const response = await newSetItemDescriptionRequestBuilder( testItemId, language, description )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newSetItemDescriptionRequestBuilder( testItemId, language, description );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			const context = {
 				violation: 'item-label-description-duplicate',
@@ -270,8 +276,9 @@ describe( newSetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 	describe( '404 error response', () => {
 		it( 'item not found', async () => {
 			const itemId = 'Q999999';
-			const response = await newSetItemDescriptionRequestBuilder( itemId, 'en', 'test description' )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newSetItemDescriptionRequestBuilder( itemId, 'en', 'test description' );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 404, 'resource-not-found', { resource_type: 'item' } );
 			assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -283,8 +290,9 @@ describe( newSetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 			const redirectTarget = testItemId;
 			const redirectSource = await entityHelper.createRedirectForItem( redirectTarget );
 
-			const response = await newSetItemDescriptionRequestBuilder( redirectSource, 'en', 'test description' )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newSetItemDescriptionRequestBuilder( redirectSource, 'en', 'test description' );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 409, 'resource-redirected', { redirect_target: redirectTarget } );
 			assert.include( response.body.message, redirectSource );
@@ -299,8 +307,9 @@ describe( newSetItemDescriptionRequestBuilder().getRouteDescription(), () => {
 				{ labels: { en: testEnLabel }, descriptions: { en: description } }
 			).makeRequest();
 
-			const response = await newSetItemDescriptionRequestBuilder( redirectSource, 'en', description )
-				.assertValidRequest().makeRequest();
+			const requestBuilder = newSetItemDescriptionRequestBuilder( redirectSource, 'en', description );
+			expect( requestBuilder ).to.be.validRequest();
+			const response = await requestBuilder.makeRequest();
 
 			assertValidError( response, 409, 'resource-redirected', { redirect_target: redirectTarget } );
 			assert.include( response.body.message, redirectSource );

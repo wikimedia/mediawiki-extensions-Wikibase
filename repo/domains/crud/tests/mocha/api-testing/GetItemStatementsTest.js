@@ -43,9 +43,9 @@ describe( newGetItemStatementsRequestBuilder().getRouteDescription(), () => {
 	} );
 
 	it( 'can GET statements of an item with metadata', async () => {
-		const response = await newGetItemStatementsRequestBuilder( testItemId )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemStatementsRequestBuilder( testItemId );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.exists( response.body[ testStatementPropertyId ] );
@@ -62,10 +62,10 @@ describe( newGetItemStatementsRequestBuilder().getRouteDescription(), () => {
 	} );
 
 	it( 'can filter statements by property', async () => {
-		const response = await newGetItemStatementsRequestBuilder( testItemId )
-			.withQueryParam( 'property', testStatementPropertyId )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemStatementsRequestBuilder( testItemId )
+			.withQueryParam( 'property', testStatementPropertyId );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.deepEqual( Object.keys( response.body ), [ testStatementPropertyId ] );
@@ -75,9 +75,9 @@ describe( newGetItemStatementsRequestBuilder().getRouteDescription(), () => {
 	it( 'can GET empty statements list', async () => {
 		const createItemResponse = await newCreateItemRequestBuilder( { labels: { en: 'item without statements' } }
 		).makeRequest();
-		const response = await newGetItemStatementsRequestBuilder( createItemResponse.body.id )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemStatementsRequestBuilder( createItemResponse.body.id );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 200 );
 		assert.empty( response.body );
@@ -85,9 +85,9 @@ describe( newGetItemStatementsRequestBuilder().getRouteDescription(), () => {
 
 	it( '400 error - bad request, invalid item ID', async () => {
 		const itemId = 'X123';
-		const response = await newGetItemStatementsRequestBuilder( itemId )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemStatementsRequestBuilder( itemId );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError(
 			response,
@@ -99,10 +99,10 @@ describe( newGetItemStatementsRequestBuilder().getRouteDescription(), () => {
 
 	it( '400 error - bad request, invalid property ID filter', async () => {
 		const queryParamName = 'property';
-		const response = await newGetItemStatementsRequestBuilder( testItemId )
-			.withQueryParam( queryParamName, 'X123' )
-			.assertInvalidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemStatementsRequestBuilder( testItemId )
+			.withQueryParam( queryParamName, 'X123' );
+		expect( requestBuilder ).not.to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 400, 'invalid-query-parameter', { parameter: queryParamName } );
 		assert.include( response.body.message, queryParamName );
@@ -110,9 +110,9 @@ describe( newGetItemStatementsRequestBuilder().getRouteDescription(), () => {
 
 	it( '404 error - item not found', async () => {
 		const itemId = 'Q999999';
-		const response = await newGetItemStatementsRequestBuilder( itemId )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemStatementsRequestBuilder( itemId );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		assertValidError( response, 404, 'resource-not-found', { resource_type: 'item' } );
 		assert.strictEqual( response.body.message, 'The requested resource does not exist' );
@@ -122,9 +122,9 @@ describe( newGetItemStatementsRequestBuilder().getRouteDescription(), () => {
 		const redirectTarget = testItemId;
 		const redirectSource = await createRedirectForItem( redirectTarget );
 
-		const response = await newGetItemStatementsRequestBuilder( redirectSource )
-			.assertValidRequest()
-			.makeRequest();
+		const requestBuilder = newGetItemStatementsRequestBuilder( redirectSource );
+		expect( requestBuilder ).to.be.validRequest();
+		const response = await requestBuilder.makeRequest();
 
 		expect( response ).to.have.status( 308 );
 		assert.isTrue(

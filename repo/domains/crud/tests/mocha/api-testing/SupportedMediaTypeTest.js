@@ -26,7 +26,9 @@ describeWithTestData(
 			if ( newRequestBuilder().getMethod() === 'DELETE' ) {
 				it( `${ newRequestBuilder().getRouteDescription() } responds OK with no content type`,
 					async () => {
-						const response = await newRequestBuilder().assertValidRequest().makeRequest();
+						const requestBuilder = newRequestBuilder();
+						expect( requestBuilder ).to.be.validRequest();
+						const response = await requestBuilder.makeRequest();
 						expect( response.status ).to.be.within( 200, 299 );
 					}
 				);
@@ -36,10 +38,10 @@ describeWithTestData(
 			if ( newRequestBuilder().getMethod() === 'PATCH' ) {
 				it( `${ newRequestBuilder().getRouteDescription() } responds OK for application/json-patch+json`, async () => {
 					const contentType = 'application/json-patch+json';
-					const response = await newRequestBuilder()
-						.withHeader( 'content-type', contentType )
-						.assertValidRequest()
-						.makeRequest();
+					const requestBuilder = newRequestBuilder()
+						.withHeader( 'content-type', contentType );
+					expect( requestBuilder ).to.be.validRequest();
+					const response = await requestBuilder.makeRequest();
 
 					expect( response.status ).to.be.within( 200, 299 );
 				} );
