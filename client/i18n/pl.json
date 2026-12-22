@@ -120,7 +120,7 @@
 	"exceeded-entity-limit-category": "Strony z odwołaniami do zbyt wielu elementów {{GRAMMAR:D.lp|{{WBREPONAME}}}}",
 	"exceeded-entity-limit-category-desc": "Strony w tej kategorii wczytują zbyt wiele elementów z {{GRAMMAR:D.lp|{{WBREPONAME}}}}.",
 	"notification-header-page-connection": "Strona <strong>$3</strong> została {{GENDER:$2|powiązana}} z elementem {{PLURAL:$4|-1={{GRAMMAR:D.lp|{{WBREPONAME}}}}|{{GRAMMAR:D.lp|{{WBREPONAME}}}} $4}}, gdzie można znaleźć dodatkowe dane na opisywany temat.",
-	"notification-bundle-header-page-connection": "<strong>$3</strong> i {{PLURAL:$4|jedna inna strona zostały powiązane|$4 inne strony zostały powiązane|100=99+ innych stron zostało powiązanych}} {{GENDER:$2|}} z elementami Wikidanych, gdzie można gromadzić dane związane z tematami.",
+	"notification-bundle-header-page-connection": "<strong>$3</strong> i {{PLURAL:$4|jedna inna strona zostały powiązane|$4 inne strony zostały powiązane|$4 innych stron zostało powiązanych|100=99+ innych stron zostało powiązanych}} {{GENDER:$2|}} z elementami Wikidanych, gdzie można gromadzić dane związane z tematami.",
 	"notification-link-text-view-item": "{{GENDER:$1|Zobacz}} element",
 	"notification-subject-page-connection": "{{GENDER:$3|Strona|Strona|Utworzona przez Ciebie strona}} w {{GRAMMAR:MS.lp|{{SITENAME}}}}{{GENDER:$3|, którą utworzyłeś|, którą utworzyłaś|}} została {{GENDER:$2|powiązana}} z elementem Wikidanych",
 	"unresolved-property-category": "Strony z nierozwiązanymi właściwościami",
