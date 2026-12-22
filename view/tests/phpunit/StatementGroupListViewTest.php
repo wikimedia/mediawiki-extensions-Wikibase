@@ -88,13 +88,13 @@ class StatementGroupListViewTest extends \PHPUnit\Framework\TestCase {
 		];
 		$view = $this->newStatementGroupListView();
 		$html = $view->getHtml( $statements );
-		$this->assertMatchesRegularExpression( '/^[^$]*\$' . implode( '\n[^$]*\$', [
+		$this->assertSame( 'GUID$' . implode( "\nGUID\$", [
 			'P101',
 			'P102',
 			'P103',
 			'P2',
 			'P1',
-		] ) . '\n[^$]*$/s', $html );
+		] ), trim( strip_tags( $html ) ) );
 	}
 
 	/**

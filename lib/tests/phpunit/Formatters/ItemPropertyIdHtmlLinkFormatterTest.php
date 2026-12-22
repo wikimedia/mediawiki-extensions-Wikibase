@@ -105,10 +105,7 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new ItemId( 'Q42' ) );
 
 		$expectedUrl = $this->itemPageUrl( 'Q42' );
-		$this->assertMatchesRegularExpression(
-			'/<a [^>]+\bhref="' . preg_quote( $expectedUrl, '/' ) . '">/',
-			$result
-		);
+		$this->assertSame( "<a title=\"Q42\" href=\"$expectedUrl\">Q42</a>", $result );
 	}
 
 	public function testItemHasLabelInUserLanguage_ResultingLinkHasLabelAsAText() {
@@ -118,10 +115,7 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$entityIdHtmlLinkFormatter = $this->createFormatter();
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new ItemId( 'Q1' ) );
 
-		$this->assertMatchesRegularExpression(
-			'/<a [^>]+>Some label<\/a>/',
-			$result
-		);
+		$this->assertSame( '<a title="Q1" href="/index.php/Q1">Some label</a>', $result );
 	}
 
 	public function testItemDoesNotHaveLabelInUserLanguage_ResultingLinkUsesIdAsAText() {
@@ -131,10 +125,7 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$entityIdHtmlLinkFormatter = $this->createFormatter();
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new ItemId( 'Q1' ) );
 
-		$this->assertMatchesRegularExpression(
-			'/<a [^>]+>.*Q1.*<\/a>/',
-			$result
-		);
+		$this->assertSame( '<a title="Q1" href="/index.php/Q1">Q1</a>', $result );
 	}
 
 	public function testItemDoesNotExist_DelegatesFormattingToNonExistingEntityIdHtmlFormatter() {
@@ -155,10 +146,7 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$entityIdHtmlLinkFormatter = $this->createFormatter();
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new ItemId( 'Q1' ) );
 
-		$this->assertMatchesRegularExpression(
-			'/<a [^>]+>Label in English<\/a>/',
-			$result
-		);
+		$this->assertStringContainsString( '>Label in English<', $result );
 	}
 
 	public function testGivenLabelInFallbackLanguageExists_LinkHasLangAttributeSet() {
@@ -169,10 +157,7 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$entityIdHtmlLinkFormatter = $this->createFormatter();
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new ItemId( 'Q1' ) );
 
-		$this->assertMatchesRegularExpression(
-			'/<a [^>]+\blang="' . preg_quote( $fallbackLanguage, '/' ) . '">[^>]+<\/a>/',
-			$result
-		);
+		$this->assertStringContainsString( " lang=\"$fallbackLanguage\"", $result );
 	}
 
 	public function testGivenLabelInFallbackLanguageExists_ResultContainsFallbackMarker() {
@@ -232,10 +217,7 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$formatter = $this->createFormatter();
 		$result = $formatter->formatEntityId( new ItemId( 'Q1' ) );
 
-		$this->assertMatchesRegularExpression(
-			'/<a title="foo:Q1" href="http:[^"]+">[^>]+<\/a>/',
-			$result
-		);
+		$this->assertSame( '<a title="foo:Q1" href="http://some.url/">Something</a>', $result );
 	}
 
 	public function testGivenItemIsRedirect_ResultHasRedirectCssClass() {
@@ -244,10 +226,7 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$entityIdHtmlLinkFormatter = $this->createFormatter();
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new ItemId( 'Q1' ) );
 
-		$this->assertMatchesRegularExpression(
-			'/<a [^>]+\bclass="mw-redirect">[^>]+<\/a>/',
-			$result
-		);
+		$this->assertStringContainsString( ' class="mw-redirect"', $result );
 	}
 
 	public function testGivenPropertyExists_ResultingLinkPointsToPropertyPage() {
@@ -257,10 +236,7 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new NumericPropertyId( 'P42' ) );
 
 		$expectedUrl = $this->propertyPageUrl( 'P42' );
-		$this->assertMatchesRegularExpression(
-			'/<a [^>]+\bhref="' . preg_quote( $expectedUrl, '/' ) . '">[^>]+<\/a>/',
-			$result
-		);
+		$this->assertStringContainsString( " href=\"$expectedUrl\"", $result );
 	}
 
 	public function testPropertyHasLabelInUserLanguage_ResultingLinkHasLabelAsAText() {
@@ -270,10 +246,7 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$entityIdHtmlLinkFormatter = $this->createFormatter();
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new NumericPropertyId( 'P1' ) );
 
-		$this->assertMatchesRegularExpression(
-			'/<a [^>]+>Some label<\/a>/',
-			$result
-		);
+		$this->assertStringContainsString( '>Some label<', $result );
 	}
 
 	public function testPropertyDoesNotHaveLabelInUserLanguage_ResultingLinkUsesIdAsAText() {
@@ -283,10 +256,7 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$entityIdHtmlLinkFormatter = $this->createFormatter();
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new NumericPropertyId( 'P1' ) );
 
-		$this->assertMatchesRegularExpression(
-			'/<a [^>]+>P1<\/a>/',
-			$result
-		);
+		$this->assertStringContainsString( '>P1<', $result );
 	}
 
 	public function testPropertyDoesNotExist_DelegatesFormattingToNonExistingEntityIdHtmlBrokenLinkFormatter() {
@@ -329,10 +299,7 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$entityIdHtmlLinkFormatter = $this->createFormatter();
 		$result = $entityIdHtmlLinkFormatter->formatEntityId( new NumericPropertyId( 'P1' ) );
 
-		$this->assertMatchesRegularExpression(
-			'/<a [^>]+>Label in English<\/a>/',
-			$result
-		);
+		$this->assertStringContainsString( '>Label in English<', $result );
 	}
 
 	public function testGivenPropertyLabelInFallbackLanguageExists_LinkHasLangAttributeSet() {
@@ -387,10 +354,7 @@ class ItemPropertyIdHtmlLinkFormatterTest extends MediaWikiIntegrationTestCase {
 		$formatter = $this->createFormatter();
 		$result = $formatter->formatEntityId( new NumericPropertyId( 'P1' ) );
 
-		$this->assertMatchesRegularExpression(
-			'/<a title="foo:P1" href="http:[^"]+">[^>]+<\/a>/',
-			$result
-		);
+		$this->assertSame( '<a title="foo:P1" href="http://some.url/">Something</a>', $result );
 	}
 
 	/**
