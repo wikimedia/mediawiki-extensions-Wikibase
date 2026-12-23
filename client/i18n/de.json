@@ -10,7 +10,8 @@
 			"Purodha",
 			"SaldırganSincap",
 			"Tiin",
-			"Umherirrender"
+			"Umherirrender",
+			"IWL04"
 		]
 	},
 	"wikibase-client-desc": "Stellt einen Client für die Erweiterung Wikibase bereit",
