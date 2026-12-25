@@ -18,7 +18,7 @@
 	"wikibase-comment-restore": "Associéiert {{WBREPONAME}}-Element restauréiert. Sproochlinken restauréiert.",
 	"wikibase-comment-update": "{{WBREPONAME}}-Element geännert",
 	"wikibase-comment-sitelink-add": "Sproochlink derbäigesat: $1",
-	"wikibase-comment-sitelink-change": "Sproochlink vun $1 op $2 geännert",
+	"wikibase-comment-sitelink-change": "Sproochlink vu(n) $1 op $2 geännert",
 	"wikibase-comment-sitelink-remove": "Sproochlink ewechgeholl: $1",
 	"wikibase-comment-multi": "$1 {{PLURAL:$1|Ännerung|Ännerungen}}",
 	"wikibase-dataitem": "{{WBREPONAME}}element",
