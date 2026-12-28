@@ -51,7 +51,7 @@
 	"wikibase-rc-hide-wikidata-show": "Prikaži",
 	"wikibase-rc-show-wikidata-pref": "Prikaži promjene projekta {{WBREPONAME}} na popisu nedavnih promjena",
 	"wikibase-rc-wikibase-edit-letter": "D",
-	"wikibase-rc-wikibase-edit-title": "Uređivanje na projektu ({{WBREPONAME}})",
+	"wikibase-rc-wikibase-edit-title": "Uređivanje na projektu {{WBREPONAME}}",
 	"wikibase-rcfilters-hide-wikibase-label": "Uređivanja na projektu {{WBREPONAME}}",
 	"wikibase-rcfilters-hide-wikibase-description": "Uređivanja podrijetlom s projekta {{WBREPONAME}}.",
 	"wikibase-replicationnote": "Molimo Vas, vodite računa da može proći nekoliko minuta dok izmjene ne budu vidljive na svim wikijima.",
@@ -110,5 +110,6 @@
 	"wikibase-client-data-bridge-saving-error-assertuser-heading": "Niste se prijavili",
 	"wikibase-client-data-bridge-saving-error-assertuser-message": "Možete objaviti Vaše promjene bez prijavljivanja. Vaša IP-adresa bit će zabilježena u povijesti uređivanja stranice. Također, možete se ponovo prijaviti i ponovo pokušati objavljivanje.",
 	"wikibase-client-data-bridge-saving-error-assertuser-login": "Prijavi se (otvara se u novoj kartici)",
-	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Nastavi uređivanje"
+	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Nastavi uređivanje",
+	"wikibase-rc-hide-wikibase-othersitelinks": "$1 izmjene na projektu {{WBREPONAME}} koje se tiču poveznica prema drugim wikijima"
 }

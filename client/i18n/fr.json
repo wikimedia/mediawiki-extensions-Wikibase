@@ -11,6 +11,7 @@
 			"Derugon",
 			"Dgstranz",
 			"Eneelk",
+			"Escargot bleu",
 			"Gomoko",
 			"JLTRY",
 			"Jean-Frédéric",
@@ -218,5 +219,8 @@
 	"wikibase-client-data-bridge-saving-error-assertuser-publish": "Publier sans se connecter",
 	"wikibase-client-data-bridge-saving-error-assertuser-save": "Enregistrer sans se connecter",
 	"wikibase-client-data-bridge-saving-error-assertuser-login": "Se connecter (s'ouvre dans un nouvel onglet)",
-	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Continuer à modifier"
+	"wikibase-client-data-bridge-saving-error-assertuser-editing": "Continuer à modifier",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-label": "Modifications des liens linguistiques depuis d'autres wikis",
+	"wikibase-rcfilters-hide-wikibase-othersitelinks-description": "Modifications qui ajoutent, suppriment ou modifient le connexion d'une page avec un wiki dans une autre langue",
+	"wikibase-rc-hide-wikibase-othersitelinks": "$1 {{WBREPONAME}} modifications apportées aux liens vers d'autres sites"
 }
