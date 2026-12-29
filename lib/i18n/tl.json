@@ -23,7 +23,7 @@
 	"wikibase-entity-summary-wbsetaliases-add-remove": "Idinagdag at tinanggal ang [$2] {{PLURAL:$1|bansag|mga bansag}}",
 	"wikibase-entity-summary-wbsetaliases-add": "Idinagdag ang [$2] {{PLURAL:$1|bansag|mga bansag}}",
 	"wikibase-entity-summary-wbsetaliases-remove": "Tinanggal ang [$2] {{PLURAL:$1|bansag|mga bansag}}",
-	"wikibase-entity-summary-wbsetsitelink-add": "Idinagdag ang kawing [$2] na pangtiyak na pook",
-	"wikibase-entity-summary-wbsetsitelink-remove": "Tinanggal ang kawing [$2] sa tiyak na pook",
+	"wikibase-entity-summary-wbsetsitelink-add": "Idinagdag ang link [$2] na pangtiyak na pook",
+	"wikibase-entity-summary-wbsetsitelink-remove": "Tinanggal ang link sa [$2]",
 	"wikibase-item-summary-wbeditentity": "Nilikha ang isang bagong bagay"
 }
