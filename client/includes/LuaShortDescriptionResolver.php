@@ -3,7 +3,7 @@
 namespace Wikibase\Client;
 
 use MediaWiki\Extension\Scribunto\Engines\LuaCommon\TitleAttributeResolver;
-use MediaWiki\Linker\LinkTarget;
+use MediaWiki\Title\LinkTarget;
 use MediaWiki\Title\Title;
 use Wikibase\Client\Store\DescriptionLookup;
 

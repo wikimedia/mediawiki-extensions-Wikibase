@@ -2,7 +2,7 @@
 
 namespace Wikibase\Lib\Store;
 
-use MediaWiki\Linker\LinkTarget;
+use MediaWiki\Title\LinkTarget;
 use Wikibase\DataModel\Entity\EntityId;
 
 /**

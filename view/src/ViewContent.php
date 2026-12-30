@@ -2,12 +2,14 @@
 
 namespace Wikibase\View;
 
+use MediaWiki\Parser\ParserOutput;
+
 /**
  * A view containing rendered HTML that may still contain placeholders to be replaced
  * before the HTML can be presented to the end-user.
  * The placeholders can e.g. be stored in the (cached) ParserOutput object for later
  * use in the page output.
- * @see \ParserOutput::setExtensionData()
+ * @see ParserOutput::setExtensionData()
  * @see \Wikibase\Repo\RepoHooks::onOutputPageParserOutput()
  *
  * @license GPL-2.0-or-later

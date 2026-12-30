@@ -3,6 +3,8 @@
 namespace Wikibase\Repo\Specials\HTMLForm;
 
 use MediaWiki\HTMLForm\Field\HTMLTextField;
+use MediaWiki\HTMLForm\HTMLForm;
+use MediaWiki\HTMLForm\HTMLFormField;
 use MediaWiki\Message\Message;
 use Wikibase\DataModel\Entity\ItemId;
 use Wikibase\DataModel\Services\Lookup\EntityLookup;
@@ -26,7 +28,7 @@ class HTMLItemReferenceField extends HTMLTextField {
 	 *
 	 * @inheritDoc
 	 *
-	 * @see \HTMLForm There is detailed description of the allowed $params (named $info there).
+	 * @see HTMLForm There is detailed description of the allowed $params (named $info there).
 	 */
 	public function __construct( array $params, ?EntityLookup $entityLookup = null ) {
 		if ( isset( $params['type'] ) ) {
@@ -44,7 +46,7 @@ class HTMLItemReferenceField extends HTMLTextField {
 	}
 
 	/**
-	 * @see \HTMLFormField::validate
+	 * @see HTMLFormField::validate
 	 *
 	 * @param string $value
 	 * @param array $alldata

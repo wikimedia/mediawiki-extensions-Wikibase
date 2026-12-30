@@ -2,6 +2,7 @@
 
 namespace Wikibase\View;
 
+use MediaWiki\Parser\ParserOutput;
 use Wikibase\DataModel\Entity\EntityDocument;
 
 /**
@@ -23,7 +24,7 @@ interface EntityDocumentView {
 
 	/**
 	 * Returns the html used for the title of the page.
-	 * @see \ParserOutput::setDisplayTitle()
+	 * @see ParserOutput::setDisplayTitle()
 	 *
 	 * @param EntityDocument $entity
 	 *

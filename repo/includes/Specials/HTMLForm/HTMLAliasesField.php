@@ -8,6 +8,7 @@
 namespace Wikibase\Repo\Specials\HTMLForm;
 
 use MediaWiki\HTMLForm\Field\HTMLTextField;
+use MediaWiki\HTMLForm\HTMLForm;
 use MediaWiki\Message\Message;
 use Wikibase\Lib\StringNormalizer;
 
@@ -37,7 +38,7 @@ class HTMLAliasesField extends HTMLTextField {
 	 *
 	 * @inheritDoc
 	 *
-	 * @see \HTMLForm There is detailed description of the allowed $params (named $info there).
+	 * @see HTMLForm There is detailed description of the allowed $params (named $info there).
 	 */
 	public function __construct( array $params ) {
 		if ( isset( $params['filter-callback'] ) ) {

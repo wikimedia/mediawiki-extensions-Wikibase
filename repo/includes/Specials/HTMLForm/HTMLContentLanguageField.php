@@ -5,6 +5,7 @@ namespace Wikibase\Repo\Specials\HTMLForm;
 use InvalidArgumentException;
 use MediaWiki\Context\IContextSource;
 use MediaWiki\HTMLForm\Field\HTMLComboboxField;
+use MediaWiki\HTMLForm\HTMLForm;
 use Wikibase\Lib\LanguageNameLookup;
 use Wikibase\Repo\WikibaseRepo;
 
@@ -21,7 +22,7 @@ class HTMLContentLanguageField extends HTMLComboboxField {
 	 *
 	 * @inheritDoc
 	 *
-	 * @see \HTMLForm There is detailed description of the allowed $params (named $info there).
+	 * @see HTMLForm There is detailed description of the allowed $params (named $info there).
 	 */
 	public function __construct( array $params ) {
 		$defaultParameters = [
@@ -57,7 +58,7 @@ class HTMLContentLanguageField extends HTMLComboboxField {
 	 * @param string[] $languageCodes
 	 * @param LanguageNameLookup $lookup
 	 *
-	 * @return array For details see {@see \HTMLForm} "options" parameter description
+	 * @return array For details see {@see HTMLForm} "options" parameter description
 	 */
 	private function constructOptions( array $languageCodes, LanguageNameLookup $lookup ) {
 		$languageOptions = [];

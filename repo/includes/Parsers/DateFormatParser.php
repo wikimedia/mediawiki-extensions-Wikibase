@@ -13,7 +13,7 @@ use ValueParsers\StringValueParser;
 /**
  * This parser is in essence the inverse operation of MediaWiki's Language::sprintfDate.
  *
- * @see \Language::sprintfDate
+ * @see \MediaWiki\Language\Language::sprintfDate
  *
  * @license GPL-2.0-or-later
  * @author Thiemo Kreuz
