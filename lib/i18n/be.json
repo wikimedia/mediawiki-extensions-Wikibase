@@ -25,6 +25,7 @@
 	"wikibase-error-ui-no-external-page": "Старонка «$2» не знойдзена на сайце «$1».",
 	"wikibase-error-ui-edit-conflict": "Адначасова з Вамі было змененае тое ж самае значэнне, у выніку чаго адбыўся канфлікт правак. Калі ласка, перазагрузіце старонку.",
 	"wikibase-language-fallback-transliteration-hint": "$1 (транслітаравана)",
+	"wikibase-language-name-for-terms-mul": "па змоўчанні для ўсіх моў",
 	"wikibase-quantitydetails-amount": "Сума",
 	"wikibase-quantitydetails-upperbound": "Верхняя мяжа",
 	"wikibase-quantitydetails-lowerbound": "Ніжняя мяжа",
